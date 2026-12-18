@@ -187,6 +187,79 @@ func tokyo() -> void:
 				(mi as MeshInstance3D).visibility_range_end = 1600.0
 				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+	hospital()
+
+# ------------------------------------------------------------------ City Hospital (zone 2, east of Tokyo station): our own model
+const HOSP_POS := Vector3(28.0, 8.45, -150.0)
+var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
+var hosp_door_t := 0.0
+
+func h_mat(name: String) -> Material:
+	var m := StandardMaterial3D.new()
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	match name:
+		"H_Clad": m.albedo_color = Color(0.86, 0.86, 0.84); m.roughness = 0.35; m.metallic = 0.1
+		"H_Joint": m.albedo_color = Color(0.22, 0.22, 0.23); m.roughness = 0.6
+		"H_Glass": m.albedo_color = Color(0.2, 0.27, 0.32); m.roughness = 0.08; m.metallic = 0.6; m.metallic_specular = 0.8
+		"H_Curtain": m.albedo_color = Color(0.26, 0.37, 0.43); m.roughness = 0.06; m.metallic = 0.6; m.metallic_specular = 0.8
+		"H_Frame": m.albedo_color = Color(0.55, 0.57, 0.6); m.roughness = 0.3; m.metallic = 0.9
+		"H_WFrame": m.albedo_color = Color(0.92, 0.92, 0.92); m.roughness = 0.35; m.metallic = 0.2
+		"H_Plant": m.albedo_color = Color(0.5, 0.52, 0.53); m.roughness = 0.5; m.metallic = 0.6
+		"H_DoorGlass":
+			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"H_Grass": m.albedo_texture = load("res://world/tokyo/hosp/grass.jpg"); m.roughness = 0.95
+		"H_Pave", "H_Floor": m.albedo_texture = load("res://world/tokyo/hosp/pave.jpg"); m.roughness = 0.7
+		"H_Asph": m.albedo_texture = load("res://tex/plateau/Asphalt012_Color.jpg"); m.roughness = 0.85; m.albedo_color = Color(0.82, 0.82, 0.82)
+		"H_Conc": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.roughness = 0.8
+		"H_Line": m.albedo_color = Color(0.92, 0.92, 0.9); m.roughness = 0.6
+		"H_Yellow": m.albedo_color = Color(0.95, 0.75, 0.05); m.roughness = 0.6
+		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1":
+			var tex: Texture2D = load({"Sign_Main": "res://world/tokyo/hosp/sign_main.png", "Sign_ER": "res://world/tokyo/hosp/sign_er.png", "Decal_Logo": "res://world/tokyo/hosp/decal_logo.png",
+				"Decal_Stickers": "res://world/tokyo/hosp/stickers.png", "TreeCard0": "res://world/tokyo/hosp/tree0.png", "TreeCard1": "res://world/tokyo/hosp/tree1.png"}[name])
+			m.albedo_texture = tex; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.6
+			if name.begins_with("Tree"):
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.45
+			else:
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			if name.begins_with("Sign"):
+				m.emission_enabled = true; m.emission_texture = tex; m.emission_energy_multiplier = 0.6 if name == "Sign_Main" else 0.25
+		_:
+			m.albedo_texture = load("res://world/tokyo/hosp/trunk.jpg"); m.roughness = 0.9       # tree trunks
+	return m
+
+func hospital() -> void:
+	if not ResourceLoader.exists("res://world/tokyo/hospital.glb"): return
+	var n := load_model("res://world/tokyo/hospital.glb"); add_child(n); n.position = HOSP_POS
+	var cache := {}
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			var nm: String = mat.resource_name if mat else ""
+			if not cache.has(nm): cache[nm] = h_mat(nm)
+			(mi as MeshInstance3D).set_surface_override_material(i, cache[nm])
+		var on: String = String(mi.name)
+		if on.begins_with("Trees"):
+			(mi as MeshInstance3D).visibility_range_end = 300.0
+		elif on.begins_with("Door"):
+			(mi as MeshInstance3D).visibility_range_end = 120.0
+		else:
+			(mi as MeshInstance3D).visibility_range_end = 1600.0
+			var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
+			sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+	for d in ["Door_L", "Door_R"]:
+		var dn := n.find_child(d, true, false) as Node3D
+		if dn: hosp_doors.append([dn, dn.rotation.y, -1.0 if d == "Door_L" else 1.0])
+
+func hosp_door_update(dt: float) -> void:
+	# automatic doors: open when the player (on foot) is close, close again after
+	if hosp_doors.is_empty() or player == null: return
+	var c := HOSP_POS + Vector3(-6.0, 1.0, 10.0)               # centre of the doorway (local x -6, y -10)
+	var want := 1.0 if (not in_car and player.global_position.distance_to(c) < 4.5) else 0.0
+	hosp_door_t = move_toward(hosp_door_t, want, dt / 0.7)
+	var e := hosp_door_t * hosp_door_t * (3.0 - 2.0 * hosp_door_t)
+	for d in hosp_doors: (d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(85.0) * e
 
 func tokyo_spawn() -> Vector3:
 	# a street point near the centre: a ray from the sky that lands on the ground, not on a roof
@@ -611,6 +684,7 @@ func dress(root: Node) -> void:
 
 func _physics_process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
+	hosp_door_update(dt)
 	var input := joy_vec
 	if auto_run and joy_id < 0: input = Vector2(0, -1)
 	var kb := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -670,6 +744,7 @@ func _physics_process(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
+	hosp_door_update(dt)
 	_shot_tick()
 	# over-the-shoulder follow camera: just above head height, a little to the right
 	var target := (car.global_position + Vector3(0, 1.6, 0)) if in_car else model.global_position + Vector3(0, 1.5, 0)   # follows the smoothed body, not the capsule
@@ -854,7 +929,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
 
 func _input(e: InputEvent) -> void:
@@ -930,7 +1005,7 @@ func _shot_tick() -> void:
 		if a.begins_with("--shot="): shot = a.substr(7)
 		if a.begins_with("--yaw="): yaw = float(a.substr(6))
 		if a.begins_with("--pitch="): pitch = float(a.substr(8))
-		if a.begins_with("--pos=") and _frames == 0:
+		if a.begins_with("--pos=") and _frames == 8:
 			var p := a.substr(6).split_floats(",")
 			player.position = Vector3(p[0], p[1], p[2]); cam_pivot.global_position = player.position + Vector3(0, 1.55, 0)
 		if a == "--walk": joy_vec = Vector2(0, -1)

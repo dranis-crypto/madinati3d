@@ -1,0 +1,195 @@
+# Game-ready hospital "City Hospital" -> /home/claude/godot/game/world/tokyo/hospital.glb
+# local coords: x east, y north, z up; front (entrance) faces -y (south, toward spawn). Placed in game at map (28,150), z 8.3
+import bpy, bmesh, math, mathutils, random, sys
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+T = '/home/claude/hospital/tex/'; PT = '/home/claude/godot/game/tex/plateau/'
+RENDER = '--render' in sys.argv
+def mat(n, c, r=0.5, m=0.0, img=None, nrm=None, e=0, alpha=False):
+    x = bpy.data.materials.new(n); x.use_nodes = True; N = x.node_tree.nodes; L = x.node_tree.links; b = N['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = m
+    if img:
+        im = N.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(img); L.new(im.outputs[0], b.inputs['Base Color'])
+        if alpha: L.new(im.outputs['Alpha'], b.inputs['Alpha'])
+        if e: L.new(im.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = e
+    elif e: b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e
+    if nrm:
+        ni = N.new('ShaderNodeTexImage'); ni.image = bpy.data.images.load(nrm); ni.image.colorspace_settings.name = 'Non-Color'
+        nm = N.new('ShaderNodeNormalMap'); L.new(ni.outputs[0], nm.inputs[1]); L.new(nm.outputs[0], b.inputs['Normal'])
+    if alpha:
+        try: x.surface_render_method = 'BLENDED'
+        except: pass
+    return x
+CLAD = mat('H_Clad', (0.86, 0.86, 0.84), 0.35, 0.05)
+JOINT = mat('H_Joint', (0.25, 0.25, 0.26), 0.6)
+GLASS = mat('H_Glass', (0.05, 0.09, 0.12), 0.04, 0.9)
+CURT = mat('H_Curtain', (0.12, 0.2, 0.25), 0.03, 0.9)
+FRAME = mat('H_Frame', (0.55, 0.57, 0.6), 0.3, 1.0)
+WF = mat('H_WFrame', (0.9, 0.9, 0.9), 0.35, 0.2)
+DG = mat('H_DoorGlass', (0.6, 0.7, 0.72), 0.02, 0.0)
+PLANT = mat('H_Plant', (0.5, 0.52, 0.53), 0.5, 0.6)
+GRASS = mat('H_Grass', (1, 1, 1), 0.95, img=T + 'Grass004/Grass004_1K-JPG_Color.jpg', nrm=T + 'Grass004/Grass004_1K-JPG_NormalGL.jpg')
+PAVE = mat('H_Pave', (1, 1, 1), 0.75, img=PT + 'PavingStones070_Color.jpg', nrm=PT + 'PavingStones070_NormalGL.jpg')
+FLOOR = mat('H_Floor', (1, 1, 1), 0.4, img=T + 'PavingStones130/PavingStones130_1K-JPG_Color.jpg')
+ASPH = mat('H_Asph', (1, 1, 1), 0.85, img=PT + 'Asphalt012_Color.jpg', nrm=PT + 'Asphalt012_NormalGL.jpg')
+CONC = mat('H_Conc', (1, 1, 1), 0.8, img=PT + 'Concrete034_Color.jpg', nrm=PT + 'Concrete034_NormalGL.jpg')
+LINE = mat('H_Line', (0.92, 0.92, 0.9), 0.6); YEL = mat('H_Yellow', (0.95, 0.75, 0.05), 0.6)
+SIGN = mat('Sign_Main', (1, 1, 1), 0.4, img=T + 'sign_main.png', e=4, alpha=True)
+SIGNER = mat('Sign_ER', (1, 1, 1), 0.4, img=T + 'sign_er.png', e=2)
+DECAL = mat('Decal_Logo', (1, 1, 1), 0.3, img=T + 'decal_logo.png', alpha=True)
+STICK = mat('Decal_Stickers', (1, 1, 1), 0.4, img=T + 'stickers.png', alpha=True)
+TREEC = mat('TreeCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card0.png', alpha=True)
+TREEC1 = mat('TreeCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card1.png', alpha=True)
+TEXSCALE = {'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
+OBJS = []
+def box(s, loc, m, rz=0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(0, 0, rz)); o = bpy.context.object; o.scale = s; o.data.materials.append(m); OBJS.append(o); return o
+def arr(o, n, off, axis=0):
+    md = o.modifiers.new('a', 'ARRAY'); md.count = n; md.use_relative_offset = False; md.use_constant_offset = True
+    v = [0, 0, 0]; v[axis] = off; md.constant_offset_displace = v; return o
+def plane(w, h, loc, rot, m, uv=None):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=loc, rotation=rot); o = bpy.context.object; o.scale = (w, h, 1); o.data.materials.append(m)
+    if uv:
+        u0, v0, u1, v1 = uv
+        for l in o.data.loops:
+            uvl = o.data.uv_layers.active.data[l.index].uv; uvl[0] = u0 + (u1 - u0) * uvl[0]; uvl[1] = v0 + (v1 - v0) * uvl[1]
+    OBJS.append(o); return o
+def frustum(x0, y0, x1, y1, z1, grow, z0, m):
+    bm = bmesh.new()
+    top = [bm.verts.new(p) for p in ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+    bot = [bm.verts.new(p) for p in ((x0 - grow, y0 - grow, z0), (x1 + grow, y0 - grow, z0), (x1 + grow, y1 + grow, z0), (x0 - grow, y1 + grow, z0))]
+    bm.faces.new(top)
+    for i in range(4): bm.faces.new((bot[i], bot[(i + 1) % 4], top[(i + 1) % 4], top[i]))
+    me = bpy.data.meshes.new('f'); bm.to_mesh(me); o = bpy.data.objects.new('f', me); sc.collection.objects.link(o); o.data.materials.append(m); OBJS.append(o); return o
+def disc(r, z, loc, m, seg=48, ri=0):
+    bm = bmesh.new()
+    if ri: bmesh.ops.create_circle(bm, cap_ends=False, segments=seg, radius=r)
+    else: bmesh.ops.create_circle(bm, cap_ends=True, segments=seg, radius=r)
+    if ri:
+        outer = list(bm.verts); bmesh.ops.create_circle(bm, cap_ends=False, segments=seg, radius=ri); inner = [v for v in bm.verts if v not in outer]
+        for i in range(seg): bm.faces.new((outer[i], outer[(i + 1) % seg], inner[(i + 1) % seg], inner[i]))
+    me = bpy.data.meshes.new('d'); bm.to_mesh(me); o = bpy.data.objects.new('d', me); sc.collection.objects.link(o); o.location = (loc[0], loc[1], z); o.data.materials.append(m); OBJS.append(o); return o
+def wing(x0, y0, sx, sy, floors, fh=3.8):
+    cx, cy = x0 + sx / 2, y0 + sy / 2; H = floors * fh
+    box((sx - 0.6, sy - 0.6, H), (cx, cy, H / 2), JOINT)
+    for k in range(floors):
+        z = k * fh
+        box((sx, sy, 1.3), (cx, cy, z + 0.65), CLAD)
+        box((sx - 0.35, sy - 0.35, fh - 1.3), (cx, cy, z + 1.3 + (fh - 1.3) / 2), GLASS)
+    zc = 1.3 + (fh - 1.3) / 2
+    for (ax, L, fixed) in ((0, sx, cy - sy / 2 + 0.2), (0, sx, cy + sy / 2 - 0.2), (1, sy, cx - sx / 2 + 0.2), (1, sy, cx + sx / 2 - 0.2)):
+        n = int(L / 1.5)
+        if ax == 0: o = box((0.07, 0.2, fh - 1.3), (cx - sx / 2 + 0.75, fixed, zc), FRAME)
+        else: o = box((0.2, 0.07, fh - 1.3), (fixed, cy - sy / 2 + 0.75, zc), FRAME)
+        arr(o, n, 1.5, ax); arr(o, floors, fh, 2)
+    nf = max(1, int(sx / 9))
+    for i in range(nf + 1):
+        for yy in (cy - sy / 2 - 0.25, cy + sy / 2 + 0.25): box((0.5, 0.6, H), (x0 + i * sx / nf, yy, H / 2), CLAD)
+    box((sx + 0.3, sy + 0.3, 1.1), (cx, cy, H + 0.55), CLAD)
+    box((sx * 0.35, sy * 0.4, 2.2), (cx + sx * 0.15, cy, H + 1.6), PLANT)
+    return H
+# ---------------- grounds (76 x 78), ramped edge so player and cars can go up
+frustum(-38, -39, 38, 39, 0, 3.0, -1.6, GRASS)
+box((60, 12, 0.06), (-4, -9, 0.03), PAVE)                 # entrance plaza
+box((4, 26, 0.06), (-6, -28, 0.03), PAVE)                 # walkway to the street
+disc(10.5, 0.04, (-6, -24), ASPH, ri=5.5); disc(5.5, 0.25, (-6, -24), GRASS); disc(5.8, 0.12, (-6, -24), CONC)
+box((7, 16, 0.05), (-14, -32, 0.025), ASPH); box((7, 16, 0.05), (2, -32, 0.025), ASPH)          # in/out lanes of the loop
+box((8, 30, 0.05), (30, -26, 0.025), ASPH)                # ER driveway
+box((19, 28, 0.05), (-28.5, -24, 0.025), ASPH)            # parking
+for i in range(9):
+    box((5, 0.12, 0.02), (-34, -36 + i * 3, 0.06), LINE); box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
+# ---------------- buildings
+H = wing(-20, -4, 28, 18, 10)                              # main block 10 floors
+box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
+o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
+o = box((0.08, 18.2, H), (8.75, 5, H / 2), FRAME); arr(o, 8, 1.5, 0)
+o = box((12.2, 0.08, H), (14, -4.02, H / 2), FRAME); arr(o, 12, 1.5, 1)
+box((12.4, 18.4, 1.0), (14, 5, H + 0.5), CLAD)
+wing(-38, 14, 60, 12, 4)                                   # north wing
+wing(-38, -4, 14, 18, 4)                                   # west wing
+wing(22, -18, 14, 14, 2)                                   # emergency pavilion
+box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
+for x in (22, 36): box((0.4, 0.4, 4.8), (x, -26.6, 2.4), FRAME)
+plane(10, 1.4, (29, -27.03, 4.0), (math.radians(90), 0, 0), SIGNER)
+box((14, 0.25, 0.02), (29, -26, 0.06), YEL)
+# main sign on the top of the main block front
+plane(18, 4.5, (-6, -4.65, H - 3.6), (math.radians(90), 0, 0), SIGN)
+# ---------------- entrance: glass vestibule + 2 automatic glass doors (separate objects, pivot at hinge)
+VX, VY = -6, -4.0
+box((22, 9, 0.45), (VX, VY - 6.5, 4.6), CLAD)                          # canopy over the entrance
+for x in (-10.5, 10.5): box((0.35, 0.35, 4.4), (VX + x, VY - 10.6, 2.2), FRAME)
+box((12, 6, 0.25), (VX, VY - 3, 3.6), WF)
+box((11.8, 5.8, 0.05), (VX, VY - 3, 0.06), FLOOR)
+box((11.8, 0.2, 3.5), (VX, VY - 0.15, 1.75), WF)                       # lobby back wall (inside the vestibule)
+box((3.0, 0.1, 2.4), (VX, VY - 0.3, 1.2), JOINT)                         # inner doorway to the lobby
+box((4, 0.04, 0.9), (VX - 4, VY - 0.27, 2.0), DECAL); 
+plane(3.2, 1.6, (VX + 4, VY - 0.27, 1.9), (math.radians(90), 0, 0), DECAL)
+box((10, 4, 0.05), (VX, VY - 3, 3.46), LINE)                             # bright ceiling
+for x in (-6, 6):
+    box((0.12, 6, 3.5), (VX + x, VY - 3, 1.75), DG); box((0.16, 6, 0.12), (VX + x, VY - 3, 3.45), WF); box((0.16, 6, 0.12), (VX + x, VY - 3, 0.06), WF)
+for x in (-6, -3.5, -1.5, 1.5, 3.5, 6): box((0.14, 0.14, 3.5), (VX + x, VY - 6, 1.75), WF)
+box((12, 0.14, 0.14), (VX, VY - 6, 3.43), WF); box((12, 0.14, 0.14), (VX, VY - 6, 2.7), WF)
+for sx in (-1, 1):
+    box((2.4, 0.06, 2.6), (VX + sx * 4.75, VY - 6, 1.35), DG); box((1.9, 0.06, 2.6), (VX + sx * 2.5, VY - 6, 1.35), DG)
+box((12, 0.06, 0.65), (VX, VY - 6, 3.05), DG)
+# decals on the fixed glass: logo + stickers (front face, 1 cm outside the glass)
+for sx in (-1, 1):
+    plane(2.2, 1.1, (VX + sx * 4.75, VY - 6.04, 1.75), (math.radians(90), 0, 0), DECAL)
+    plane(0.32, 0.32, (VX + sx * 2.5 - 0.45, VY - 6.04, 1.35), (math.radians(90), 0, 0), STICK, (0, 0, 1 / 3, 1))
+    plane(0.32, 0.32, (VX + sx * 2.5, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (1 / 3, 0, 2 / 3, 1))
+    plane(0.32, 0.32, (VX + sx * 2.5 + 0.45, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (2 / 3, 0, 1, 1))
+plane(5, 0.6, (VX, VY - 6.04, 3.05), (math.radians(90), 0, 0), DECAL, (0.3, 0.3, 1, 0.75))
+# ---------------- join static parts, box-UV the textured faces
+for o in OBJS:
+    if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
+bpy.ops.object.select_all(action='DESELECT')
+for o in OBJS: o.select_set(True)
+bpy.context.view_layer.objects.active = OBJS[0]
+bpy.ops.object.convert(target='MESH')                      # applies array modifiers
+bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+bpy.ops.object.join(); HOSP = bpy.context.object; HOSP.name = 'Hospital'
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+me = HOSP.data; uvd = me.uv_layers.active.data
+for p in me.polygons:
+    mn = me.materials[p.material_index].name
+    if mn not in TEXSCALE: continue
+    s = TEXSCALE[mn]; nx, ny, nz = (abs(c) for c in p.normal)
+    for li in p.loop_indices:
+        v = me.vertices[me.loops[li].vertex_index].co
+        uvd[li].uv = (v.x * s, v.y * s) if nz >= max(nx, ny) else ((v.x * s, v.z * s) if ny >= nx else (v.y * s, v.z * s))
+# ---------------- door leaves (pivot at hinge, outward = -y)
+def leaf(name, hx):
+    sgn = 1 if hx < 0 else -1; parts = []
+    for (s, l, mm) in (((1.45, 0.05, 2.6), (sgn * 0.75, 0, 1.35), DG), ((1.5, 0.09, 0.1), (sgn * 0.75, 0, 0.05), WF), ((1.5, 0.09, 0.1), (sgn * 0.75, 0, 2.65), WF),
+                       ((0.09, 0.09, 2.7), (sgn * 0.05, 0, 1.35), WF), ((0.09, 0.09, 2.7), (sgn * 1.45, 0, 1.35), WF), ((0.04, 0.12, 0.9), (sgn * 1.3, -0.08, 1.1), FRAME)):
+        OBJS.clear(); parts.append(box(s, l, mm))
+    OBJS.clear(); parts.append(plane(0.3, 0.3, (sgn * 0.75, -0.04, 1.5), (math.radians(90), 0, 0), STICK, (0, 0, 1 / 3, 1)))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+    o = bpy.context.object; o.name = name; o.location = (VX + hx, VY - 6, 0); return o
+leaf('Door_L', -1.5); leaf('Door_R', 1.5)
+# ---------------- trees: low-poly trunk + 2 crossed baked cards (no collision)
+S, zmin, tcx, tcy = [float(v) for v in open('/home/claude/hospital/tree/info.txt').read().split()]
+bpy.ops.import_scene.gltf(filepath='/home/claude/hospital/tree/trunk.glb'); TR = bpy.context.selected_objects[0]; TR.name = 'trunk_src'
+random.seed(7); TREES = []
+spots = [(x + random.uniform(-0.8, 0.8), -36.5) for x in range(-36, 37, 7) if not (-10 < x < -1)] + [(36, y) for y in range(-12, 36, 8)] + [(-36, y) for y in range(-4, 12, 8)] + [(-30 + i * 9, 36.5) for i in range(7)]
+for (x, y) in spots:
+    k = random.uniform(1.3, 1.6); rz = random.uniform(0, 6.28)
+    t = TR.copy(); t.data = TR.data; sc.collection.objects.link(t); t.location = (x, y, 0); t.scale = (k, k, k); t.rotation_euler = (0, 0, rz); TREES.append(t)
+    for i, m in enumerate((TREEC, TREEC1)):
+        bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.data.materials.append(m)
+        p.scale = (S * k, S * k, 1); p.rotation_euler = (math.radians(90), 0, rz + i * math.pi / 2)
+        p.location = (x - (tcx * math.cos(rz) - tcy * math.sin(rz)) * 0 , y, (zmin + S / 2) * k); TREES.append(p)
+bpy.data.objects.remove(TR)
+bpy.ops.object.select_all(action='DESELECT')
+for o in TREES: o.select_set(True)
+bpy.context.view_layer.objects.active = TREES[0]; bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+bpy.context.object.name = 'Trees'
+for o in sc.objects: print('OBJ', o.name, len(o.data.polygons) if o.type == 'MESH' else '')
+if RENDER:
+    sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
+else:
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.export_scene.gltf(filepath='/home/claude/godot/game/world/tokyo/hospital.glb', export_format='GLB', export_apply=True, export_image_format='NONE')
+    print('EXPORTED')
