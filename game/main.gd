@@ -194,7 +194,8 @@ const HOSP_POS := Vector3(28.0, 8.45, -150.0)
 var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
 var hosp_door_t := 0.0
 
-func h_mat(name: String) -> Material:
+func h_mat(name: String, src: Material = null) -> Material:
+	if name.begins_with("H_Box") and src: return src
 	var m := StandardMaterial3D.new()
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match name:
@@ -205,6 +206,18 @@ func h_mat(name: String) -> Material:
 		"H_Frame": m.albedo_color = Color(0.55, 0.57, 0.6); m.roughness = 0.3; m.metallic = 0.9
 		"H_WFrame": m.albedo_color = Color(0.92, 0.92, 0.92); m.roughness = 0.35; m.metallic = 0.2
 		"H_Plant": m.albedo_color = Color(0.5, 0.52, 0.53); m.roughness = 0.5; m.metallic = 0.6
+		"H_GlassClear":
+			m.albedo_color = Color(0.62, 0.74, 0.78, 0.28); m.roughness = 0.03; m.metallic = 0.4
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"H_Marble": m.albedo_texture = load("res://world/tokyo/hosp/marble012.jpg"); m.roughness = 0.18; m.metallic_specular = 0.7
+		"H_Wood": m.albedo_texture = load("res://world/tokyo/hosp/wood049.jpg"); m.roughness = 0.45
+		"H_Fabric": m.albedo_texture = load("res://world/tokyo/hosp/fabric030.jpg"); m.albedo_color = Color(0.35, 0.55, 0.85); m.roughness = 0.9
+		"H_Ceil": m.albedo_color = Color(0.93, 0.93, 0.92); m.roughness = 0.8
+		"H_WallIn": m.albedo_color = Color(0.9, 0.89, 0.86); m.roughness = 0.7
+		"H_Lamp": m.albedo_color = Color(1, 1, 0.97); m.emission_enabled = true; m.emission = Color(1, 0.98, 0.93); m.emission_energy_multiplier = 2.0
+		"H_Screen": m.albedo_color = Color(0.03, 0.04, 0.05); m.roughness = 0.12; m.metallic = 0.3
+		"P_Leaves": m.albedo_texture = load("res://world/tokyo/hosp/leaves.jpg"); m.roughness = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"P_Pot": m.albedo_texture = load("res://world/tokyo/hosp/pot.jpg"); m.roughness = 0.5
 		"H_DoorGlass":
 			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -214,8 +227,9 @@ func h_mat(name: String) -> Material:
 		"H_Conc": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.roughness = 0.8
 		"H_Line": m.albedo_color = Color(0.92, 0.92, 0.9); m.roughness = 0.6
 		"H_Yellow": m.albedo_color = Color(0.95, 0.75, 0.05); m.roughness = 0.6
-		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1":
+		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1", "Sign_Recep", "Sign_Pharm", "Sign_Lift":
 			var tex: Texture2D = load({"Sign_Main": "res://world/tokyo/hosp/sign_main.png", "Sign_ER": "res://world/tokyo/hosp/sign_er.png", "Decal_Logo": "res://world/tokyo/hosp/decal_logo.png",
+				"Sign_Recep": "res://world/tokyo/hosp/sign_recep.png", "Sign_Pharm": "res://world/tokyo/hosp/sign_pharm.png", "Sign_Lift": "res://world/tokyo/hosp/sign_lift.png",
 				"Decal_Stickers": "res://world/tokyo/hosp/stickers.png", "TreeCard0": "res://world/tokyo/hosp/tree0.png", "TreeCard1": "res://world/tokyo/hosp/tree1.png"}[name])
 			m.albedo_texture = tex; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.6
 			if name.begins_with("Tree"):
@@ -237,7 +251,7 @@ func hospital() -> void:
 		for i in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i)
 			var nm: String = mat.resource_name if mat else ""
-			if not cache.has(nm): cache[nm] = h_mat(nm)
+			if not cache.has(nm): cache[nm] = h_mat(nm, mat)
 			(mi as MeshInstance3D).set_surface_override_material(i, cache[nm])
 		var on: String = String(mi.name)
 		if on.begins_with("Trees"):
@@ -248,6 +262,9 @@ func hospital() -> void:
 			(mi as MeshInstance3D).visibility_range_end = 1600.0
 			var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 			sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+	for lp in [Vector3(-15, 0, 3.1), Vector3(-6, 0, 3.1), Vector3(3, 0, 3.1), Vector3(-6, 4, 3.1), Vector3(-16.5, 7.4, 3.0)]:   # lobby lights (local x, y, up)
+		var ol := OmniLight3D.new(); ol.position = Vector3(lp.x, lp.z, -lp.y); ol.omni_range = 9.0; ol.light_energy = 1.1
+		ol.light_color = Color(1, 0.97, 0.92); ol.shadow_enabled = false; ol.distance_fade_enabled = true; ol.distance_fade_begin = 40.0; n.add_child(ol)
 	for d in ["Door_L", "Door_R"]:
 		var dn := n.find_child(d, true, false) as Node3D
 		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])

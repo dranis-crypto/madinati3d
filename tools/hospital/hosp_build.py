@@ -20,6 +20,12 @@ def mat(n, c, r=0.5, m=0.0, img=None, nrm=None, e=0, alpha=False):
         try: x.surface_render_method = 'BLENDED'
         except: pass
     return x
+GLASSC = mat('H_GlassClear', (0.6, 0.72, 0.76), 0.03, 0.2)
+MARBLE = mat('H_Marble', (1, 1, 1), 0.25, img=T + 'Marble012/Marble012_1K-JPG_Color.jpg')
+WOOD = mat('H_Wood', (1, 1, 1), 0.45, img=T + 'Wood049/Wood049_1K-JPG_Color.jpg')
+FABRIC = mat('H_Fabric', (0.2, 0.35, 0.55), 0.9, img=T + 'Fabric030/Fabric030_1K-JPG_Color.jpg')
+CEIL = mat('H_Ceil', (0.93, 0.93, 0.92), 0.8); WALLI = mat('H_WallIn', (0.9, 0.89, 0.86), 0.7)
+LAMP = mat('H_Lamp', (1, 1, 0.97), 0.5, e=3); SCREEN = mat('H_Screen', (0.03, 0.04, 0.05), 0.15, 0.3)
 CLAD = mat('H_Clad', (0.86, 0.86, 0.84), 0.35, 0.05)
 JOINT = mat('H_Joint', (0.25, 0.25, 0.26), 0.6)
 GLASS = mat('H_Glass', (0.05, 0.09, 0.12), 0.04, 0.9)
@@ -40,7 +46,7 @@ DECAL = mat('Decal_Logo', (1, 1, 1), 0.3, img=T + 'decal_logo.png', alpha=True)
 STICK = mat('Decal_Stickers', (1, 1, 1), 0.4, img=T + 'stickers.png', alpha=True)
 TREEC = mat('TreeCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card0.png', alpha=True)
 TREEC1 = mat('TreeCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card1.png', alpha=True)
-TEXSCALE = {'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
+TEXSCALE = {'H_Marble': 0.22, 'H_Wood': 0.6, 'H_Fabric': 1.5, 'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
 OBJS = []
 def box(s, loc, m, rz=0):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(0, 0, rz)); o = bpy.context.object; o.scale = s; o.data.materials.append(m); OBJS.append(o); return o
@@ -69,22 +75,42 @@ def disc(r, z, loc, m, seg=48, ri=0):
         outer = list(bm.verts); bmesh.ops.create_circle(bm, cap_ends=False, segments=seg, radius=ri); inner = [v for v in bm.verts if v not in outer]
         for i in range(seg): bm.faces.new((outer[i], outer[(i + 1) % seg], inner[(i + 1) % seg], inner[i]))
     me = bpy.data.meshes.new('d'); bm.to_mesh(me); o = bpy.data.objects.new('d', me); sc.collection.objects.link(o); o.location = (loc[0], loc[1], z); o.data.materials.append(m); OBJS.append(o); return o
-def wing(x0, y0, sx, sy, floors, fh=3.8):
+def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
+    """hollow=True: the ground floor is an open hall (thin outer walls, clear glass on south/west, door gap in the south wall)"""
     cx, cy = x0 + sx / 2, y0 + sy / 2; H = floors * fh
-    box((sx - 0.6, sy - 0.6, H), (cx, cy, H / 2), JOINT)
+    if hollow: box((sx - 0.6, sy - 0.6, H - fh), (cx, cy, fh + (H - fh) / 2), JOINT)
+    else: box((sx - 0.6, sy - 0.6, H), (cx, cy, H / 2), JOINT)
     for k in range(floors):
         z = k * fh
+        if hollow and k == 0:
+            T = 0.3; gh = fh - 1.3
+            for (a, b) in ((x0, GAP[0]), (GAP[1], x0 + sx)):                      # south wall, split by the doorway
+                box((b - a, T, 1.3), ((a + b) / 2, y0 + T / 2, 0.65), CLAD)
+                box((b - a, 0.05, gh), ((a + b) / 2, y0 + 0.175, 1.3 + gh / 2), GLASSC)
+            box((GAP[1] - GAP[0], T, fh - 2.8), ((GAP[0] + GAP[1]) / 2, y0 + T / 2, 2.8 + (fh - 2.8) / 2), CLAD)   # lintel
+            box((T, sy, 1.3), (x0 + T / 2, cy, 0.65), CLAD); box((0.05, sy, gh), (x0 + 0.175, cy, 1.3 + gh / 2), GLASSC)   # west: glass
+            box((sx, T, fh), (cx, y0 + sy - T / 2, fh / 2), CLAD); box((T, sy, fh), (x0 + sx - T / 2, cy, fh / 2), CLAD)  # north, east: solid
+            continue
         box((sx, sy, 1.3), (cx, cy, z + 0.65), CLAD)
         box((sx - 0.35, sy - 0.35, fh - 1.3), (cx, cy, z + 1.3 + (fh - 1.3) / 2), GLASS)
     zc = 1.3 + (fh - 1.3) / 2
+    f0 = 1 if hollow else 0
     for (ax, L, fixed) in ((0, sx, cy - sy / 2 + 0.2), (0, sx, cy + sy / 2 - 0.2), (1, sy, cx - sx / 2 + 0.2), (1, sy, cx + sx / 2 - 0.2)):
         n = int(L / 1.5)
-        if ax == 0: o = box((0.07, 0.2, fh - 1.3), (cx - sx / 2 + 0.75, fixed, zc), FRAME)
-        else: o = box((0.2, 0.07, fh - 1.3), (fixed, cy - sy / 2 + 0.75, zc), FRAME)
-        arr(o, n, 1.5, ax); arr(o, floors, fh, 2)
+        if ax == 0: o = box((0.07, 0.2, fh - 1.3), (cx - sx / 2 + 0.75, fixed, zc + f0 * fh), FRAME)
+        else: o = box((0.2, 0.07, fh - 1.3), (fixed, cy - sy / 2 + 0.75, zc + f0 * fh), FRAME)
+        arr(o, n, 1.5, ax); arr(o, floors - f0, fh, 2)
+    if hollow:                                                                    # ground floor mullions: west side + south outside the vestibule
+        o = box((0.2, 0.07, fh - 1.3), (x0 + 0.2, y0 + 0.75, zc), FRAME); arr(o, int(sy / 1.5), 1.5, 1)
+        for xs in [x0 + 0.75 + 1.5 * k for k in range(int(sx / 1.5))]:
+            if not (VEST[0] - 0.2 < xs < VEST[1] + 0.2): box((0.07, 0.2, fh - 1.3), (xs, y0 + 0.2, zc), FRAME)
     nf = max(1, int(sx / 9))
     for i in range(nf + 1):
-        for yy in (cy - sy / 2 - 0.25, cy + sy / 2 + 0.25): box((0.5, 0.6, H), (x0 + i * sx / nf, yy, H / 2), CLAD)
+        for yy in (cy - sy / 2 - 0.25, cy + sy / 2 + 0.25):
+            xf = x0 + i * sx / nf
+            if hollow and yy < cy and VEST[0] - 0.3 < xf < VEST[1] + 0.3:
+                box((0.5, 0.6, H - fh), (xf, yy, fh + (H - fh) / 2), CLAD); continue
+            box((0.5, 0.6, H), (xf, yy, H / 2), CLAD)
     box((sx + 0.3, sy + 0.3, 1.1), (cx, cy, H + 0.55), CLAD)
     box((sx * 0.35, sy * 0.4, 2.2), (cx + sx * 0.15, cy, H + 1.6), PLANT)
     return H
@@ -139,7 +165,8 @@ box((19, 28, 0.05), (-28.5, -24, 0.025), ASPH)            # parking
 for i in range(9):
     box((5, 0.12, 0.02), (-34, -36 + i * 3, 0.06), LINE); box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
 # ---------------- buildings
-H = wing(-20, -4, 28, 18, 10)                              # main block 10 floors
+GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
+H = wing(-20, -4, 28, 18, 10, hollow=True)                 # main block 10 floors, open ground floor (lobby)
 box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
 o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
 o = box((0.08, 18.2, H), (8.75, 5, H / 2), FRAME); arr(o, 8, 1.5, 0)
@@ -160,8 +187,9 @@ box((22, 9, 0.45), (VX, VY - 6.5, 4.6), CLAD)                          # canopy 
 for x in (-10.5, 10.5): box((0.35, 0.35, 4.4), (VX + x, VY - 10.6, 2.2), FRAME)
 box((12, 6, 0.25), (VX, VY - 3, 3.6), WF)
 box((11.8, 5.8, 0.05), (VX, VY - 3, 0.06), FLOOR)
-box((11.8, 0.2, 3.5), (VX, VY - 0.15, 1.75), WF)                       # lobby back wall (inside the vestibule)
-box((3.0, 0.1, 2.4), (VX, VY - 0.3, 1.2), JOINT)                         # inner doorway to the lobby
+box((4.4, 0.2, 3.5), (-9.7, VY - 0.15, 1.75), WF); box((4.4, 0.2, 3.5), (-2.3, VY - 0.15, 1.75), WF)   # vestibule back wall
+box((3.0, 0.2, 0.7), (VX, VY - 0.15, 3.15), WF)                                                        # over the doorway
+for xx in (GAP[0], GAP[1]): box((0.12, 0.5, 2.8), (xx, VY + 0.0, 1.4), FRAME)                         # doorway frame
 box((4, 0.04, 0.9), (VX - 4, VY - 0.27, 2.0), DECAL); 
 plane(3.2, 1.6, (VX + 4, VY - 0.27, 1.9), (math.radians(90), 0, 0), DECAL)
 box((10, 4, 0.05), (VX, VY - 3, 3.46), LINE)                             # bright ceiling
@@ -179,6 +207,7 @@ for sx in (-1, 1):
     plane(0.32, 0.32, (VX + sx * 2.5, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (1 / 3, 0, 2 / 3, 1))
     plane(0.32, 0.32, (VX + sx * 2.5 + 0.45, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (2 / 3, 0, 1, 1))
 plane(5, 0.6, (VX, VY - 6.04, 3.05), (math.radians(90), 0, 0), DECAL, (0.3, 0.3, 1, 0.75))
+exec(open('/home/claude/hospital/lobby.py').read())
 # ---------------- join static parts, box-UV the textured faces
 for o in OBJS:
     if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
