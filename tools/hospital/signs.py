@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import arabic_reshaper
 from bidi.algorithm import get_display
-B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+B = '/home/claude/hospital/tex/IBMPlexSansArabic-Bold.ttf'
 def ar(t): return t
 def logo(d, cx, cy, r, col, lw):
     # our own mark: a heart outline with a cross inside

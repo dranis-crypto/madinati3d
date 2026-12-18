@@ -250,16 +250,16 @@ func hospital() -> void:
 			sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
 	for d in ["Door_L", "Door_R"]:
 		var dn := n.find_child(d, true, false) as Node3D
-		if dn: hosp_doors.append([dn, dn.rotation.y, -1.0 if d == "Door_L" else 1.0])
+		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])
 
 func hosp_door_update(dt: float) -> void:
-	# automatic doors: open when the player (on foot) is close, close again after
+	# automatic sliding doors (like a lift): each leaf slides sideways behind the fixed glass
 	if hosp_doors.is_empty() or player == null: return
 	var c := HOSP_POS + Vector3(-6.0, 1.0, 10.0)               # centre of the doorway (local x -6, y -10)
 	var want := 1.0 if (not in_car and player.global_position.distance_to(c) < 4.5) else 0.0
-	hosp_door_t = move_toward(hosp_door_t, want, dt / 0.7)
+	hosp_door_t = move_toward(hosp_door_t, want, dt / 0.9)
 	var e := hosp_door_t * hosp_door_t * (3.0 - 2.0 * hosp_door_t)
-	for d in hosp_doors: (d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(85.0) * e
+	for d in hosp_doors: (d[0] as Node3D).position.x = d[1] + d[2] * 1.42 * e
 
 func tokyo_spawn() -> Vector3:
 	# a street point near the centre: a ray from the sky that lands on the ground, not on a roof
@@ -692,7 +692,7 @@ func _physics_process(dt: float) -> void:
 	var want_sprint := sprint or auto_run or Input.is_key_pressed(KEY_SHIFT)
 	if "--drive" in OS.get_cmdline_user_args():          # test hook: get in the car and drive off
 		if not in_car and _frames == 10: player.global_position = car.global_position + Vector3(0, 0, -1.5); toggle_car()
-		if in_car: input = Vector2(0.25 if _frames > 120 else 0.0, -1)
+		if in_car: input = Vector2(0.25 if (_frames > 120 and not "--straight" in OS.get_cmdline_user_args()) else 0.0, -1)
 	if in_car:
 		drive(input, dt); return
 	var fwd := -Vector3(sin(yaw), 0, cos(yaw))
@@ -1014,7 +1014,7 @@ func _shot_tick() -> void:
 	if "--trace" in args:
 		_frames += 1
 		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " floor=", player.is_on_floor(), " model_y=", model.position.y)
-		if _frames >= 400: get_tree().quit()
+		if _frames >= (1500 if "--drive" in args else 400): get_tree().quit()
 		return
 	if shot == "": return
 	_frames += 1

@@ -89,7 +89,47 @@ def wing(x0, y0, sx, sy, floors, fh=3.8):
     box((sx * 0.35, sy * 0.4, 2.2), (cx + sx * 0.15, cy, H + 1.6), PLANT)
     return H
 # ---------------- grounds (76 x 78), ramped edge so player and cars can go up
-frustum(-38, -39, 38, 39, 0, 3.0, -1.6, GRASS)
+import glob, mathutils.bvhtree as BV
+BASE = 8.45; MX, MY = 28.0, 150.0
+_g = []
+for f in sorted(glob.glob('/home/claude/plateau/out/g*.glb')):
+    bpy.ops.import_scene.gltf(filepath=f); _g += [o for o in bpy.context.selected_objects if o.type == 'MESH']
+_bm = bmesh.new()
+for o in _g:
+    t = bmesh.new(); t.from_mesh(o.data); t.transform(o.matrix_world); tm = bpy.data.meshes.new('t'); t.to_mesh(tm); _bm.from_mesh(tm)
+GT = BV.BVHTree.FromBMesh(_bm)
+for o in _g: bpy.data.objects.remove(o)
+def gz(x, y):                                   # map ground height under local (x, y), in local z
+    h = GT.ray_cast(mathutils.Vector((x + MX, y + MY, 200)), mathutils.Vector((0, 0, -1)))
+    return (h[0].z - BASE) if h[0] else -1.0
+mx = max(gz(x, y) for x in range(-38, 39, 2) for y in range(-39, 40, 2)); print('GROUND MAX in site', mx)
+box((76, 78, 0.4), (0, 0, -0.2), GRASS)          # level grounds (top at 0)
+ring = []
+for i in range(39): ring.append((-38 + i * 2, -39, (0, -1)))
+for i in range(39): ring.append((38, -39 + i * 2, (1, 0)))
+for i in range(39): ring.append((38 - i * 2, 39, (0, 1)))
+for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
+for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
+    if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
+def paved(x, y):
+    return y < -38 and (-17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
+rb = bmesh.new(); tops = []; bots = []
+for (x, y, n) in ring:
+    d = 2.0
+    for _ in range(3):
+        drop = -gz(x + n[0] * d, y + n[1] * d); d = max(2.0, min(14.0, drop * 8.0))     # about 7 degrees
+    bz = gz(x + n[0] * d, y + n[1] * d) - 0.12
+    tops.append(rb.verts.new((x, y, 0.0))); bots.append(rb.verts.new((x + n[0] * d, y + n[1] * d, min(bz, -0.05))))
+uvl = rb.loops.layers.uv.new('UVMap'); RAMP_FACES = []
+for i in range(len(ring)):
+    j = (i + 1) % len(ring)
+    f = rb.faces.new((tops[i], bots[i], bots[j], tops[j])); RAMP_FACES.append((f, paved(*ring[i][:2])))
+rme = bpy.data.meshes.new('ramp'); rme.materials.append(GRASS); rme.materials.append(ASPH)
+for f, p in RAMP_FACES: f.material_index = 1 if p else 0
+rb.normal_update()
+for f in rb.faces:
+    if f.normal.z < 0: f.normal_flip()
+rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.link(ro); OBJS.append(ro)
 box((60, 12, 0.06), (-4, -9, 0.03), PAVE)                 # entrance plaza
 box((4, 26, 0.06), (-6, -28, 0.03), PAVE)                 # walkway to the street
 disc(10.5, 0.04, (-6, -24), ASPH, ri=5.5); disc(5.5, 0.25, (-6, -24), GRASS); disc(5.8, 0.12, (-6, -24), CONC)
@@ -159,15 +199,15 @@ for p in me.polygons:
         uvd[li].uv = (v.x * s, v.y * s) if nz >= max(nx, ny) else ((v.x * s, v.z * s) if ny >= nx else (v.y * s, v.z * s))
 # ---------------- door leaves (pivot at hinge, outward = -y)
 def leaf(name, hx):
-    sgn = 1 if hx < 0 else -1; parts = []
+    sgn = 1 if hx < 0 else -1; parts = []   # leaf spans from hx toward the centre
     for (s, l, mm) in (((1.45, 0.05, 2.6), (sgn * 0.75, 0, 1.35), DG), ((1.5, 0.09, 0.1), (sgn * 0.75, 0, 0.05), WF), ((1.5, 0.09, 0.1), (sgn * 0.75, 0, 2.65), WF),
-                       ((0.09, 0.09, 2.7), (sgn * 0.05, 0, 1.35), WF), ((0.09, 0.09, 2.7), (sgn * 1.45, 0, 1.35), WF), ((0.04, 0.12, 0.9), (sgn * 1.3, -0.08, 1.1), FRAME)):
+                       ((0.09, 0.09, 2.7), (sgn * 0.05, 0, 1.35), WF), ((0.09, 0.09, 2.7), (sgn * 1.45, 0, 1.35), WF), ((0.03, 0.03, 0.03), (sgn * 0.75, 0, 0.1), WF)):
         OBJS.clear(); parts.append(box(s, l, mm))
     OBJS.clear(); parts.append(plane(0.3, 0.3, (sgn * 0.75, -0.04, 1.5), (math.radians(90), 0, 0), STICK, (0, 0, 1 / 3, 1)))
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts: o.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
-    o = bpy.context.object; o.name = name; o.location = (VX + hx, VY - 6, 0); return o
+    o = bpy.context.object; o.name = name; o.location = (VX + hx, VY - 5.84, 0); return o
 leaf('Door_L', -1.5); leaf('Door_R', 1.5)
 # ---------------- trees: low-poly trunk + 2 crossed baked cards (no collision)
 S, zmin, tcx, tcy = [float(v) for v in open('/home/claude/hospital/tree/info.txt').read().split()]
