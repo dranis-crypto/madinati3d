@@ -513,8 +513,9 @@ var car_steer := 0.0
 var car_held := {}          # touch index -> held car button
 var car_state := ""         # "in" = getting in, "out" = getting out (Quaternius UAL sitting clips, CC0)
 var car_t := 0.0
-const SEAT := Vector3(0.37, 0.02, -0.12)      # driver seat in the Logan (left-hand drive)
+const SEAT := Vector3(0.37, -0.03, -0.12)      # driver seat in the Logan (left-hand drive)
 const DOOR := Vector3(1.08, 0.0, -0.12)
+const PEDAL := Vector3(0.0, 0.40, 0.62)        # ankles on the pedals, relative to the seat point
 const DOOR_T := 0.4                           # seconds to open / close the door
 var car_door: Node3D
 
@@ -569,6 +570,7 @@ func toggle_car() -> void:
 	if in_car:
 		if abs(car.linear_velocity.length()) > 2.0: return                     # stop first
 		car_state = "out"; car_t = 0.0; car.engine_force = 0.0; car.brake = 40.0
+		set_ik(false)
 	elif player.global_position.distance_to(car.global_position) < 3.5:
 		in_car = true; auto_run = false; car_state = "in"; car_t = 0.0
 		player.collision_layer = 0; player.collision_mask = 0; player.velocity = Vector3.ZERO
@@ -616,6 +618,7 @@ func drive(input: Vector2, dt: float) -> void:
 				set_door(0.0); car_state = ""; car.brake = 0.0
 				if anim and anim.has_animation("drive"):
 					anim.get_animation("drive").loop_mode = Animation.LOOP_LINEAR; anim.play("drive")
+				set_ik(true)
 		else:
 			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
 			if tin >= 0.0 and anim and anim.current_animation != "sit_out" and tin < dur: anim.play("sit_out")
@@ -1021,6 +1024,14 @@ func _shot_tick() -> void:
 	var at := 50
 	for a2 in args:
 		if a2.begins_with("--at="): at = int(a2.substr(5))
+	if "--carside" in args and car and _frames > 20:        # test hook: fixed side camera on the driver door
+		var cc := get_node_or_null("TestCam") as Camera3D
+		if cc == null: cc = Camera3D.new(); cc.name = "TestCam"; cc.fov = 30; add_child(cc); cc.current = true
+		var side := 1.0
+		for a3 in args:
+			if a3.begins_with("--side="): side = float(a3.substr(7))
+		cc.global_position = car.global_transform * Vector3(4.5 * side, 0.9, -0.12)
+		cc.look_at(car.global_transform * Vector3(0.3, 0.75, -0.12))
 	if _frames == at:
 		var img := get_viewport().get_texture().get_image(); img.save_png(shot); get_tree().quit()
 
@@ -1050,6 +1061,10 @@ class FootPlacer extends SkeletonModifier3D:
 	func _process_modification() -> void:
 		var sk := get_skeleton()
 		if sk == null or main == null or main.player == null: return
+		if main.in_car and main.car:                       # driving: feet on the pedals, knees up (not through the floor)
+			for s2 in ["l", "r"]:
+				(targets[s2] as Node3D).global_position = main.car.global_transform * (main.SEAT + main.PEDAL + Vector3(0.14 if s2 == "l" else -0.14, 0, 0))
+			return
 		var space := sk.get_world_3d().direct_space_state
 		var base_y: float = main.model.global_position.y
 		for s in ["l", "r"]:

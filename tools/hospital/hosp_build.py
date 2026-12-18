@@ -131,10 +131,10 @@ for f in rb.faces:
     if f.normal.z < 0: f.normal_flip()
 rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.link(ro); OBJS.append(ro)
 box((60, 12, 0.06), (-4, -9, 0.03), PAVE)                 # entrance plaza
-box((4, 26, 0.06), (-6, -28, 0.03), PAVE)                 # walkway to the street
+box((4, 24, 0.06), (-6, -27, 0.03), PAVE)                 # walkway to the street
 disc(10.5, 0.04, (-6, -24), ASPH, ri=5.5); disc(5.5, 0.25, (-6, -24), GRASS); disc(5.8, 0.12, (-6, -24), CONC)
-box((7, 16, 0.05), (-14, -32, 0.025), ASPH); box((7, 16, 0.05), (2, -32, 0.025), ASPH)          # in/out lanes of the loop
-box((8, 30, 0.05), (30, -26, 0.025), ASPH)                # ER driveway
+box((7, 15, 0.05), (-14, -31.5, 0.025), ASPH); box((7, 15, 0.05), (2, -31.5, 0.025), ASPH)          # in/out lanes of the loop
+box((8, 28, 0.05), (30, -25, 0.025), ASPH)                # ER driveway
 box((19, 28, 0.05), (-28.5, -24, 0.025), ASPH)            # parking
 for i in range(9):
     box((5, 0.12, 0.02), (-34, -36 + i * 3, 0.06), LINE); box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
