@@ -1,0 +1,1038 @@
+extends Node3D
+## Test street of Algiers (rue Didouche Mourad type): Haussmann blocks on both sides, the National Library
+## closing the street, the Maqam Echahid on the hill, and the player with motion-captured animations.
+
+const BW := 23.1            # width of one Haussmann building (7 bays x 3.3 m)
+const NB := 6               # buildings per side
+const SW := 3.2             # sidewalk width
+const RW := 12.0            # road width
+var L := BW * NB            # street length
+var zS := SW + RW + SW      # facade line of the south side
+
+var tex := {}
+var player: CharacterBody3D
+var model: Node3D
+var anim: AnimationPlayer
+var cam_pivot: Node3D
+var spring: SpringArm3D
+var cam: Camera3D
+var yaw := -PI / 2 + 0.3
+var pitch := -0.1
+var run_on := false
+var cur_anim := ""
+var ui: Control
+var joy_id := -1
+var joy_origin := Vector2.ZERO
+var joy_vec := Vector2.ZERO
+var look_id := -1
+var look_last := Vector2.ZERO
+var fps_label: Label
+var map_tex: Texture2D
+var map_info := {}
+var map_full := false
+var map_zoom := 1.0
+var map_pan := Vector2.ZERO        # map pixels from the map centre
+var map_touch := {}
+const MAP_RECT := Rect2(14, 14, 230, 230)
+
+# ------------------------------------------------------------------ materials
+func T(name: String) -> Texture2D:
+	if not tex.has(name):
+		tex[name] = load("res://tex/%s.png" % name)
+	return tex[name]
+
+func pbr(base: String, tile: float, ao_vertex := false, tint := Color.WHITE) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = T(base + "_albedo")
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = T(base + "_normal")
+	m.normal_scale = 0.8
+	m.roughness_texture = T(base + "_rough")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_triplanar_sharpness = 4.0
+	m.uv1_scale = Vector3.ONE / tile
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if ao_vertex:
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = false
+	return m
+
+func flat(c: Color, rough := 0.6, metal := 0.0, ao_vertex := false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metal
+	if ao_vertex:
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = false
+	return m
+
+var MAT := {}
+func building_materials() -> void:
+	MAT = {
+		"Stone": pbr("stone", 2.2, true),
+		"Ornament": pbr("ornament", 1.5, true),
+		"Plaster": pbr("plaster", 3.0, true),
+		"Shutter": pbr("paint_blue", 1.0, true),
+		"Iron": pbr("iron", 1.0, true),
+		"Frame": pbr("paint_white", 1.0, true),
+		"Slate": pbr("slate", 1.76, true),
+		"Tile": pbr("roof_tile", 1.8, true),
+		"RollShutter": pbr("rollshutter", 1.28, true),
+		"Zinc": flat(Color(0.55, 0.58, 0.6), 0.35, 0.8, true),
+		"Glass": flat(Color(0.05, 0.07, 0.09), 0.04, 0.35),
+		"Curtain": flat(Color(0.86, 0.8, 0.7), 0.9, 0.0, true),
+		"Dark": flat(Color(0.05, 0.05, 0.06), 0.9, 0.0, true),
+		"ShopInterior": flat(Color(0.12, 0.1, 0.09), 0.8, 0.0, true),
+		"Door": pbr("bark", 1.2, true, Color(0.75, 0.55, 0.42)),
+		"DishM": flat(Color(0.85, 0.85, 0.83), 0.4, 0.2, true),
+		"RailCard": rail_mat(),
+	}
+
+func rail_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = T("railcard_albedo"); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.45; m.metallic = 0.3
+	m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = false
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+func apply_materials(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var old := mesh.surface_get_material(i)
+			var n := old.resource_name if old else ""
+			if MAT.has(n):
+				mesh.surface_set_material(i, MAT[n])
+			elif n.begins_with("Sign#"):
+				mesh.surface_set_material(i, flat(Color(n.substr(4)), 0.55, 0.0, true))
+
+# ------------------------------------------------------------------ helpers
+func box(size: Vector3, pos: Vector3, mat: Material, parent: Node = self) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new(); bm.size = size
+	mi.mesh = bm; mi.material_override = mat; mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+func static_box(size: Vector3, pos: Vector3, rot_y := 0.0) -> void:
+	var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
+	bs.size = size; cs.shape = bs; sb.add_child(cs); sb.position = pos; sb.rotation.y = rot_y
+	add_child(sb)
+
+func load_model(path: String) -> Node3D:
+	return (load(path) as PackedScene).instantiate()
+
+# ------------------------------------------------------------------ world
+func _ready() -> void:
+	environment_and_sun()
+	if WORLD != "tokyo": building_materials()
+	if WORLD == "tokyo":
+		tokyo()
+		make_player()
+		player.global_position = Vector3(0, 300, 0); player.set_physics_process(false)
+		make_ui()
+		await get_tree().physics_frame; await get_tree().physics_frame
+		var sp := tokyo_spawn()
+		player.global_position = sp + Vector3(0, 0.3, 0)
+		car = make_car(sp + Vector3(3.5, 0.7, 2.0), 0.0)
+		return
+	else:
+		street()
+		buildings()
+		landmarks()
+		trees_and_lamps()
+		test_area()
+		make_player()
+		car = make_car(Vector3(16.0, 0.6, SW + 4.4), PI / 2)
+	make_ui()
+
+# ------------------------------------------------------------------ Tokyo map: 3D city model PLATEAU (MLIT Japan, CC BY 4.0), cleaned + our facades
+const WORLD := "tokyo"
+const TOKYO_TILES := ["00", "01", "02", "10", "11", "12", "20", "21", "22"]
+var tokyo_mats := {}
+
+func tk_mat(name: String) -> StandardMaterial3D:
+	if tokyo_mats.has(name): return tokyo_mats[name]
+	var src := {"F001": "Facade001", "F006": "Facade006", "F017": "Facade017", "F021A": "Facade021A", "F022A": "Facade022A",
+		"F023A": "Facade023A", "F024A": "Facade024A", "F025A": "Facade025A", "Roof": "Concrete034", "Ground": "Asphalt012"}
+	var a: String = src.get(name, "Concrete034")
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://tex/plateau/%s_Color.jpg" % a)
+
+	m.roughness = 0.85 if name in ["Roof", "Ground"] else 0.55
+	m.metallic = 0.0 if name in ["Roof", "Ground"] else 0.15
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if name == "Ground": m.albedo_color = Color(0.82, 0.82, 0.82)
+	tokyo_mats[name] = m
+	return m
+
+func tokyo() -> void:
+	map_tex = load("res://world/tokyo/map.png")
+	map_info = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/map.json"))
+	for t in TOKYO_TILES:
+		for kind in ["g", "b"]:
+			var path := "res://world/tokyo/%s%s.glb" % [kind, t]
+			if not ResourceLoader.exists(path): continue
+			var n := load_model(path); add_child(n)
+			for mi in n.find_children("*", "MeshInstance3D", true, false):
+				var mesh: Mesh = (mi as MeshInstance3D).mesh
+				for i in mesh.get_surface_count():
+					var mat := mesh.surface_get_material(i)
+					(mi as MeshInstance3D).set_surface_override_material(i, tk_mat(mat.resource_name if mat else "Roof"))
+				(mi as MeshInstance3D).visibility_range_end = 1600.0
+				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
+				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+
+func tokyo_spawn() -> Vector3:
+	# a street point near the centre: a ray from the sky that lands on the ground, not on a roof
+	var space := get_world_3d().direct_space_state
+	for r in range(0, 400, 6):
+		for k in 12:
+			var a := k * TAU / 12.0
+			var p := Vector3(cos(a) * r, 400, sin(a) * r)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 800, 0)))
+			if hit and hit.collider is StaticBody3D and (hit.collider.get_parent() as Node).name.begins_with("Ground") and hit.position.y < 30.0:
+				var clear := true
+				for d in [Vector3(4, 0, 0), Vector3(-4, 0, 0), Vector3(0, 0, 4), Vector3(0, 0, -4)]:
+					var q: Vector3 = hit.position + Vector3(0, 1.0, 0)
+					if space.intersect_ray(PhysicsRayQueryParameters3D.create(q, q + d)): clear = false
+				if clear: return hit.position
+	return Vector3(0, 20, 0)
+
+func environment_and_sun() -> void:
+	var we := WorldEnvironment.new(); var env := Environment.new()
+	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.3, 0.5, 0.78); sm.sky_horizon_color = Color(0.82, 0.84, 0.86)
+	sm.ground_horizon_color = Color(0.72, 0.8, 0.88); sm.ground_bottom_color = Color(0.3, 0.3, 0.32)
+	sm.sun_angle_max = 20.0; sm.sky_curve = 0.12
+	sky.sky_material = sm; env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55; env.ambient_light_color = Color(0.85, 0.83, 0.8); env.ambient_light_sky_contribution = 0.55
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.0
+	env.glow_enabled = true; env.glow_intensity = 0.25; env.glow_bloom = 0.04
+	env.fog_enabled = true; env.fog_light_color = Color(0.75, 0.8, 0.86); env.fog_density = 0.0016
+	env.fog_aerial_perspective = 0.6; env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true; env.adjustment_saturation = 0.98; env.adjustment_contrast = 1.05
+	we.environment = env; add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42, -35, 0)
+	sun.light_energy = 2.8; sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.shadow_enabled = true; sun.shadow_blur = 1.2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 60.0
+	sun.light_angular_distance = 0.5
+	add_child(sun)
+
+func street() -> void:
+	var asphalt := pbr("asphalt", 4.0); var pave := pbr("pavement", 1.6); var kerb := pbr("kerb", 1.0)
+	var x0 := -60.0; var x1 := L + 160.0; var len := x1 - x0; var cx := (x0 + x1) / 2
+	# road + plaza in front of the library
+	box(Vector3(len, 0.1, RW + 140), Vector3(cx, -0.05, zS / 2), asphalt)
+	box(Vector3(70, 0.12, 170), Vector3(L + 35, 0.06, zS / 2), pave)
+	for z in [SW / 2, zS - SW / 2]:
+		box(Vector3(L, 0.15, SW), Vector3(L / 2, 0.075, z), pave)
+		var kz: float = SW - 0.1 if z < 5 else zS - SW + 0.1
+		box(Vector3(L, 0.16, 0.2), Vector3(L / 2, 0.08, kz), kerb)
+	# lane markings
+	var white := flat(Color(0.9, 0.9, 0.86), 0.7)
+	var x := 2.0
+	while x < L:
+		box(Vector3(3.0, 0.012, 0.15), Vector3(x + 1.5, 0.006, zS / 2), white); x += 7.0
+	# zebra crossing near the library
+	for k in 8:
+		box(Vector3(3.2, 0.012, 0.5), Vector3(L - 4, 0.006, SW + 0.8 + k * 1.4), white)
+	# physics: ground plane + sidewalks with a chamfered kerb so the player steps up smoothly
+	var gb := StaticBody3D.new(); var gc := CollisionShape3D.new(); gc.shape = WorldBoundaryShape3D.new(); gb.add_child(gc); add_child(gb)
+	for side in [0, 1]:
+		var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var cv := ConvexPolygonShape3D.new()
+		var zin: float = 0.0 if side == 0 else zS
+		var zout: float = SW if side == 0 else zS - SW
+		var s := 1.0 if side == 0 else -1.0
+		var pts := PackedVector3Array()
+		for xx in [0.0, L]:
+			pts.append(Vector3(xx, 0, zin)); pts.append(Vector3(xx, 0.15, zin)); pts.append(Vector3(xx, 0.15, zout - s * 0.3)); pts.append(Vector3(xx, 0, zout))
+		cv.points = pts; cs.shape = cv; sb.add_child(cs); add_child(sb)
+
+func buildings() -> void:
+	var near := load_model("res://models/haussmann_near.glb"); apply_materials(near)
+	var far := load_model("res://models/haussmann_far.glb"); apply_materials(far)
+	var proxy := BoxMesh.new(); proxy.size = Vector3(BW, 24.5, 13.5)
+	for i in NB:
+		for side in [0, 1]:
+			var pos := Vector3(i * BW, 0, 0) if side == 0 else Vector3((i + 1) * BW, 0, zS)
+			var rot := 0.0 if side == 0 else PI
+			var a := near.duplicate() as Node3D; a.position = pos; a.rotation.y = rot; add_child(a)
+			var b := far.duplicate() as Node3D; b.position = pos; b.rotation.y = rot; add_child(b)
+			for mi in a.find_children("*", "MeshInstance3D", true, false):
+				mi.visibility_range_end = 45.0; mi.visibility_range_end_margin = 4.0
+			for mi in b.find_children("*", "MeshInstance3D", true, false):
+				mi.visibility_range_begin = 45.0; mi.visibility_range_begin_margin = 4.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# cheap shadow caster for the far version
+			var sh := MeshInstance3D.new(); sh.mesh = proxy; sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			sh.position = Vector3(i * BW + BW / 2, 12.25, -6.75 if side == 0 else zS + 6.75)
+			sh.visibility_range_begin = 45.0; sh.visibility_range_begin_margin = 4.0
+			add_child(sh)
+			static_box(Vector3(BW, 30, 14), Vector3(i * BW + BW / 2, 15, -7 if side == 0 else zS + 7))
+	# side walls closing the blocks at the street start
+	var plaster := pbr("plaster", 3.0)
+	box(Vector3(0.4, 26, 14), Vector3(-0.2, 13, -7), plaster)
+	box(Vector3(0.4, 26, 14), Vector3(-0.2, 13, zS + 7), plaster)
+
+func landmarks() -> void:
+	# Bibliothèque Nationale closing the street, facing it (front of the model is +Z -> turn it to -X)
+	var lib := load_model("res://models/library.glb")
+	lib.rotation.y = -PI / 2
+	lib.position = Vector3(L + 45 + 37, 0, zS / 2 - 1)
+	add_child(lib)
+	for mi in lib.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var n := mesh.surface_get_material(i).resource_name if mesh.surface_get_material(i) else ""
+			if n.begins_with("Stone") or n.begins_with("Column"):
+				mesh.surface_set_material(i, pbr("stone", 2.4, false, Color(1.0, 0.95, 0.86)))
+			elif n.find("lass") >= 0:
+				mesh.surface_set_material(i, flat(Color(0.12, 0.2, 0.28), 0.05, 0.6))
+	static_box(Vector3(66, 60, 154), Vector3(L + 45 + 33, 30, zS / 2))
+	# hill with the Maqam Echahid on the skyline behind the south side
+	var hill := MeshInstance3D.new(); var sm := SphereMesh.new()
+	sm.radius = 260; sm.height = 140; sm.radial_segments = 48; sm.rings = 16
+	hill.mesh = sm; hill.position = Vector3(L / 2, -20, zS + 330)
+	hill.material_override = flat(Color(0.33, 0.42, 0.24), 0.95)
+	add_child(hill)
+	var maq := load_model("res://models/maqam.glb")
+	maq.position = Vector3(L / 2, 48, zS + 330); maq.rotation.y = 0.4
+	add_child(maq)
+
+func leaf_cluster_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new(); rng.seed = 5
+	for k in 55:
+		var c := Vector3(rng.randf_range(-1, 1) * 2.0, rng.randf_range(-1, 1) * 1.1 + 6.3, rng.randf_range(-1, 1) * 2.0)
+		if c.length() > 7.0: continue
+		var b := Basis(Vector3(rng.randf(), rng.randf(), rng.randf()).normalized(), rng.randf() * TAU)
+		var s := rng.randf_range(0.9, 1.4)
+		var a := b * Vector3(-s, -s, 0) + c; var bb := b * Vector3(s, -s, 0) + c; var cc := b * Vector3(s, s, 0) + c; var d := b * Vector3(-s, s, 0) + c
+		var n := (b * Vector3.BACK).normalized().lerp((c - Vector3(0, 6.3, 0)).normalized(), 0.7).normalized()
+		for v in [[a, Vector2(0, 1)], [bb, Vector2(1, 1)], [cc, Vector2(1, 0)], [a, Vector2(0, 1)], [cc, Vector2(1, 0)], [d, Vector2(0, 0)]]:
+			st.set_normal(n); st.set_uv(v[1]); st.add_vertex(v[0])
+	return st.commit()
+
+func trees_and_lamps() -> void:
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_texture = T("leaves_albedo"); leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	leaves.alpha_scissor_threshold = 0.5; leaves.cull_mode = BaseMaterial3D.CULL_DISABLED; leaves.roughness = 0.8
+	leaves.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var trunk := CylinderMesh.new(); trunk.top_radius = 0.16; trunk.bottom_radius = 0.24; trunk.height = 6.0
+	trunk.material = pbr("bark", 1.0)
+	var canopy := leaf_cluster_mesh(); canopy.surface_set_material(0, leaves)
+	var pole := CylinderMesh.new(); pole.top_radius = 0.06; pole.bottom_radius = 0.1; pole.height = 6.0
+	var iron := flat(Color(0.08, 0.1, 0.1), 0.45, 0.6); pole.material = iron
+	var lantern := BoxMesh.new(); lantern.size = Vector3(0.35, 0.55, 0.35)
+	var lm := flat(Color(0.95, 0.93, 0.85), 0.2); lm.emission_enabled = true; lm.emission = Color(1, 0.9, 0.7); lm.emission_energy_multiplier = 0.2
+	lantern.material = lm
+	var arm := BoxMesh.new(); arm.size = Vector3(0.06, 0.06, 1.2); arm.material = iron
+	var trees: Array[Transform3D] = []; var lamps: Array[Transform3D] = []
+	var x := 6.0
+	while x < L - 3:
+		for z in [SW - 0.9, zS - SW + 0.9]:
+			trees.append(Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3(x, 0.15, z)))
+			static_box(Vector3(0.5, 3, 0.5), Vector3(x, 1.5, z))
+		x += 17.0
+	x = 12.0
+	while x < L - 3:
+		lamps.append(Transform3D(Basis(), Vector3(x, 0.15, SW - 0.35)))
+		lamps.append(Transform3D(Basis(Vector3.UP, PI), Vector3(x + 5.75, 0.15, zS - SW + 0.35)))
+		x += 23.0
+	for pair in [[trunk, trees, Vector3(0, 3.0, 0)], [canopy, trees, Vector3.ZERO], [pole, lamps, Vector3(0, 3.0, 0)], [arm, lamps, Vector3(0, 5.9, 0.6)], [lantern, lamps, Vector3(0, 5.6, 1.15)]]:
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = pair[0]
+		var list: Array = pair[1]; mm.instance_count = list.size()
+		for i in list.size():
+			var t: Transform3D = list[i]
+			mm.set_instance_transform(i, t * Transform3D(Basis(), pair[2]))
+		var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; add_child(mmi)
+
+# ------------------------------------------------------------------ player (One State style movement)
+const WALK_SPEED := 1.5      # walk = Rocketbox m_walk_fast_01 ground speed (fixed, like One State)
+const SPRINT_SPEED := 5.8    # run = Rocketbox m_run_fast_01 ground speed (no foot sliding)
+const ANIM_WALK := 1.5       # measured ground speed of the walk clip
+const ANIM_RUN := 5.84       # measured ground speed of the run clip
+var tree: AnimationTree
+var sprint := false
+var look_idle := 0.0
+var jump_vel := 0.0
+var cam_far := false
+var jump_delay := 0.0
+const STEP := 0.38
+var feet: FootPlacer
+var drop_f := 0.0
+var auto_run := false
+var sprint_lock_zone := false
+var joy_home := Vector2.ZERO
+
+func make_player() -> void:
+	player = CharacterBody3D.new(); player.position = Vector3(8, 0.3, SW + 2.5)
+	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = 0.3; cap.height = 1.8
+	cs.shape = cap; cs.position.y = 0.9; player.add_child(cs)
+	add_child(player)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--char="): char_i = int(a.substr(7))
+		if a == "--fullmap": map_full = true
+	set_model(CHARS[char_i])
+	player.floor_max_angle = deg_to_rad(52); player.floor_snap_length = 0.45; player.floor_constant_speed = true
+	player.floor_stop_on_slope = true; player.max_slides = 6
+	cam_pivot = Node3D.new(); add_child(cam_pivot)
+	spring = SpringArm3D.new(); spring.spring_length = 2.5; spring.margin = 0.2
+	var sph := SphereShape3D.new(); sph.radius = 0.2; spring.shape = sph
+	cam_pivot.add_child(spring)
+	cam = Camera3D.new(); cam.fov = 60; cam.far = 3000; spring.add_child(cam)
+	spring.add_excluded_object(player.get_rid())
+
+
+# ------------------------------------------------------------------ the player's character (Microsoft Rocketbox avatars, MIT)
+const CHARS := ["res://models/rb_12.glb", "res://models/rb_16.glb", "res://models/rb_17.glb", "res://models/rb_06.glb", "res://models/rb_04.glb"]
+var char_i := 0
+var feet_markers: Array = []
+
+func set_model(path: String) -> void:
+	var ry := 0.0
+	if model:
+		ry = model.rotation.y; model.queue_free()
+		for t in feet_markers: t.queue_free()
+		feet_markers.clear(); tree = null; anim = null; feet = null
+	model = load_model(path); player.add_child(model); model.rotation.y = ry
+	dress(model)
+	var aps := model.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		anim = aps[0]
+		for n in ["walk", "run", "idle"]:
+			if anim.has_animation(n): anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		# one continuous blend idle -> walk -> run driven by the real speed, feet synced
+		var bs := AnimationNodeBlendSpace1D.new(); bs.min_space = 0.0; bs.max_space = ANIM_RUN; bs.sync = true
+		for pr in [["idle", 0.0], ["walk", ANIM_WALK], ["run", ANIM_RUN]]:
+			var an := AnimationNodeAnimation.new(); an.animation = pr[0]; bs.add_blend_point(an, pr[1])
+		var bt := AnimationNodeBlendTree.new()
+		bt.add_node("move", bs); var ts := AnimationNodeTimeScale.new(); bt.add_node("ts", ts)
+		bt.connect_node("ts", 0, "move")
+		if anim.has_animation("jump"):
+			anim.get_animation("jump").loop_mode = Animation.LOOP_NONE
+			var jn := AnimationNodeAnimation.new(); jn.animation = "jump"; bt.add_node("jumpanim", jn)
+			var os := AnimationNodeOneShot.new(); os.fadein_time = 0.08; os.fadeout_time = 0.18; bt.add_node("jump", os)
+			bt.connect_node("jump", 0, "ts"); bt.connect_node("jump", 1, "jumpanim"); bt.connect_node("output", 0, "jump")
+		else:
+			bt.connect_node("output", 0, "ts")
+		tree = AnimationTree.new(); anim.get_parent().add_child(tree)
+		tree.anim_player = tree.get_path_to(anim); tree.tree_root = bt; tree.active = true
+	setup_foot_ik()
+
+# ------------------------------------------------------------------ cars (Dacia Logan 2009 by Dave Love, Sketchfab, CC-BY 4.0)
+var car: VehicleBody3D
+var in_car := false
+var car_steer := 0.0
+var car_held := {}          # touch index -> held car button
+var car_state := ""         # "in" = getting in, "out" = getting out (Quaternius UAL sitting clips, CC0)
+var car_t := 0.0
+const SEAT := Vector3(0.37, 0.02, -0.12)      # driver seat in the Logan (left-hand drive)
+const DOOR := Vector3(1.08, 0.0, -0.12)
+const DOOR_T := 0.4                           # seconds to open / close the door
+var car_door: Node3D
+
+func set_door(open_amount: float) -> void:
+	if car_door: car_door.rotation.y = deg_to_rad(-68.0) * clamp(open_amount, 0.0, 1.0)
+
+func set_ik(on: bool) -> void:
+	for n in model.find_children("*", "SkeletonModifier3D", true, false):
+		if not (n is SpringBoneSimulator3D): (n as SkeletonModifier3D).active = on
+
+func car_pose(local: Vector3) -> void:
+	model.global_transform = car.global_transform * Transform3D(Basis(), local)
+
+func make_car(pos: Vector3, ry: float) -> VehicleBody3D:
+	var vb := VehicleBody3D.new(); vb.mass = 1100.0; vb.position = pos; vb.rotation.y = ry
+	vb.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM; vb.center_of_mass = Vector3(0, 0.28, 0)
+	var m := load_model("res://models/car_logan.glb"); vb.add_child(m)
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as BaseMaterial3D
+			if mat == null: continue
+			mat = mat.duplicate(); var n := mat.resource_name.to_lower()
+			if n.begins_with("windowmask"):
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			elif n.begins_with("textlogos") or n.begins_with("taillightbump") or n.begins_with("headlights"):
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; mat.alpha_scissor_threshold = 0.4
+			else:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			(mi as MeshInstance3D).set_surface_override_material(i, mat)
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.66, 0.95, 4.2)
+	cs.shape = bx; cs.position = Vector3(0, 0.82, 0); vb.add_child(cs)
+	add_child(vb)
+	car_door = m.find_child("Door_FL", true, false) as Node3D
+	for w in m.find_children("Wheel_*", "", true, false):
+		var vw := VehicleWheel3D.new(); var front: bool = (w as Node3D).name.contains("_F")
+		vw.position = (w as Node3D).position + Vector3(0, 0.12, 0)
+		vw.wheel_radius = 0.312; vw.wheel_rest_length = 0.12; vw.suspension_travel = 0.18
+		vw.suspension_stiffness = 45.0; vw.suspension_max_force = 9000.0; vw.damping_compression = 2.2; vw.damping_relaxation = 2.8
+		vw.wheel_friction_slip = 2.2; vw.wheel_roll_influence = 0.03
+		vw.use_as_steering = front; vw.use_as_traction = front          # front-wheel drive like the real Logan
+		vb.add_child(vw)
+		(w as Node3D).reparent(vw, false); (w as Node3D).position = Vector3(0, -0.12, 0) * 0.0; (w as Node3D).rotation = Vector3.ZERO
+	return vb
+
+func near_car() -> bool:
+	return car != null and not in_car and car_state == "" and player != null and player.global_position.distance_to(car.global_position) < 4.5
+
+func toggle_car() -> void:
+	if car == null: return
+	if car_state != "": return
+	if in_car:
+		if abs(car.linear_velocity.length()) > 2.0: return                     # stop first
+		car_state = "out"; car_t = 0.0; car.engine_force = 0.0; car.brake = 40.0
+	elif player.global_position.distance_to(car.global_position) < 3.5:
+		in_car = true; auto_run = false; car_state = "in"; car_t = 0.0
+		player.collision_layer = 0; player.collision_mask = 0; player.velocity = Vector3.ZERO
+		car.brake = 40.0; spring.add_excluded_object(car.get_rid())
+		set_ik(false)
+
+func finish_exit() -> void:
+	in_car = false; car_state = ""
+	player.global_position = car.global_transform * DOOR + Vector3(0, 0.15, 0)
+	player.velocity = Vector3.ZERO; player.collision_layer = 1; player.collision_mask = 1
+	model.transform = Transform3D(Basis(Vector3.UP, atan2(car.global_basis.z.x, car.global_basis.z.z)), Vector3.ZERO)
+	set_ik(true)
+	if tree: tree.active = true
+
+var flip_t := 0.0
+func car_stability(dt: float) -> void:
+	# keep the car on its wheels: soft anti-roll torque, and put it back upright if it ever ends on its side/roof
+	var up := car.global_basis.y
+	car.apply_torque(up.cross(Vector3.UP) * 9000.0 - car.angular_velocity * Vector3(1, 0, 1) * 900.0)
+	if up.y < 0.35 and car.linear_velocity.length() < 2.0:
+		flip_t += dt
+		if flip_t > 1.5:
+			flip_t = 0.0
+			var ry := atan2(car.global_basis.z.x, car.global_basis.z.z)
+			car.global_transform = Transform3D(Basis(Vector3.UP, ry), car.global_position + Vector3(0, 1.2, 0))
+			car.linear_velocity = Vector3.ZERO; car.angular_velocity = Vector3.ZERO
+	else:
+		flip_t = 0.0
+
+func drive(input: Vector2, dt: float) -> void:
+	car_stability(dt)
+	if car_state != "":
+		car_stability(dt)
+		car_t += dt
+		var dur: float = anim.get_animation("sit_in" if car_state == "in" else "sit_out").length if anim and anim.has_animation("sit_in") else 0.8
+		player.global_position = car.global_position + Vector3(0, 3, 0)
+		var tin := car_t - DOOR_T                                              # time inside the sit animation
+		if car_state == "in":
+			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
+			if tin >= 0.0 and anim and anim.current_animation != "sit_in" and tin < dur:
+				if tree: tree.active = false
+				anim.play("sit_in")
+			car_pose(DOOR.lerp(SEAT, smoothstep(0.0, 1.0, clamp(tin / (dur * 0.8), 0.0, 1.0))))
+			if tin >= dur + DOOR_T:
+				set_door(0.0); car_state = ""; car.brake = 0.0
+				if anim and anim.has_animation("drive"):
+					anim.get_animation("drive").loop_mode = Animation.LOOP_LINEAR; anim.play("drive")
+		else:
+			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
+			if tin >= 0.0 and anim and anim.current_animation != "sit_out" and tin < dur: anim.play("sit_out")
+			car_pose(SEAT.lerp(DOOR, smoothstep(0.0, 1.0, clamp((tin - dur * 0.2) / (dur * 0.8), 0.0, 1.0))))
+			if tin >= dur + DOOR_T:
+				set_door(0.0); finish_exit()
+		return
+	player.global_position = car.global_position + Vector3(0, 3, 0)       # (collision off) keeps the capsule out of the way
+	car_pose(SEAT)
+	var fwd_v := car.global_basis.z
+	var v := car.linear_velocity.dot(fwd_v)                                 # m/s, + = forward
+	var held: Array = car_held.values()
+	if not held.is_empty() or "--drive" not in OS.get_cmdline_user_args():
+		input = Vector2((1.0 if "c_right" in held else 0.0) - (1.0 if "c_left" in held else 0.0), (1.0 if "c_brake" in held else 0.0) - (1.0 if "c_gas" in held else 0.0))
+		if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT):
+			input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var thr := -input.y
+	car.brake = 0.0
+	if thr > 0.05:
+		car.engine_force = 3200.0 * thr if v > -0.5 else 0.0
+		if v < -0.5: car.brake = 45.0
+	elif thr < -0.05:
+		if v > 0.8: car.engine_force = 0.0; car.brake = 55.0 * -thr          # brake first
+		else: car.engine_force = 2000.0 * thr                                # then reverse
+	else:
+		car.engine_force = 0.0; car.brake = 6.0                              # engine braking
+	var max_st: float = lerp(0.6, 0.18, clamp(abs(v) / 25.0, 0.0, 1.0))     # less steering at speed
+	car_steer = move_toward(car_steer, -input.x * max_st, 2.5 * dt)
+	car.steering = car_steer
+	# camera behind the car when the player is not steering it
+	look_idle += dt
+	if look_idle > 0.6 and look_id < 0 and abs(v) > 1.0:
+		var want := atan2(fwd_v.x, fwd_v.z) + (PI if v > 0 else 0.0)
+		yaw = lerp_angle(yaw, want, 1.0 - exp(-2.5 * dt))
+
+func cloth(base: String, uvs: float, two_sided := true) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = T(base + "_albedo"); m.normal_enabled = true; m.normal_texture = T(base + "_normal")
+	m.roughness_texture = T(base + "_rough"); m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.uv1_scale = Vector3(uvs, uvs, 1)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if two_sided: m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func dress(root: Node) -> void:
+	# MakeHuman materials come in as alpha-blended: make the solid parts opaque, cut-out the hair/brows/lashes
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var om := mesh.surface_get_material(i)
+			if not (om is StandardMaterial3D): continue
+			var n := om.resource_name
+			var m := (om as StandardMaterial3D).duplicate() as StandardMaterial3D
+			if n.contains("eyebrow") or n.contains("eyelash") or n.contains("short02") or n.contains("opacity"):
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.35
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			else:
+				m.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			if n.ends_with("_head"): m.rim_enabled = true; m.rim = 0.15; m.rim_tint = 0.5
+			if n == "Skin":
+				m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.2; m.rim_tint = 0.5
+			if n.contains("casualsuit"):
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.9
+			mi.set_surface_override_material(i, m)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+func _physics_process(dt: float) -> void:
+	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
+	var input := joy_vec
+	if auto_run and joy_id < 0: input = Vector2(0, -1)
+	var kb := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if kb.length() > 0.1: input = kb
+	var want_sprint := sprint or auto_run or Input.is_key_pressed(KEY_SHIFT)
+	if "--drive" in OS.get_cmdline_user_args():          # test hook: get in the car and drive off
+		if not in_car and _frames == 10: player.global_position = car.global_position + Vector3(0, 0, -1.5); toggle_car()
+		if in_car: input = Vector2(0.25 if _frames > 120 else 0.0, -1)
+	if in_car:
+		drive(input, dt); return
+	var fwd := -Vector3(sin(yaw), 0, cos(yaw))
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var dir := right * input.x + fwd * -input.y
+	var amt: float = clamp(input.length(), 0.0, 1.0)
+	var target_speed: float = (SPRINT_SPEED if want_sprint and amt > 0.3 else WALK_SPEED)   # One State: one walk speed
+	var v := player.velocity
+	var hv := Vector2(v.x, v.z)
+	var tv := Vector2(dir.x, dir.z).normalized() * target_speed if amt > 0.08 else Vector2.ZERO
+	var spd := hv.length(); var tspd := tv.length()
+	if tspd > 0.01:
+		var cur := atan2(hv.x, hv.y) if spd > 0.3 else atan2(tv.x, tv.y)
+		var d := wrapf(atan2(tv.x, tv.y) - cur, -PI, PI)
+		if abs(d) > 2.5 and spd > 3.0: spd *= 0.7                             # sharp U-turn while running: plant and turn
+		cur += clamp(d, -13.0 * dt, 13.0 * dt)                                # ~90 degrees in 0.12 s
+		spd = move_toward(spd, tspd, (8.0 if tspd > spd else 10.0) * dt)
+		hv = Vector2(sin(cur), cos(cur)) * spd
+	else:
+		hv = hv.move_toward(Vector2.ZERO, 16.0 * dt)                          # short natural stop
+	v.x = hv.x; v.z = hv.y
+	if jump_delay > 0.0:
+		jump_delay -= dt
+		if jump_delay <= 0.0 and player.is_on_floor(): v.y = 4.8; player.floor_snap_length = 0.0
+	if player.is_on_floor() and v.y <= 0.0:
+		v.y = 0.0; player.floor_snap_length = 0.45
+	else:
+		v.y -= 20.0 * dt
+	if player.is_on_floor() and amt > 0.08:
+		step_up(Vector3(tv.x, 0, tv.y).normalized() * 0.12)
+	player.velocity = v; player.move_and_slide()
+	var hs := hv.length()
+	if hs > 0.15:
+		var want := atan2(hv.x, hv.y)
+		model.rotation.y = lerp_angle(model.rotation.y, want, 1.0 - exp(-20.0 * dt))
+		# camera swings back behind the character when the player is not steering it
+		look_idle += dt
+		# only when he moves forward or sideways: walking back towards the camera keeps the view (like GTA / One State),
+		# otherwise camera and character chase each other in circles
+		var toward_cam := Vector2(dir.x, dir.z).normalized().dot(Vector2(fwd.x, fwd.z)) < -0.35
+		if look_idle > 0.8 and look_id < 0 and not toward_cam:
+			yaw = lerp_angle(yaw, want + PI, 1.0 - exp(-1.6 * dt))
+	if tree:
+		tree.set("parameters/move/blend_position", min(hs, ANIM_RUN))
+		var sc := 1.0
+		if hs < ANIM_WALK: sc = max(0.65, hs / ANIM_WALK) if hs > 0.15 else 1.0
+		elif hs > ANIM_RUN: sc = hs / ANIM_RUN
+		tree.set("parameters/ts/scale", sc)
+
+func _process(dt: float) -> void:
+	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
+	_shot_tick()
+	# over-the-shoulder follow camera: just above head height, a little to the right
+	var target := (car.global_position + Vector3(0, 1.6, 0)) if in_car else model.global_position + Vector3(0, 1.5, 0)   # follows the smoothed body, not the capsule
+	if cam_pivot.global_position.length() < 0.1: cam_pivot.global_position = target
+	cam_pivot.global_position = cam_pivot.global_position.lerp(target, 1.0 - exp(-16.0 * dt))
+	cam_pivot.rotation = Vector3(pitch, yaw, 0)
+	if in_car: pass                     # the driver is placed in the seat by drive()
+	elif feet and player.is_on_floor():   # lower the hips when one foot stands lower (stairs going down / slopes)
+		var drop: float = clamp(min(feet.offs["l"], feet.offs["r"]), -0.22, 0.0)
+		drop_f = lerp(drop_f, drop, 1.0 - exp(-6.0 * dt))                 # filtered: no shaking on stair edges
+		model.position.y = lerp(model.position.y, drop_f, 1.0 - exp(-8.0 * dt))
+	else:
+		model.position.y = lerp(model.position.y, 0.0, 1.0 - exp(-12.0 * dt))
+	spring.spring_length = lerp(spring.spring_length, (7.5 if cam_far else 5.5) if in_car else (4.0 if cam_far else 2.5), 1.0 - exp(-6.0 * dt))
+	spring.position = Vector3(0.0, 0, 0)
+	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full
+	if ui: ui.queue_redraw()
+
+# ------------------------------------------------------------------ touch UI (One State style)
+const JR := 92.0   # joystick ring radius (px, at 720p)
+class Hud extends Control:
+	var main
+	func circle_btn(c: Vector2, r: float, active := false) -> void:
+		draw_circle(c, r, Color(0.08, 0.09, 0.1, 0.38) if not active else Color(1, 0.78, 0.25, 0.55))
+		draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.28), 2.0, true)
+	func runner(c: Vector2, k := 1.0, col := Color(1, 1, 1, 0.92)) -> void:
+		var w := 5.0 * k
+		draw_circle(c + Vector2(6, -22) * k, 6.5 * k, col)
+		draw_line(c + Vector2(3, -13) * k, c + Vector2(-5, 7) * k, col, w, true)
+		draw_line(c + Vector2(-5, 7) * k, c + Vector2(9, 21) * k, col, w, true)
+		draw_line(c + Vector2(-5, 7) * k, c + Vector2(-19, 17) * k, col, w, true)
+		draw_line(c + Vector2(-1, -9) * k, c + Vector2(15, -2) * k, col, w * .85, true)
+		draw_line(c + Vector2(-1, -9) * k, c + Vector2(-15, -1) * k, col, w * .85, true)
+
+	func car_hud() -> void:
+		var held: Array = main.car_held.values()
+		for b in ["c_left", "c_right"]:
+			var p: Vector2 = main.btn_pos(b); circle_btn(p, 62, b in held)
+			var sx := -1.0 if b == "c_left" else 1.0
+			draw_colored_polygon(PackedVector2Array([p + Vector2(18 * sx, 0), p + Vector2(-12 * sx, -22), p + Vector2(-12 * sx, 22)]), Color(1, 1, 1, 0.92))
+		var g: Vector2 = main.btn_pos("c_gas"); circle_btn(g, 70, "c_gas" in held)
+		draw_rect(Rect2(g + Vector2(-17, -34), Vector2(34, 68)), Color(1, 1, 1, 0.92), false, 4)
+		for k in 5: draw_line(g + Vector2(-9, -22 + k * 11), g + Vector2(9, -22 + k * 11), Color(1, 1, 1, 0.92), 3)
+		var br: Vector2 = main.btn_pos("c_brake"); circle_btn(br, 56, "c_brake" in held)
+		draw_rect(Rect2(br + Vector2(-26, -14), Vector2(52, 28)), Color(1, 1, 1, 0.92), false, 4)
+		draw_line(br + Vector2(-14, 0), br + Vector2(14, 0), Color(1, 1, 1, 0.92), 4)
+		var ex: Vector2 = main.btn_pos("c_exit"); circle_btn(ex, 40)
+		draw_rect(Rect2(ex + Vector2(-14, -16), Vector2(20, 32)), Color.WHITE, false, 3)
+		draw_line(ex + Vector2(2, 0), ex + Vector2(18, 0), Color.WHITE, 3); draw_colored_polygon(PackedVector2Array([ex + Vector2(20, 0), ex + Vector2(12, -7), ex + Vector2(12, 7)]), Color.WHITE)
+		var kmh := int(round(abs(main.car.linear_velocity.dot(main.car.global_basis.z)) * 3.6))
+		var f := ThemeDB.fallback_font; var c := Vector2(size.x / 2, size.y - 40)
+		draw_string(f, c + Vector2(-60, 0), str(kmh), HORIZONTAL_ALIGNMENT_RIGHT, 80, 46, Color.WHITE)
+		draw_string(f, c + Vector2(26, 0), "km/h", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.8))
+
+	func map_px(p: Vector3) -> Vector2:          # world (Godot) -> map image pixels; Godot -Z = north
+		var i: Dictionary = main.map_info
+		return Vector2((p.x - float(i.x0)) / float(i.mpp), (float(i.y1) + p.z) / float(i.mpp))
+
+	func heading() -> Vector2:
+		if main.in_car: var z: Vector3 = main.car.global_basis.z; return Vector2(z.x, z.z).normalized()
+		var ry: float = main.model.rotation.y; return Vector2(sin(ry), cos(ry))
+
+	func arrow(c: Vector2, f: Vector2, s: float) -> void:
+		var sd := Vector2(-f.y, f.x)
+		draw_colored_polygon(PackedVector2Array([c + f * s, c - f * s * 0.7 + sd * s * 0.75, c - f * s * 0.35, c - f * s * 0.7 - sd * s * 0.75]), Color(1.0, 0.82, 0.1))
+		draw_polyline(PackedVector2Array([c + f * s, c - f * s * 0.7 + sd * s * 0.75, c - f * s * 0.35, c - f * s * 0.7 - sd * s * 0.75, c + f * s]), Color(0, 0, 0, 0.8), 1.5)
+
+	func minimap() -> void:
+		var m = main
+		if m.map_tex == null or m.player == null or m.map_info.is_empty(): return
+		var r: Rect2 = m.MAP_RECT; var f := ThemeDB.fallback_font
+		var me: Vector3 = m.car.global_position if (m.in_car and m.car) else m.player.global_position
+		var span := 420.0 / float(m.map_info.mpp)                          # 420 m across
+		var src := Rect2(map_px(me) - Vector2(span, span) / 2, Vector2(span, span))
+		var full := Rect2(Vector2.ZERO, m.map_tex.get_size())
+		draw_rect(r.grow(3), Color(0, 0, 0, 0.6)); draw_rect(r, Color(0.2, 0.22, 0.24))
+		var cl := src.intersection(full)
+		if cl.size.x > 1 and cl.size.y > 1:
+			var k := r.size.x / span
+			draw_texture_rect_region(m.map_tex, Rect2(r.position + (cl.position - src.position) * k, cl.size * k), cl)
+		if m.car and not m.in_car:
+			var cp: Vector2 = r.position + (map_px(m.car.global_position) - src.position) * (r.size.x / span)
+			if r.has_point(cp): draw_rect(Rect2(cp - Vector2(5, 5), Vector2(10, 10)), Color(0.25, 0.6, 1.0))
+		arrow(r.get_center(), heading(), 11)
+		draw_rect(r, Color(1, 1, 1, 0.5), false, 2)
+		draw_string(f, Vector2(r.get_center().x - 6, r.position.y + 18), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		draw_line(r.position + Vector2(10, r.size.y - 12), r.position + Vector2(10 + r.size.x * 100.0 / 420.0, r.size.y - 12), Color.WHITE, 3)
+		draw_string(f, r.position + Vector2(12, r.size.y - 18), "100 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+
+	func full_map() -> void:
+		var m = main; var vs := size; var f := ThemeDB.fallback_font
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.05, 0.06, 0.08, 0.92))
+		var ts: Vector2 = m.map_tex.get_size(); var k: float = m.map_fit() * m.map_zoom
+		m.map_pan = m.map_pan.clamp(-ts / 2, ts / 2)
+		var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + m.map_pan) * k
+		draw_texture_rect(m.map_tex, Rect2(o, ts * k), false)
+		var me: Vector3 = m.car.global_position if (m.in_car and m.car) else m.player.global_position
+		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
+		arrow(o + map_px(me) * k, heading(), 14)
+		var bar := 1000.0 if m.map_zoom < 2.5 else (250.0 if m.map_zoom < 6.0 else 100.0)
+		var km := bar / float(m.map_info.mpp) * k
+		draw_line(Vector2(30, vs.y - 24), Vector2(30 + km, vs.y - 24), Color.WHITE, 4)
+		draw_string(f, Vector2(34, vs.y - 32), ("1 km" if bar >= 1000.0 else "%d m" % int(bar)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		var xc := Vector2(vs.x - 40, 40)
+		draw_circle(xc, 26, Color(0, 0, 0, 0.6)); draw_line(xc + Vector2(-10, -10), xc + Vector2(10, 10), Color.WHITE, 4); draw_line(xc + Vector2(10, -10), xc + Vector2(-10, 10), Color.WHITE, 4)
+		var wkm: float = ts.x * float(m.map_info.mpp) / 1000.0; var hkm: float = ts.y * float(m.map_info.mpp) / 1000.0
+		draw_string(f, Vector2(30, 34), "Tokyo  %.1f km x %.1f km   (drag to move, pinch to zoom)" % [wkm, hkm], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+
+	func _draw() -> void:
+		var vs := size
+		if main.map_full and main.map_tex:
+			full_map(); return
+		minimap()
+		if main.in_car:
+			car_hud(); return
+		var base: Vector2 = main.joy_base()
+		# joystick: fixed base, knob follows the thumb; pushing past the top shows the sprint lock
+		var fade := 1.0 if main.joy_id >= 0 else 0.55
+		draw_circle(base, JR, Color(0.08, 0.09, 0.1, 0.28 * fade)); draw_arc(base, JR, 0, TAU, 64, Color(1, 1, 1, 0.3 * fade), 2.5, true)
+		var knob: Vector2 = base + main.joy_vec * JR * 0.62
+		draw_circle(knob, 40, Color(0.92, 0.92, 0.92, 0.85))
+		for a in [0.0, PI / 2, PI, PI * 1.5]:
+			var d := Vector2(cos(a), sin(a)); var t := knob + d * 22
+			draw_colored_polygon(PackedVector2Array([t + d * 7, t - d * 3 + d.orthogonal() * 7, t - d * 3 - d.orthogonal() * 7]), Color(0.3, 0.3, 0.3, 0.9))
+		if main.joy_id >= 0 or main.auto_run:
+			var top: Vector2 = main.sprint_icon()
+			var on: bool = main.sprint or main.auto_run
+			circle_btn(top, 26, on); runner(top + Vector2(0, 2), 0.75)
+			for k in 2:
+				var y := base.y - JR - 14 - k * 11
+				draw_polyline(PackedVector2Array([Vector2(base.x - 11, y + 6), Vector2(base.x, y), Vector2(base.x + 11, y + 6)]), Color(1, 0.8, 0.2, 0.95 if on else 0.55), 3.5, true)
+		# right side buttons: big action (hand), jump, sprint toggle, camera distance
+		if main.near_car():                                                 # get-in button: only next to the car
+			var en: Vector2 = main.btn_pos("enter"); circle_btn(en, 40)
+			draw_arc(en, 17, 0, TAU, 32, Color.WHITE, 3.5)
+			draw_circle(en, 4.5, Color.WHITE)
+			draw_line(en + Vector2(-17, 0), en + Vector2(-4, 0), Color.WHITE, 3.5); draw_line(en + Vector2(4, 0), en + Vector2(17, 0), Color.WHITE, 3.5)
+			draw_line(en + Vector2(0, 4), en + Vector2(0, 17), Color.WHITE, 3.5)
+		var act: Vector2 = main.btn_pos("act"); circle_btn(act, 58)
+		draw_circle(act + Vector2(0, 4), 17, Color(1, 1, 1, 0.9)); for k in 4: draw_line(act + Vector2(-13 + k * 8.5, -2), act + Vector2(-13 + k * 8.5, -20), Color(1, 1, 1, 0.9), 7, true)
+		var jb: Vector2 = main.btn_pos("jump"); circle_btn(jb, 40)
+		draw_polyline(PackedVector2Array([jb + Vector2(-13, 6), jb + Vector2(0, -8), jb + Vector2(13, 6)]), Color.WHITE, 5, true)
+		draw_line(jb + Vector2(-13, 15), jb + Vector2(13, 15), Color.WHITE, 4, true)
+		var chb: Vector2 = main.btn_pos("char"); circle_btn(chb, 30)
+		draw_circle(chb + Vector2(0, -8), 7, Color.WHITE); draw_colored_polygon(PackedVector2Array([chb + Vector2(-12, 14), chb + Vector2(-9, 2), chb + Vector2(9, 2), chb + Vector2(12, 14)]), Color.WHITE)
+		var cb: Vector2 = main.btn_pos("cam"); circle_btn(cb, 30)
+		draw_rect(Rect2(cb + Vector2(-13, -8), Vector2(20, 16)), Color.WHITE, false, 3)
+		draw_colored_polygon(PackedVector2Array([cb + Vector2(7, -2), cb + Vector2(14, -7), cb + Vector2(14, 7), cb + Vector2(7, 2)]), Color.WHITE)
+
+func map_fit() -> float:
+	var vs := get_viewport().get_visible_rect().size; var ts: Vector2 = map_tex.get_size()
+	return min((vs.x - 60) / ts.x, (vs.y - 90) / ts.y)
+
+func joy_base() -> Vector2:
+	if joy_id >= 0: return joy_origin
+	var vs := get_viewport().get_visible_rect().size
+	return Vector2(190, vs.y - 165)
+
+func sprint_icon() -> Vector2:
+	return joy_base() + Vector2(0, -JR - 62)
+
+func btn_pos(n: String) -> Vector2:
+	var vs := get_viewport().get_visible_rect().size
+	match n:
+		"act": return Vector2(vs.x - 150, vs.y - 230)
+		"enter": return Vector2(vs.x - 290, vs.y - 330)
+		"jump": return Vector2(vs.x - 70, vs.y - 330)
+		"run": return Vector2(vs.x - 75, vs.y - 105)
+		"cam": return Vector2(vs.x - 45, 170)
+		"char": return Vector2(vs.x - 45, 245)
+		"c_left": return Vector2(120, vs.y - 120)
+		"c_right": return Vector2(290, vs.y - 120)
+		"c_gas": return Vector2(vs.x - 120, vs.y - 150)
+		"c_brake": return Vector2(vs.x - 290, vs.y - 105)
+		"c_exit": return Vector2(vs.x - 110, vs.y - 330)
+	return Vector2.ZERO
+
+func make_ui() -> void:
+	var layer := CanvasLayer.new(); add_child(layer)
+	ui = Hud.new(); ui.main = self; ui.set_anchors_preset(Control.PRESET_FULL_RECT); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(ui)
+	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
+	layer.add_child(fps_label)
+	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0)"
+	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
+
+func _input(e: InputEvent) -> void:
+	var vs := get_viewport().get_visible_rect().size
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			if map_full:
+				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); return
+				map_touch[e.index] = e.position; return
+			if map_tex and MAP_RECT.has_point(e.position):
+				map_full = true; map_zoom = 1.0; map_pan = Vector2.ZERO; return
+			if in_car:
+				for b in ["c_left", "c_right", "c_gas", "c_brake"]:
+					if e.position.distance_to(btn_pos(b)) < 75: car_held[e.index] = b; return
+				if e.position.distance_to(btn_pos("c_exit")) < 50: car_held.clear(); toggle_car(); return
+				if look_id < 0: look_id = e.index; look_last = e.position; look_idle = 0.0
+				return
+			if e.position.distance_to(btn_pos("jump")) < 48:
+				if player.is_on_floor() and jump_delay <= 0.0:
+					jump_delay = 0.06                     # UAL jump: take-off right away, landing plays on touch-down
+					if tree: tree.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				return
+			if e.position.distance_to(btn_pos("cam")) < 38: cam_far = not cam_far; return
+			if e.position.distance_to(btn_pos("char")) < 38:
+				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
+			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
+			if e.position.distance_to(btn_pos("act")) < 64: return              # fist: hit (later)
+			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
+				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock
+				joy_id = e.index; joy_origin = e.position; auto_run = false; _joy_update(e.position)
+			elif look_id < 0 and e.position.x > vs.x * 0.35:
+				look_id = e.index; look_last = e.position; look_idle = 0.0
+		else:
+			if e.index == joy_id:
+				# released on the sprint icon -> the character keeps running by himself
+				# released while sprinting -> he keeps running by himself, the camera steers him
+				if sprint_lock_zone: auto_run = true
+				sprint_lock_zone = false
+				joy_id = -1; joy_vec = Vector2.ZERO; sprint = false
+			if e.index == look_id: look_id = -1; look_idle = 0.0
+			car_held.erase(e.index); map_touch.erase(e.index)
+	elif e is InputEventScreenDrag:
+		if map_full and map_touch.has(e.index):
+			var prev: Vector2 = map_touch[e.index]
+			if map_touch.size() >= 2:
+				var other: Vector2 = map_touch[map_touch.keys().filter(func(k): return k != e.index)[0]]
+				var d0 := prev.distance_to(other); var d1 := (e.position as Vector2).distance_to(other)
+				if d0 > 10.0: map_zoom = clamp(map_zoom * d1 / d0, 1.0, 8.0)
+			else:
+				map_pan -= (e.position - prev) / (map_fit() * map_zoom)
+			map_touch[e.index] = e.position
+			return
+		if e.index == joy_id:
+			_joy_update(e.position)
+		elif e.index == look_id:
+			var d2: Vector2 = e.position - look_last; look_last = e.position; look_idle = 0.0
+			yaw -= d2.x * 0.006; pitch = clamp(pitch - d2.y * 0.004, -1.0, 0.3)
+
+func _joy_update(p: Vector2) -> void:
+	var d := (p - joy_base()) / JR
+	# sprint lock: thumb pushed beyond the ring towards the top (the ^^ arrows)
+	# push past the ring in ANY direction = run; dragging onto the ^^ icon and letting go = keep running alone
+	sprint = d.length() > (1.1 if sprint else 1.3) or p.distance_to(sprint_icon()) < 46   # hysteresis: no flicker when circling
+	sprint_lock_zone = p.distance_to(sprint_icon()) < 46                     # only the ^^ icon locks the run
+	joy_vec = d.limit_length(1.0)
+
+# ------------------------------------------------------------------ test hook: --shot=path [--cam=x,y,z,tx,ty,tz] [--walk]
+var _frames := 0
+func _shot_tick() -> void:
+	var args := OS.get_cmdline_user_args()
+	var shot := ""
+	for a in args:
+		if a.begins_with("--shot="): shot = a.substr(7)
+		if a.begins_with("--yaw="): yaw = float(a.substr(6))
+		if a.begins_with("--pitch="): pitch = float(a.substr(8))
+		if a.begins_with("--pos=") and _frames == 0:
+			var p := a.substr(6).split_floats(",")
+			player.position = Vector3(p[0], p[1], p[2]); cam_pivot.global_position = player.position + Vector3(0, 1.55, 0)
+		if a == "--walk": joy_vec = Vector2(0, -1)
+		if a == "--run": auto_run = true
+		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	if "--trace" in args:
+		_frames += 1
+		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " floor=", player.is_on_floor(), " model_y=", model.position.y)
+		if _frames >= 400: get_tree().quit()
+		return
+	if shot == "": return
+	_frames += 1
+	var at := 50
+	for a2 in args:
+		if a2.begins_with("--at="): at = int(a2.substr(5))
+	if _frames == at:
+		var img := get_viewport().get_texture().get_image(); img.save_png(shot); get_tree().quit()
+
+
+# ------------------------------------------------------------------ stairs: climb steps up to 38 cm like walking
+func step_up(motion: Vector3) -> void:
+	var t := player.global_transform
+	if not player.test_move(t, motion): return                       # nothing in the way
+	var up := Vector3(0, STEP, 0)
+	if player.test_move(t, up): return                               # no head room
+	var t_up := t.translated(up)
+	if player.test_move(t_up, motion): return                        # a wall, not a step
+	var col := KinematicCollision3D.new()
+	if player.test_move(t_up.translated(motion), -up, col):
+		if col.get_normal().y > 0.7:
+			var h := STEP - col.get_travel().length()
+			if h > 0.02:
+				player.global_position.y += h + 0.005
+				model.position.y -= h + 0.005          # the body rises smoothly, not in one jump
+
+# ------------------------------------------------------------------ feet on stairs and slopes (two-bone IK)
+class FootPlacer extends SkeletonModifier3D:
+	var main
+	var targets := {}
+	var offs := {"l": 0.0, "r": 0.0}
+	var gs := {}
+	func _process_modification() -> void:
+		var sk := get_skeleton()
+		if sk == null or main == null or main.player == null: return
+		var space := sk.get_world_3d().direct_space_state
+		var base_y: float = main.model.global_position.y
+		for s in ["l", "r"]:
+			var bi := sk.find_bone("foot_" + s)
+			if bi < 0: continue
+			var p: Vector3 = sk.global_transform * sk.get_bone_global_pose(bi).origin
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p - Vector3(0, 0.9, 0))
+			q.exclude = [main.player.get_rid()]
+			var hit := space.intersect_ray(q)
+			var h: float = p.y - base_y                       # animated ankle height above the model's feet line
+			var g_raw: float = hit.position.y if hit else main.player.global_position.y
+			if not gs.has(s) or abs(g_raw - gs[s]) > 0.6: gs[s] = g_raw
+			gs[s] = lerp(float(gs[s]), g_raw, 0.25)                          # smooth step edges
+			var ground: float = gs[s]
+			offs[s] = ground - main.player.global_position.y
+			var t: Node3D = targets[s]
+			t.global_position = Vector3(p.x, max(p.y, ground + h) if hit else p.y, p.z)
+
+func setup_foot_ik() -> void:
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty(): return
+	var sk: Skeleton3D = sks[0]
+	feet = FootPlacer.new(); feet.main = self; sk.add_child(feet)
+	var ik := TwoBoneIK3D.new(); sk.add_child(ik)
+	# the guitar hangs from its strap and swings with the body (spring bone, after the animation)
+	if sk.find_bone("guitar") >= 0 and not ("--nospring" in OS.get_cmdline_user_args()):
+		var sp := SpringBoneSimulator3D.new(); sk.add_child(sp)
+		sp.set_setting_count(1)
+		sp.set_root_bone_name(0, "guitar"); sp.set_end_bone_name(0, "guitar")
+		sp.set_extend_end_bone(0, true); sp.set_end_bone_direction(0, SkeletonModifier3D.BONE_DIRECTION_PLUS_Y); sp.set_end_bone_length(0, 0.45)
+		sp.set_stiffness(0, 1.6); sp.set_drag(0, 0.35); sp.set_gravity(0, 0.25); sp.set_radius(0, 0.05)
+	ik.set_setting_count(2)
+	var i := 0
+	for s in ["l", "r"]:
+		var tg := Marker3D.new(); add_child(tg); feet.targets[s] = tg; feet_markers.append(tg)
+		var pole := Marker3D.new(); model.add_child(pole); pole.position = Vector3(0.12 if s == "l" else -0.12, 0.5, 1.2)
+		ik.set_root_bone_name(i, "thigh_" + s); ik.set_middle_bone_name(i, "calf_" + s); ik.set_end_bone_name(i, "foot_" + s)
+		ik.set_target_node(i, ik.get_path_to(tg)); ik.set_pole_node(i, ik.get_path_to(pole))
+		i += 1
+
+# ------------------------------------------------------------------ test area: stairs, a raised terrace and a grassy hill
+func test_area() -> void:
+	var stone := pbr("stone", 2.2); var grass := flat(Color(0.32, 0.42, 0.22), 0.95); var pave := pbr("pavement", 1.6)
+	# 9 steps of 17 x 32 cm up to a 1.53 m terrace (like the stairs of the Casbah / the library)
+	var x0 := -8.0
+	for k in 9:
+		var h := 0.17 * (k + 1)
+		var pos := Vector3(x0 - 0.32 * k - 0.16, h / 2, SW + 4.5)
+		box(Vector3(0.32, h, 5.0), pos, stone); static_box(Vector3(0.32, h, 5.0), pos)
+	var th := 0.17 * 9
+	box(Vector3(12, th, 9), Vector3(x0 - 2.88 - 6, th / 2, SW + 4.5), pave); static_box(Vector3(12, th, 9), Vector3(x0 - 2.88 - 6, th / 2, SW + 4.5))
+	# hill: a smooth mound with real collision (walkable up to ~30 degrees)
+	var hill := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 14; sm.height = 9; sm.radial_segments = 32; sm.rings = 16
+	hill.mesh = sm; hill.position = Vector3(-38, -2.2, SW + 6); hill.material_override = grass; add_child(hill)
+	var hb := StaticBody3D.new(); var hc := CollisionShape3D.new(); hc.shape = sm.create_trimesh_shape(); hb.add_child(hc)
+	hb.position = hill.position; add_child(hb)
+	# a 20 degree ramp beside the stairs
+	var ramp := MeshInstance3D.new(); var rb := BoxMesh.new(); rb.size = Vector3(5, 0.2, 4.5); ramp.mesh = rb; ramp.material_override = pave
+	ramp.position = Vector3(x0 - 1.6, th / 2 - 0.05, SW + 9.4); ramp.rotation.z = -atan2(th, 4.2); add_child(ramp)
+	var rbody := StaticBody3D.new(); var rcs := CollisionShape3D.new(); var rsh := BoxShape3D.new(); rsh.size = rb.size; rcs.shape = rsh
+	rbody.add_child(rcs); rbody.position = ramp.position; rbody.rotation = ramp.rotation; add_child(rbody)
