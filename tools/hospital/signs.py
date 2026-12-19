@@ -96,3 +96,20 @@ im.save('tex/sign_p.png')
 im = Image.new('RGBA', (512, 128), (150, 10, 10, 255)); d = ImageDraw.Draw(im)
 d.text((256, 64), ar('عملية جارية'), font=ImageFont.truetype(B, 64), fill=(255, 235, 235), anchor='mm')
 im.save('tex/sign_op.png')
+# 11) first floor door plates (8 rows)
+names2 = [('مكتب الإدارة 1', 'ADMINISTRATION 1'), ('مكتب الإدارة 2', 'ADMINISTRATION 2'), ('مكتب الإدارة 3', 'ADMINISTRATION 3'), ('قاعة الاجتماعات', 'MEETING ROOM'),
+          ('استراحة الطاقم', 'STAFF LOUNGE'), ('تبديل الملابس', 'LOCKER ROOM'), ('الطابق 1', 'FLOOR 1'), ('خاص بالطاقم', 'STAFF ONLY')]
+im = Image.new('RGBA', (1024, 1024), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
+for i, (a, e) in enumerate(names2):
+    y = i * 128; col = (16, 70, 90) if i < 6 else ((60, 64, 70) if i == 6 else (150, 20, 25))
+    d.rectangle((0, y, 1024, y + 127), fill=col); d.rectangle((0, y + 118, 1024, y + 127), fill=(235, 235, 235))
+    d.text((512, y + 42), ar(a), font=ImageFont.truetype(B, 54), fill='white', anchor='mm')
+    d.text((512, y + 95), e, font=ImageFont.truetype(B, 30), fill=(215, 230, 232), anchor='mm')
+im.save('tex/plates2.png')
+# 12) staff only sign for the garage barrier
+im = Image.new('RGBA', (1024, 256), (240, 240, 240, 255)); d = ImageDraw.Draw(im)
+d.rectangle((0, 0, 1024, 256), outline=(190, 20, 25), width=18)
+d.ellipse((40, 40, 216, 216), fill=(190, 20, 25)); d.rectangle((70, 112, 186, 144), fill='white')
+d.text((625, 92), ar('خاص بالطاقم الطبي'), font=ImageFont.truetype(B, 58), fill=(190, 20, 25), anchor='mm')
+d.text((620, 190), 'STAFF ONLY', font=ImageFont.truetype(B, 60), fill=(40, 40, 40), anchor='mm')
+im.save('tex/sign_staff.png')

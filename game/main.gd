@@ -231,6 +231,7 @@ func h_mat(name: String, src: Material = null) -> Material:
 		"H_GFloor": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.albedo_color = Color(0.62, 0.63, 0.64); m.roughness = 0.5
 		"H_GWall": m.albedo_color = Color(0.78, 0.78, 0.76); m.roughness = 0.8
 		"H_Stripe": m.albedo_color = Color(0.1, 0.1, 0.1); m.roughness = 0.6
+		"H_BarR": m.albedo_color = Color(0.85, 0.05, 0.05); m.roughness = 0.5
 		"H_DoorGlass":
 			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -240,8 +241,9 @@ func h_mat(name: String, src: Material = null) -> Material:
 		"H_Conc": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.roughness = 0.8
 		"H_Line": m.albedo_color = Color(0.92, 0.92, 0.9); m.roughness = 0.6
 		"H_Yellow": m.albedo_color = Color(0.95, 0.75, 0.05); m.roughness = 0.6
-		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1", "Sign_Recep", "Sign_Pharm", "Sign_Lift", "Sign_Plates", "Sign_Dir", "Sign_Op", "Sign_P":
+		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1", "Sign_Recep", "Sign_Pharm", "Sign_Lift", "Sign_Plates", "Sign_Dir", "Sign_Op", "Sign_P", "Sign_Plates2", "Sign_Staff":
 			var tex: Texture2D = load({"Sign_Main": "res://world/tokyo/hosp/sign_main.png", "Sign_ER": "res://world/tokyo/hosp/sign_er.png", "Decal_Logo": "res://world/tokyo/hosp/decal_logo.png",
+				"Sign_Plates2": "res://world/tokyo/hosp/plates2.png", "Sign_Staff": "res://world/tokyo/hosp/sign_staff.png",
 				"Sign_Plates": "res://world/tokyo/hosp/plates.png", "Sign_Dir": "res://world/tokyo/hosp/sign_dir.png", "Sign_Op": "res://world/tokyo/hosp/sign_op.png", "Sign_P": "res://world/tokyo/hosp/sign_p.png",
 				"Sign_Recep": "res://world/tokyo/hosp/sign_recep.png", "Sign_Pharm": "res://world/tokyo/hosp/sign_pharm.png", "Sign_Lift": "res://world/tokyo/hosp/sign_lift.png",
 				"Decal_Stickers": "res://world/tokyo/hosp/stickers.png", "TreeCard0": "res://world/tokyo/hosp/tree0.png", "TreeCard1": "res://world/tokyo/hosp/tree1.png"}[name])
@@ -274,6 +276,8 @@ func hospital() -> void:
 			(mi as MeshInstance3D).visibility_range_end = 90.0
 			var sb2 := StaticBody3D.new(); var cs2 := CollisionShape3D.new(); cs2.shape = mesh.create_trimesh_shape()
 			sb2.add_child(cs2); (mi as MeshInstance3D).add_child(sb2)
+		elif on.begins_with("Barrier"):
+			hosp_barrier = mi as Node3D
 		elif on.begins_with("Door"):
 			(mi as MeshInstance3D).visibility_range_end = 120.0
 		else:
@@ -289,25 +293,49 @@ func hospital() -> void:
 		var dn := n.find_child(d, true, false) as Node3D
 		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])
 
-# lifts: two doors in the lobby (y 6) and the same two in the garage (level -1)
+# lifts: two doors on each level - garage (-1, staff only), ground (0), first floor (1, staff)
 const LIFT_X := [2.6, 5.4]
+const LIFT_LEVELS := {-1: [-3.6, 7.0], 0: [0.0, 5.3], 1: [3.8, 5.3]}    # level: [floor height, stand point y] (model local)
+var lift_menu := false
+var hosp_barrier: Node3D = null
+var hosp_bar_t := 0.0
+
+func is_staff() -> bool:
+	return true          # TODO: when jobs/login exist, only hospital members (doctors, nurses) return true
+
 func near_lift() -> int:
-	if player == null or in_car or car_state != "" or not hosp_doors.size(): return 0
+	# returns 0 if not at a lift door, otherwise the current level + 10 (so level 0 is not "false")
+	if player == null or in_car or car_state != "" or hosp_doors.is_empty(): return 0
 	var lp: Vector3 = player.global_position - HOSP_POS          # godot local: x, up, -y
 	for lx in LIFT_X:
 		if abs(lp.x - lx) < 1.0:
-			if abs(lp.y) < 1.2 and abs(-lp.z - 5.3) < 1.0: return 1          # lobby -> garage
-			if abs(lp.y + 3.6) < 1.2 and abs(-lp.z - 7.0) < 1.0: return -1   # garage -> lobby
+			for lv in LIFT_LEVELS:
+				var L: Array = LIFT_LEVELS[lv]
+				if abs(lp.y - L[0]) < 1.2 and abs(-lp.z - L[1]) < 1.0: return lv + 10
 	return 0
 
-func use_lift() -> void:
-	var d := near_lift()
-	if d == 0: return
+func lift_go(level: int) -> void:
+	var cur := near_lift()
+	if cur == 0 or not LIFT_LEVELS.has(level): return
+	if level == -1 and not is_staff(): return
 	var lp: Vector3 = player.global_position - HOSP_POS
-	var target := Vector3(lp.x, -3.6 + 0.1, -6.9) if d == 1 else Vector3(lp.x, 0.1, -5.2)
-	player.global_position = HOSP_POS + target
+	var L: Array = LIFT_LEVELS[level]
+	player.global_position = HOSP_POS + Vector3(lp.x, L[0] + 0.1, -(L[1] - 0.2))
 	player.velocity = Vector3.ZERO
-	if model: model.rotation.y = 0.0 if d == 1 else PI
+	lift_menu = false
+
+func lift_btn_rect(i: int) -> Rect2:      # menu buttons, top to bottom: level 1, 0, -1
+	var vs := get_viewport().get_visible_rect().size
+	return Rect2(Vector2(vs.x * 0.5 - 170, vs.y * 0.5 - 130 + i * 88), Vector2(340, 74))
+
+func barrier_update(dt: float) -> void:
+	# staff-only gate at the garage ramp: opens for staff (on foot or by car) close to it
+	if hosp_barrier == null: return
+	var bp := hosp_barrier.global_position
+	var who: Vector3 = car.global_position if in_car and car else player.global_position
+	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(-2.7, 0, 0)) < 9.0) else 0.0
+	hosp_bar_t = move_toward(hosp_bar_t, want, dt / 1.2)
+	hosp_barrier.rotation.z = -deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
 
 func hosp_door_update(dt: float) -> void:
 	# automatic sliding doors (like a lift): each leaf slides sideways behind the fixed glass
@@ -745,6 +773,8 @@ func dress(root: Node) -> void:
 func _physics_process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
+	barrier_update(dt)
+	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
 	var input := joy_vec
 	if auto_run and joy_id < 0: input = Vector2(0, -1)
 	var kb := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -805,6 +835,8 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
+	barrier_update(dt)
+	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
 	_shot_tick()
 	# over-the-shoulder follow camera: just above head height, a little to the right
 	var target := (car.global_position + Vector3(0, 1.6, 0)) if in_car else model.global_position + Vector3(0, 1.5, 0)   # follows the smoothed body, not the capsule
@@ -913,7 +945,26 @@ class Hud extends Control:
 		var wkm: float = ts.x * float(m.map_info.mpp) / 1000.0; var hkm: float = ts.y * float(m.map_info.mpp) / 1000.0
 		draw_string(f, Vector2(30, 34), "Tokyo  %.1f km x %.1f km   (drag to move, pinch to zoom)" % [wkm, hkm], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 
+	var ar_font: Font = null
+	func lift_menu_draw() -> void:
+		if not main.lift_menu: return
+		if ar_font == null: ar_font = load("res://fonts/IBMPlexSansArabic-Bold.ttf")
+		var cur: int = main.near_lift() - 10
+		var labels := [["1", "الطابق 1 - الإدارة والطاقم"], ["0", "الطابق الأرضي - الاستقبال"], ["-1", "الكراج - خاص بالطاقم"]]
+		var r0: Rect2 = main.lift_btn_rect(0)
+		draw_rect(Rect2(r0.position - Vector2(14, 56), Vector2(r0.size.x + 28, 88 * 3 + 64)), Color(0.05, 0.07, 0.09, 0.82))
+		draw_string(ar_font, r0.position + Vector2(r0.size.x / 2 - 60, -18), "المصعد", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1, 1, 1, 0.9))
+		for i in 3:
+			var lv := 1 - i
+			var r: Rect2 = main.lift_btn_rect(i)
+			var here := lv == cur
+			var locked: bool = lv == -1 and not main.is_staff()
+			draw_rect(r, Color(1, 0.78, 0.25, 0.55) if here else (Color(0.3, 0.3, 0.3, 0.5) if locked else Color(0.16, 0.45, 0.55, 0.85)))
+			draw_rect(r, Color(1, 1, 1, 0.35), false, 2.0)
+			draw_string(ar_font, r.position + Vector2(18, 50), labels[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
+			draw_string(ar_font, r.position + Vector2(70, 48), labels[i][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 80, 22, Color.WHITE)
 	func _draw() -> void:
+		lift_menu_draw()
 		var vs := size
 		if main.map_full and main.map_tex:
 			full_map(); return
@@ -1003,6 +1054,10 @@ func _input(e: InputEvent) -> void:
 			if map_full:
 				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); return
 				map_touch[e.index] = e.position; return
+			if lift_menu:
+				for i in 3:
+					if lift_btn_rect(i).has_point(e.position): lift_go(1 - i); return
+				lift_menu = false; return
 			if map_tex and MAP_RECT.has_point(e.position):
 				map_full = true; map_zoom = 1.0; map_pan = Vector2.ZERO; return
 			if in_car:
@@ -1020,7 +1075,7 @@ func _input(e: InputEvent) -> void:
 			if e.position.distance_to(btn_pos("char")) < 38:
 				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
 			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
-			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: use_lift(); return
+			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
 			if e.position.distance_to(btn_pos("act")) < 64: return              # fist: hit (later)
 			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
 				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock
@@ -1086,6 +1141,7 @@ func _shot_tick() -> void:
 	var at := 50
 	for a2 in args:
 		if a2.begins_with("--at="): at = int(a2.substr(5))
+	if "--liftmenu" in args and _frames == 60: lift_menu = true
 	if "--carside" in args and car and _frames > 20:        # test hook: fixed side camera on the driver door
 		var cc := get_node_or_null("TestCam") as Camera3D
 		if cc == null: cc = Camera3D.new(); cc.name = "TestCam"; cc.fov = 30; add_child(cc); cc.current = true

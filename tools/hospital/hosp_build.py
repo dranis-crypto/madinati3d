@@ -80,25 +80,25 @@ def disc(r, z, loc, m, seg=48, ri=0):
 def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
     """hollow=True: the ground floor is an open hall (thin outer walls, clear glass on south/west, door gap in the south wall)"""
     cx, cy = x0 + sx / 2, y0 + sy / 2; H = floors * fh
-    if hollow: box((sx - 0.6, sy - 0.6, H - fh), (cx, cy, fh + (H - fh) / 2), JOINT)
-    else: box((sx - 0.6, sy - 0.6, H), (cx, cy, H / 2), JOINT)
+    hollow = hollow or {}; NH = len(hollow)
+    box((sx - 0.6, sy - 0.6, H - NH * fh), (cx, cy, NH * fh + (H - NH * fh) / 2), JOINT)
     for k in range(floors):
         z = k * fh
-        if hollow and k == 0:
-            T = 0.3; gh = fh - 1.3
+        if k in hollow:
+            spec = hollow[k]; T = 0.3; gh = fh - 1.3
             sides = {'S': (x0, x0 + sx, lambda u0, u1: ((u0 + u1) / 2, y0 + T / 2), 0), 'N': (x0, x0 + sx, lambda u0, u1: ((u0 + u1) / 2, y0 + sy - T / 2), 0),
                      'W': (y0, y0 + sy, lambda u0, u1: (x0 + T / 2, (u0 + u1) / 2), 1), 'E': (y0, y0 + sy, lambda u0, u1: (x0 + sx - T / 2, (u0 + u1) / 2), 1)}
             for sd, (lo, hi, at, ax) in sides.items():
-                gaps = sorted(hollow.get('gaps', {}).get(sd, []))
+                gaps = sorted(spec.get('gaps', {}).get(sd, []))
                 segs = []; u = lo
                 for (g0, g1, gt) in gaps: segs.append((u, g0)); u = g1
                 segs.append((u, hi))
-                gl = sd in hollow.get('glass', ())
+                gl = sd in spec.get('glass', ())
                 def wb(u0, u1, z0, z1, m, th=T, inset=0.0):
                     if u1 - u0 < 0.01: return
                     c = at(u0, u1)
-                    if ax == 0: box((u1 - u0, th, z1 - z0), (c[0], c[1] + (inset if sd == 'S' else -inset), (z0 + z1) / 2), m)
-                    else: box((th, u1 - u0, z1 - z0), (c[0] + (inset if sd == 'W' else -inset), c[1], (z0 + z1) / 2), m)
+                    if ax == 0: box((u1 - u0, th, z1 - z0), (c[0], c[1] + (inset if sd == 'S' else -inset), z + (z0 + z1) / 2), m)
+                    else: box((th, u1 - u0, z1 - z0), (c[0] + (inset if sd == 'W' else -inset), c[1], z + (z0 + z1) / 2), m)
                 for (u0, u1) in segs:
                     if gl: wb(u0, u1, 0, 1.3, CLAD); wb(u0, u1, 1.3, fh, GLASSC, 0.05, 0.025)
                     else: wb(u0, u1, 0, fh, CLAD)
@@ -107,24 +107,25 @@ def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
         box((sx, sy, 1.3), (cx, cy, z + 0.65), CLAD)
         box((sx - 0.35, sy - 0.35, fh - 1.3), (cx, cy, z + 1.3 + (fh - 1.3) / 2), GLASS)
     zc = 1.3 + (fh - 1.3) / 2
-    f0 = 1 if hollow else 0
+    f0 = NH
     for (ax, L, fixed) in ((0, sx, cy - sy / 2 + 0.2), (0, sx, cy + sy / 2 - 0.2), (1, sy, cx - sx / 2 + 0.2), (1, sy, cx + sx / 2 - 0.2)):
         n = int(L / 1.5)
         if ax == 0: o = box((0.07, 0.2, fh - 1.3), (cx - sx / 2 + 0.75, fixed, zc + f0 * fh), FRAME)
         else: o = box((0.2, 0.07, fh - 1.3), (fixed, cy - sy / 2 + 0.75, zc + f0 * fh), FRAME)
         arr(o, n, 1.5, ax); arr(o, floors - f0, fh, 2)
-    if hollow:                                                                    # ground floor mullions on the glass sides
-        for sd in hollow.get('glass', ()):
-            gaps = hollow.get('gaps', {}).get(sd, [])
+    for kf, spec in hollow.items():                                               # mullions of the hollow floors (glass sides)
+        zk = kf * fh + zc
+        for sd in spec.get('glass', ()):
+            gaps = spec.get('gaps', {}).get(sd, [])
             L = sx if sd in 'SN' else sy
             for k in range(int(L / 1.5)):
                 u = (x0 if sd in 'SN' else y0) + 0.75 + 1.5 * k
                 if any(g0 - 0.2 < u < g1 + 0.2 for (g0, g1, gt) in gaps): continue
-                if sd == 'S' and VEST[0] - 0.2 < u < VEST[1] + 0.2: continue
-                if sd == 'S': box((0.07, 0.2, fh - 1.3), (u, y0 + 0.2, zc), FRAME)
-                elif sd == 'N': box((0.07, 0.2, fh - 1.3), (u, y0 + sy - 0.2, zc), FRAME)
-                elif sd == 'W': box((0.2, 0.07, fh - 1.3), (x0 + 0.2, u, zc), FRAME)
-                else: box((0.2, 0.07, fh - 1.3), (x0 + sx - 0.2, u, zc), FRAME)
+                if kf == 0 and sd == 'S' and VEST[0] - 0.2 < u < VEST[1] + 0.2: continue
+                if sd == 'S': box((0.07, 0.2, fh - 1.3), (u, y0 + 0.2, zk), FRAME)
+                elif sd == 'N': box((0.07, 0.2, fh - 1.3), (u, y0 + sy - 0.2, zk), FRAME)
+                elif sd == 'W': box((0.2, 0.07, fh - 1.3), (x0 + 0.2, u, zk), FRAME)
+                else: box((0.2, 0.07, fh - 1.3), (x0 + sx - 0.2, u, zk), FRAME)
     nf = max(1, int(sx / 9))
     for i in range(nf + 1):
         for yy in (cy - sy / 2 - 0.25, cy + sy / 2 + 0.25):
@@ -189,13 +190,13 @@ for i in range(9):
 # ---------------- buildings
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
 HALL = (-13.3, -11.2)                                       # passage lobby -> main corridor
-H = wing(-20, -4, 28, 18, 10, hollow={'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)]}})                 # main block 10 floors, open ground floor (lobby)
+H = wing(-20, -4, 28, 18, 10, hollow={0: {'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)]}}, 1: {'glass': 'SW'}})                 # main block 10 floors, open ground floor (lobby)
 box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
 o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
 o = box((0.08, 18.2, H), (8.75, 5, H / 2), FRAME); arr(o, 8, 1.5, 0)
 o = box((12.2, 0.08, H), (14, -4.02, H / 2), FRAME); arr(o, 12, 1.5, 1)
 box((12.4, 18.4, 1.0), (14, 5, H + 0.5), CLAD)
-wing(-38, 14, 60, 12, 4, hollow={'glass': 'N', 'gaps': {'S': [(HALL[0], HALL[1], 2.6)]}})   # north wing: corridor + rooms
+wing(-38, 14, 60, 12, 4, hollow={0: {'glass': 'N', 'gaps': {'S': [(HALL[0], HALL[1], 2.6)]}}})   # north wing: corridor + rooms
 wing(-38, -4, 14, 18, 4)                                   # west wing
 wing(22, -18, 14, 14, 2)                                   # emergency pavilion
 box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
@@ -234,6 +235,7 @@ GRP = 'In_Lobby'
 exec(open('/home/claude/hospital/lobby.py').read())
 exec(open('/home/claude/hospital/rooms.py').read())
 exec(open('/home/claude/hospital/garage.py').read())
+exec(open('/home/claude/hospital/floor1.py').read())
 GRP = 'Hospital'
 # ---------------- join static parts, box-UV the textured faces
 for o in OBJS:

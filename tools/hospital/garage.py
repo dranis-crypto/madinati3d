@@ -69,3 +69,24 @@ box((7.0, 0.04, H_), (4.0, GY1 - 0.33, zc_), WALLI)
 plane(1.6, 0.8, (4.0, GY1 - 0.37, GZ + 2.95), (math.radians(90), 0, 0), SIGNL)
 box((8.0, 4.0, 0.03), (4.0, GY1 - 2.3, GZ + 0.015), MARBLE)
 GRP = 'Hospital'
+# ---- staff-only barrier at the ramp entrance (separate object "Barrier", pivot on the post)
+SIGNST = mat('Sign_Staff', (1, 1, 1), 0.4, img=T + 'sign_staff.png', e=0.8)
+GRP = 'In_GarW'
+BPX, BPY, BPZ = RX1 - 0.35, TY0 + 1.3, 1.0
+box((0.3, 0.3, 1.1), (BPX, BPY, 0.55), YEL); box((0.32, 0.32, 0.25), (BPX, BPY, 0.85), STRIPE)
+plane(1.8, 0.45, ((RX0 + RX1) / 2, TY0 + 0.48, 2.5), (math.radians(90), 0, 0), SIGNST)
+_bp = []
+for k in range(6):
+    c = mat('H_BarR', (0.85, 0.05, 0.05), 0.5) if 'H_BarR' not in bpy.data.materials else bpy.data.materials['H_BarR']
+    _bp.append((k, c))
+parts = []
+for k in range(6):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(BPX - 0.25 - k * 0.9 - 0.45, BPY, BPZ)); o = bpy.context.object; o.scale = (0.9, 0.08, 0.1)
+    o.data.materials.append(bpy.data.materials['H_BarR'] if k % 2 == 0 else LINE); parts.append(o)
+bpy.ops.object.select_all(action='DESELECT')
+for o in parts: o.select_set(True)
+bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+BAR = bpy.context.object; BAR.name = 'Barrier'
+bpy.context.scene.cursor.location = (BPX, BPY, BPZ); bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+if not BAR.data.uv_layers: BAR.data.uv_layers.new(name='UVMap')
+GRP = 'Hospital'

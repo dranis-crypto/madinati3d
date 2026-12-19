@@ -132,7 +132,7 @@ for (x0, x1, kind, dc, dw, row, grp) in ROOMS:
         plane(3.2, 0.8, (-31.5, RY0 + 0.12, 2.4), (math.radians(90), 0, math.radians(180)), SIGN)   # logo plaque on the inner wall
         for (px, py) in ((-36.9, 24.9), (-25.0, 24.9)):
             o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (px, py, 0.04); OBJS.append(o); o['grp'] = GRP
-bpy.data.objects.remove(PLANT_SRC)
+# (PLANT_SRC removed at the end of floor1.py)
 GRP = 'Hospital'
 GRP = 'In_Lobby'; box((HALL[1] - HALL[0], 1.0, 0.04), ((HALL[0] + HALL[1]) / 2, 14.0, 0.02), MARBLE)   # floor across the wall gap
 box((HALL[1] - HALL[0], 1.0, 0.12), ((HALL[0] + HALL[1]) / 2, 14.0, 3.36), CEIL)
