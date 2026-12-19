@@ -80,6 +80,17 @@ el = load('elevator.glb')
 make('P_LiftFront', el, scale=1.25, keep=lambda o: o.name not in ('Object_22', 'Object_23') and o.name not in ('Object_6', 'Object_7', 'Object_8', 'Object_9', 'Object_10', 'Object_11', 'Object_4', 'Object_36', 'Object_37', 'Object_38', 'Object_40'))
 rd = load('roll_door.glb')
 make('P_RollDoor', rd, scale=1.0, origin='top', keep=lambda o: 'RollingDoor' in o.name, decimate=0.25)
+
+PH = '/home/claude/assets/ph/'
+def loadph(a):
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=PH + a + '/' + a + '_1k.gltf'); return [o for o in bpy.data.objects if o not in before]
+make('P_Lamp', loadph('street_lamp_01'), 6.0, 2, decimate=0.4)
+make('P_Bollard', loadph('street_lamp_02'), 1.0, 2, decimate=0.5)
+seat = loadph('modular_street_seating')
+make('P_Bench', seat, scale=1.0, keep=lambda o: o.name in ('seat', 'seat_back', 'back_support_l', 'back_support_r', 'legs_single', 'legs_double', 'arm_rest_01', 'crossbar', 'suspended_support_01'))
+make('P_Bin', loadph('metal_trash_can'), scale=1.0, keep=lambda o: 'rust' not in o.name)
+make('P_Planter', loadph('planter_box_02'), scale=1.0)
+make('P_Barrier', loadph('concrete_road_barrier'), scale=1.0, keep=lambda o: True, decimate=0.2)
 # shrink textures to 512
 for im in bpy.data.images:
     if im.size[0] > 512:

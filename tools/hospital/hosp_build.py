@@ -45,6 +45,10 @@ SIGNER = mat('Sign_ER', (1, 1, 1), 0.4, img=T + 'sign_er.png', e=2)
 DECAL = mat('Decal_Logo', (1, 1, 1), 0.3, img=T + 'decal_logo.png', alpha=True)
 STICK = mat('Decal_Stickers', (1, 1, 1), 0.4, img=T + 'stickers.png', alpha=True)
 TREEC = mat('TreeCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card0.png', alpha=True)
+JACC = mat('JacCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/jacaranda0.png', alpha=True)
+JACC1 = mat('JacCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/jacaranda1.png', alpha=True)
+BUSHC = mat('BushCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/bush0.png', alpha=True)
+BUSHC1 = mat('BushCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/bush1.png', alpha=True)
 TREEC1 = mat('TreeCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card1.png', alpha=True)
 TEXSCALE = {'H_Marble': 0.22, 'H_Wood': 0.6, 'H_Fabric': 1.5, 'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
 OBJS = []; GRP = 'Hospital'; LIGHTS = []
@@ -161,7 +165,7 @@ for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
 for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
     if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
 def paved(x, y):
-    return y < -38 and (-38.5 < x < -30 or -17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
+    return y < -38 and (-38.5 < x < -30 or -21.5 < x < -14.5 or 2.5 < x < 9.5 or -8.5 < x < -3.5 or 25.5 < x < 34.5)
 rb = bmesh.new(); tops = []; bots = []
 for (x, y, n) in ring:
     d = 2.0
@@ -179,14 +183,6 @@ rb.normal_update()
 for f in rb.faces:
     if f.normal.z < 0: f.normal_flip()
 rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.link(ro); OBJS.append(ro); ro['grp'] = GRP
-box((60, 12, 0.06), (-4, -9, 0.03), PAVE)                 # entrance plaza
-box((4, 24, 0.06), (-6, -27, 0.03), PAVE)                 # walkway to the street
-disc(10.5, 0.04, (-6, -24), ASPH, ri=5.5); disc(5.5, 0.25, (-6, -24), GRASS); disc(5.8, 0.12, (-6, -24), CONC)
-box((7, 15, 0.05), (-14, -31.5, 0.025), ASPH); box((7, 15, 0.05), (2, -31.5, 0.025), ASPH)          # in/out lanes of the loop
-box((8, 28, 0.05), (30, -25, 0.025), ASPH)                # ER driveway
-box((12, 28, 0.05), (-25, -24, 0.025), ASPH)            # parking (east of the garage ramp)
-for i in range(9):
-    box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
 # ---------------- buildings
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
 HALL = (-13.2, -10.6)                                       # passage lobby -> main corridor
@@ -202,13 +198,13 @@ wing(22, -18, 14, 14, 2)                                   # emergency pavilion
 box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
 for x in (22, 36): box((0.4, 0.4, 4.8), (x, -26.6, 2.4), FRAME)
 plane(10, 1.4, (29, -27.03, 4.0), (math.radians(90), 0, 0), SIGNER)
-box((14, 0.25, 0.02), (29, -26, 0.06), YEL)
 # main sign on the top of the main block front
 plane(18, 4.5, (-6, -4.65, H - 3.6), (math.radians(90), 0, 0), SIGN)
 # ---------------- entrance: glass vestibule + 2 automatic glass doors (separate objects, pivot at hinge)
 VX, VY = -6, -4.0
-box((22, 9, 0.45), (VX, VY - 6.5, 4.6), CLAD)                          # canopy over the entrance
-for x in (-10.5, 10.5): box((0.35, 0.35, 4.4), (VX + x, VY - 10.6, 2.2), FRAME)
+box((22, 15, 0.45), (VX, -11.5, 4.8), CLAD); box((22.2, 15.2, 0.12), (VX, -11.5, 4.52), FRAME)   # porte-cochere over the drop-off lane
+for x in (-10.5, 10.5):
+    for y in (-18.6, -12.3): box((0.4, 0.4, 4.6), (VX + x, y, 2.3), FRAME)
 box((12, 6, 0.25), (VX, VY - 3, 3.6), WF)
 box((11.8, 5.8, 0.05), (VX, VY - 3, 0.06), FLOOR)
 box((4.4, 0.2, 3.5), (-9.7, VY - 0.15, 1.75), WF); box((4.4, 0.2, 3.5), (-2.3, VY - 0.15, 1.75), WF)   # vestibule back wall
@@ -237,6 +233,7 @@ exec(open('/home/claude/hospital/rooms.py').read())
 exec(open('/home/claude/hospital/garage.py').read())
 exec(open('/home/claude/hospital/floor1.py').read())
 exec(open('/home/claude/hospital/props.py').read())
+exec(open('/home/claude/hospital/exterior.py').read())
 GRP = 'Hospital'
 # ---------------- join static parts, box-UV the textured faces
 for o in OBJS:
@@ -277,14 +274,19 @@ leaf('Door_L', -1.5); leaf('Door_R', 1.5)
 S, zmin, tcx, tcy = [float(v) for v in open('/home/claude/hospital/tree/info.txt').read().split()]
 bpy.ops.import_scene.gltf(filepath='/home/claude/hospital/tree/trunk.glb'); TR = bpy.context.selected_objects[0]; TR.name = 'trunk_src'
 random.seed(7); TREES = []
-spots = [(x + random.uniform(-0.8, 0.8), -36.5) for x in range(-36, 37, 7) if not (-10 < x < -1)] + [(36, y) for y in range(-12, 36, 8)] + [(-36, y) for y in range(-4, 12, 8)] + [(-30 + i * 9, 36.5) for i in range(7)]
-for (x, y) in spots:
-    k = random.uniform(1.3, 1.6); rz = random.uniform(0, 6.28)
-    t = TR.copy(); t.data = TR.data; sc.collection.objects.link(t); t.location = (x, y, 0); t.scale = (k, k, k); t.rotation_euler = (0, 0, rz); TREES.append(t)
-    for i, m in enumerate((TREEC, TREEC1)):
+JS, JZ = [float(v) for v in open('/home/claude/hospital/cards/jacaranda.txt').read().split()][:2]
+for (x, y, kind, k) in TREE_SPOTS:          # placed on purpose in exterior.py (rows, symmetric groups)
+    rz = (x * 0.37 + y * 0.61) % 6.28       # varied but deterministic heading
+    if kind == 'island':
+        t = TR.copy(); t.data = TR.data; sc.collection.objects.link(t); t.location = (x, y, 0); t.scale = (k, k, k); t.rotation_euler = (0, 0, rz); TREES.append(t)
+        cards, sz, zc = (TREEC, TREEC1), S * k, (zmin + S / 2) * k
+    elif kind == 'jac':
+        cards, sz, zc = (JACC, JACC1), JS * k, (JZ + JS / 2) * k
+    else:                                    # 'bush'
+        cards, sz, zc = (BUSHC, BUSHC1), k, k / 2 - 0.05
+    for i, m in enumerate(cards):
         bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.data.materials.append(m)
-        p.scale = (S * k, S * k, 1); p.rotation_euler = (math.radians(90), 0, rz + i * math.pi / 2)
-        p.location = (x - (tcx * math.cos(rz) - tcy * math.sin(rz)) * 0 , y, (zmin + S / 2) * k); TREES.append(p)
+        p.scale = (sz, sz, 1); p.rotation_euler = (math.radians(90), 0, rz + i * math.pi / 2); p.location = (x, y, zc); TREES.append(p)
 bpy.data.objects.remove(TR)
 bpy.ops.object.select_all(action='DESELECT')
 for o in TREES: o.select_set(True)

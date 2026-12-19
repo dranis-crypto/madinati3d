@@ -191,6 +191,9 @@ func tokyo() -> void:
 
 # ------------------------------------------------------------------ City Hospital (zone 2, east of Tokyo station): our own model
 const HOSP_POS := Vector3(28.0, 8.45, -150.0)
+# map points of interest: every public place we add gets its icon on the minimap and the full map
+const POIS := [{"type": "hospital", "name": "مستشفى المدينة", "pos": Vector3(22.0, 8.45, -138.0)}]
+const HOSP_FOOT := [Rect2(-20, -4, 40, 18), Rect2(-38, 14, 60, 12), Rect2(-38, -4, 14, 18), Rect2(22, -18, 14, 14)]   # local x, y (north) rectangles
 var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
 var hosp_door_t := 0.0
 
@@ -232,6 +235,18 @@ func h_mat(name: String, src: Material = null) -> Material:
 		"H_GWall": m.albedo_color = Color(0.78, 0.78, 0.76); m.roughness = 0.8
 		"H_Stripe": m.albedo_color = Color(0.1, 0.1, 0.1); m.roughness = 0.6
 		"H_BarR": m.albedo_color = Color(0.85, 0.05, 0.05); m.roughness = 0.5
+		"H_Hedge": m.albedo_texture = load("res://world/tokyo/hosp/hedge.jpg"); m.roughness = 0.9
+		"H_Pave2": m.albedo_texture = load("res://world/tokyo/hosp/pave2.jpg"); m.roughness = 0.8
+		"H_RedPaint": m.albedo_color = Color(0.55, 0.08, 0.07); m.roughness = 0.8
+		"H_BluePaint": m.albedo_color = Color(0.08, 0.25, 0.62); m.roughness = 0.8
+		"H_Totem": m.albedo_color = Color(0.16, 0.17, 0.19); m.roughness = 0.4; m.metallic = 0.3
+		"H_Soil": m.albedo_color = Color(0.18, 0.12, 0.08); m.roughness = 0.95
+		"Road_ER", "Road_Dis", "Road_Arrow":
+			m.albedo_texture = load({"Road_ER": "res://world/tokyo/hosp/road_er.png", "Road_Dis": "res://world/tokyo/hosp/pict_dis.png", "Road_Arrow": "res://world/tokyo/hosp/road_arrow.png"}[name])
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.roughness = 0.7
+		"JacCard0", "JacCard1", "BushCard0", "BushCard1":
+			m.albedo_texture = load("res://world/tokyo/hosp/%s.png" % {"JacCard0": "jacaranda0", "JacCard1": "jacaranda1", "BushCard0": "bush0", "BushCard1": "bush1"}[name])
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.8
 		"H_DoorGlass":
 			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -952,6 +967,30 @@ class Hud extends Control:
 		draw_colored_polygon(PackedVector2Array([c + f * s, c - f * s * 0.7 + sd * s * 0.75, c - f * s * 0.35, c - f * s * 0.7 - sd * s * 0.75]), Color(1.0, 0.82, 0.1))
 		draw_polyline(PackedVector2Array([c + f * s, c - f * s * 0.7 + sd * s * 0.75, c - f * s * 0.35, c - f * s * 0.7 - sd * s * 0.75, c + f * s]), Color(0, 0, 0, 0.8), 1.5)
 
+	var poi_box: StyleBoxFlat = null
+	func poi_icon(c: Vector2, kind: String, s: float) -> void:
+		# flat map pin like real map apps: rounded square + white glyph, soft shadow
+		if poi_box == null:
+			poi_box = StyleBoxFlat.new(); poi_box.set_corner_radius_all(4); poi_box.anti_aliasing = true
+			poi_box.shadow_color = Color(0, 0, 0, 0.35); poi_box.shadow_size = 3; poi_box.shadow_offset = Vector2(0, 1)
+			poi_box.border_color = Color(1, 1, 1, 0.95); poi_box.set_border_width_all(1)
+		match kind:
+			"hospital":
+				poi_box.bg_color = Color(0.85, 0.16, 0.18)
+				draw_style_box(poi_box, Rect2(c - Vector2(s, s), Vector2(s, s) * 2))
+				var f := ThemeDB.fallback_font
+				draw_string(f, c + Vector2(-s * 0.42, s * 0.5), "H", HORIZONTAL_ALIGNMENT_LEFT, -1, int(s * 1.45), Color.WHITE)
+	func hosp_foot_draw(to_screen: Callable, clip := Rect2()) -> void:      # our buildings are not in the baked map image: draw their roofs
+		for r in main.HOSP_FOOT:
+			var pts := PackedVector2Array()
+			for q in [Vector2(r.position.x, r.position.y), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(r.position.x, r.end.y)]:
+				pts.append(to_screen.call(main.HOSP_POS + Vector3(q.x, 0, -q.y)))
+			if clip.size.x > 0:
+				var cp := PackedVector2Array([clip.position, Vector2(clip.end.x, clip.position.y), clip.end, Vector2(clip.position.x, clip.end.y)])
+				for poly in Geometry2D.intersect_polygons(pts, cp):
+					if poly.size() >= 3: draw_colored_polygon(poly, Color(0.86, 0.86, 0.84))
+			else:
+				draw_colored_polygon(pts, Color(0.86, 0.86, 0.84))
 	func minimap() -> void:
 		var m = main
 		if m.map_tex == null or m.player == null or m.map_info.is_empty(): return
@@ -965,9 +1004,18 @@ class Hud extends Control:
 		if cl.size.x > 1 and cl.size.y > 1:
 			var k := r.size.x / span
 			draw_texture_rect_region(m.map_tex, Rect2(r.position + (cl.position - src.position) * k, cl.size * k), cl)
+		var kk := r.size.x / span
+		var to_mini := func(w: Vector3) -> Vector2: return r.position + (map_px(w) - src.position) * kk
+		var near_foot := false
+		for q in m.HOSP_FOOT: if r.grow(200).has_point(to_mini.call(m.HOSP_POS + Vector3(q.get_center().x, 0, -q.get_center().y))): near_foot = true
+		if near_foot:
+			hosp_foot_draw(to_mini, r)
 		if m.car and not m.in_car:
-			var cp: Vector2 = r.position + (map_px(m.car.global_position) - src.position) * (r.size.x / span)
+			var cp: Vector2 = to_mini.call(m.car.global_position)
 			if r.has_point(cp): draw_rect(Rect2(cp - Vector2(5, 5), Vector2(10, 10)), Color(0.25, 0.6, 1.0))
+		for poi in m.POIS:                                              # icons; far ones stick to the minimap edge
+			var pc: Vector2 = to_mini.call(poi.pos)
+			poi_icon(pc.clamp(r.position + Vector2(12, 12), r.end - Vector2(12, 12)), poi.type, 9.0)
 		arrow(r.get_center(), heading(), 11)
 		draw_rect(r, Color(1, 1, 1, 0.5), false, 2)
 		draw_string(f, Vector2(r.get_center().x - 6, r.position.y + 18), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
@@ -982,6 +1030,12 @@ class Hud extends Control:
 		var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + m.map_pan) * k
 		draw_texture_rect(m.map_tex, Rect2(o, ts * k), false)
 		var me: Vector3 = m.car.global_position if (m.in_car and m.car) else m.player.global_position
+		hosp_foot_draw(func(w: Vector3) -> Vector2: return o + map_px(w) * k)
+		if ar_font == null: ar_font = load("res://fonts/IBMPlexSansArabic-Bold.ttf")
+		for poi in m.POIS:
+			var pc: Vector2 = o + map_px(poi.pos) * k
+			poi_icon(pc, poi.type, 12.0)
+			if m.map_zoom > 1.6: draw_string(ar_font, pc + Vector2(-46, 34), poi.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
 		arrow(o + map_px(me) * k, heading(), 14)
 		var bar := 1000.0 if m.map_zoom < 2.5 else (250.0 if m.map_zoom < 6.0 else 100.0)
