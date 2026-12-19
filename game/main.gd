@@ -289,13 +289,14 @@ func hospital() -> void:
 		var ol := OmniLight3D.new(); ol.omni_range = float(parts[1]) / 10.0; ol.light_energy = float(parts[2]) / 100.0
 		ol.light_color = Color(1, 0.97, 0.92); ol.shadow_enabled = false; ol.distance_fade_enabled = true; ol.distance_fade_begin = 35.0; ol.distance_fade_length = 10.0
 		(ln as Node3D).add_child(ol)
+	hospital_props()
 	for d in ["Door_L", "Door_R"]:
 		var dn := n.find_child(d, true, false) as Node3D
 		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])
 
 # lifts: two doors on each level - garage (-1, staff only), ground (0), first floor (1, staff)
 const LIFT_X := [2.6, 5.4]
-const LIFT_LEVELS := {-1: [-3.6, 7.0], 0: [0.0, 5.3], 1: [3.8, 5.3]}    # level: [floor height, stand point y] (model local)
+const LIFT_LEVELS := {-1: [-4.6, 7.0], 0: [0.0, 5.3], 1: [3.8, 5.3]}    # level: [floor height, stand point y] (model local)
 var lift_menu := false
 var hosp_barrier: Node3D = null
 var hosp_bar_t := 0.0
@@ -336,6 +337,51 @@ func barrier_update(dt: float) -> void:
 	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(-2.7, 0, 0)) < 9.0) else 0.0
 	hosp_bar_t = move_toward(hosp_bar_t, want, dt / 1.2)
 	hosp_barrier.rotation.z = -deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
+
+# ---- real props (Sketchfab models): swing doors SD_<id>_<A|B|S>_<n|p>, garage roll door Roll_1, the rest get box collision
+var swing_doors: Array = []      # [node, base_rot_y, sign, centre(global), t]
+var roll_door: Node3D = null
+var roll_base := 1.0
+var roll_t := 0.0
+var roll_body: CollisionShape3D = null
+func hospital_props() -> void:
+	if not ResourceLoader.exists("res://world/tokyo/hospital_props.glb"): return
+	var n := load_model("res://world/tokyo/hospital_props.glb"); add_child(n); n.position = HOSP_POS
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var nm := String(m.name)
+		m.visibility_range_end = 70.0
+		var c: Vector3 = m.global_transform * m.mesh.get_aabb().get_center()
+		if nm.begins_with("SD_"):
+			var parts := nm.split("_")
+			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0])
+		elif nm.begins_with("Roll"):
+			roll_door = m; roll_base = m.scale.y
+			var sb := StaticBody3D.new(); roll_body = CollisionShape3D.new(); var bs := BoxShape3D.new()
+			var ab := m.mesh.get_aabb(); bs.size = ab.size * Vector3(m.scale.x, m.scale.y, m.scale.z).abs()
+			roll_body.shape = bs; sb.add_child(roll_body); n.add_child(sb); sb.global_position = c
+		elif nm.contains("LiftFront") or nm.contains("ORLight") or nm.contains("DDFrame") or nm.contains("Curtains") or nm.contains("Cupboard"):
+			pass
+		else:
+			var sb2 := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+			var ab2 := m.mesh.get_aabb(); bx.size = ab2.size * m.scale.abs() * 0.92
+			cs.shape = bx; sb2.add_child(cs); m.add_child(sb2); sb2.position = ab2.get_center()
+			sb2.scale = Vector3.ONE / m.scale.abs().max(Vector3(0.001, 0.001, 0.001))
+
+func props_update(dt: float) -> void:
+	if player == null: return
+	var pp: Vector3 = player.global_position
+	for d in swing_doors:
+		var want := 1.0 if (not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
+		d[4] = move_toward(d[4], want, dt / 0.55)
+		var e: float = d[4] * d[4] * (3.0 - 2.0 * d[4])
+		(d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(95.0) * e
+	if roll_door:
+		var who: Vector3 = car.global_position if (in_car and car) else pp
+		var want2 := 1.0 if (is_staff() and who.distance_to(roll_door.global_position) < (14.0 if in_car else 7.0)) else 0.0
+		roll_t = move_toward(roll_t, want2, dt / 2.5)
+		roll_door.scale.y = roll_base * (1.0 - 0.93 * roll_t)
+		if roll_body: roll_body.disabled = roll_t > 0.7
 
 func hosp_door_update(dt: float) -> void:
 	# automatic sliding doors (like a lift): each leaf slides sideways behind the fixed glass
@@ -774,6 +820,7 @@ func _physics_process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
 	barrier_update(dt)
+	props_update(dt)
 	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
 	var input := joy_vec
 	if auto_run and joy_id < 0: input = Vector2(0, -1)
@@ -836,6 +883,7 @@ func _process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
 	barrier_update(dt)
+	props_update(dt)
 	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
 	_shot_tick()
 	# over-the-shoulder follow camera: just above head height, a little to the right
@@ -1044,7 +1092,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
 
 func _input(e: InputEvent) -> void:

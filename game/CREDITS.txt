@@ -1,0 +1,27 @@
+Madinati3D - third-party assets
+
+Car: "2009 Dacia Logan" by Dave Love (Sketchfab), CC BY 4.0
+Characters: Microsoft Rocketbox (MIT)
+Motion: CMU Graphics Lab Motion Capture Database; Quaternius Universal Animation Library (CC0)
+Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0
+Textures: ambientCG (CC0); Trees and potted plant: Poly Haven (CC0)
+Font: IBM Plex Sans Arabic (SIL OFL 1.1)
+
+Hospital props (Sketchfab, CC BY 4.0):
+- "Hospital Bed" by loxfear
+- "Bed Curtain and Vital Signs Monitor", "Adjustable Bedside Table" by EDIIIC
+- "Hospital Stretcher" by gunnarcorrea
+- "Realistic Medical Equipment and Accessories set" by daonware
+- "ECG Monitor" by demagdev
+- "Monitor with heart rate" by sousinho
+- "Samsung SonoAce - Ultrasound Machine" by MateoParra
+- "Medical Cart" by NicolasVB
+- "Crutch and IV Drip" by Matt_LeMoine
+- "Wheelchair" by maxencerouillet
+- "Medicine Wall Cupboard, Hospital" by pistonstone
+- "Surgery Chair" by LukasBobor
+- "Doctor's Office - Assets" by EvanPetrov
+- "Metal Double Doors" by exiS7-Gs
+- "Hospital Door" by anasrar
+- "Modern Apartment Elevator" by cyclonicninja69
+- "Roll Door" by hippostance

@@ -10,9 +10,9 @@ TEXSCALE['H_WoodFloor'] = 0.5
 WX0, WX1, CY0, CY1, RY0, RY1, CH = -37.7, 21.7, 14.3, 17.4, 17.6, 25.7, 3.3
 # ---- passage lobby -> corridor (inside the main block)
 GRP = 'In_Lobby'
-box((0.2, 5.1, 3.5), (HALL[0] - 0.1, 11.15, 1.75), WALLI); box((0.2, 7.45, 3.5), (HALL[1] + 0.1, 9.98, 1.75), WALLI)
-for y in (8.0, 11.5): plane(1.2, 0.6, (-12.25, y, 3.495), (math.pi, 0, 0), LAMP)
-light(-12.25, 10.0, 3.0, 6.0, 0.8)
+box((0.2, 7.45, 3.5), (HALL[0] - 0.1, 9.98, 1.75), WALLI); box((0.2, 7.45, 3.5), (HALL[1] + 0.1, 9.98, 1.75), WALLI)
+for y in (8.0, 11.5): plane(1.2, 0.6, ((HALL[0] + HALL[1]) / 2, y, 3.495), (math.pi, 0, 0), LAMP)
+light((HALL[0] + HALL[1]) / 2, 10.0, 3.0, 6.0, 0.8)
 # ---- corridor
 for half, (xa, xb) in (('In_CorW', (WX0, -10.0)), ('In_CorE', (-10.0, WX1))):
     GRP = half
@@ -23,12 +23,12 @@ for half, (xa, xb) in (('In_CorW', (WX0, -10.0)), ('In_CorE', (-10.0, WX1))):
         plane(1.2, 0.6, (x, (CY0 + CY1) / 2, CH - 0.005), (math.pi, 0, 0), LAMP); x += 3.5
     for lx in [xa + 4 + 8 * k for k in range(int((xb - xa) / 8))]: light(lx, 15.9, 2.9, 7.0, 0.9)
 GRP = 'In_CorW'
-plane(2.4, 0.6, (-12.25, 15.9, 2.75), (math.radians(90), 0, 0), SIGND)            # direction sign facing the passage
-for xx in (-13.0, -11.5): box((0.015, 0.015, 0.25), (xx, 15.9, 3.18), FRAME)
+plane(2.4, 0.6, ((HALL[0] + HALL[1]) / 2, 15.9, 2.75), (math.radians(90), 0, 0), SIGND)            # direction sign facing the passage
+for xx in ((HALL[0] + HALL[1]) / 2 - 0.8, (HALL[0] + HALL[1]) / 2 + 0.8): box((0.015, 0.015, 0.25), (xx, 15.9, 3.18), FRAME)
 # rooms: (x0, x1, kind, door_centre, door_width, plate_row, group)
 ROOMS = [(-37.7, -24.0, 'dir', -26.2, 1.3, 7, 'In_Dir'), (-24.0, -17.0, 'cons', -18.4, 1.2, 0, 'In_R1'), (-17.0, -10.0, 'cons', -11.4, 1.2, 1, 'In_R2'),
          (-10.0, -3.0, 'cons', -4.4, 1.2, 2, 'In_R3'), (-3.0, 4.0, 'lab', -1.5, 1.2, 3, 'In_Lab'), (4.0, 8.0, 'ster', 6.0, 1.2, 4, 'In_Lab'),
-         (8.0, 15.0, 'or', 11.5, 2.0, 5, 'In_OR1'), (15.0, 21.7, 'or', 18.35, 2.0, 6, 'In_OR2')]
+         (8.0, 15.0, 'or', 11.5, 2.1, 5, 'In_OR1'), (15.0, 21.7, 'or', 18.35, 2.1, 6, 'In_OR2')]
 # corridor north wall with door openings (+ frames, lintels, name plates) and bumper rails
 GRP = 'In_CorW'
 doors = sorted((r[3] - r[4] / 2, r[3] + r[4] / 2, r) for r in ROOMS)
@@ -73,31 +73,12 @@ for (x0, x1, kind, dc, dw, row, grp) in ROOMS:
     if x1 < WX1: box((0.2, RY1 - RY0, CH), (x1, cy, CH / 2), WALLI)                 # side partition
     for lx in ([cx] if x1 - x0 < 9 else [x0 + 3.5, x1 - 3.5]):
         plane(1.2, 0.6, (lx, cy, CH - 0.005), (math.pi, 0, 0), LAMP); light(lx, cy, 2.9, 7.0, 1.4 if kind == 'or' else 1.0)
-    # open door leaf, hinged at the door's east edge, swung into the room against the wall
-    if kind == 'or':
-        for sgn in (-1, 1): box((0.05, dw / 2, 2.1), (dc + sgn * dw / 2, RY0 + dw / 4 + 0.05, 1.07), CLAD)
-    else:
-        box((0.05, dw, 2.1), (dc + dw / 2 - 0.03, RY0 + dw / 2 + 0.05, 1.07), WOOD)
     if kind == 'cons':
-        table(x0 + 2.3, 24.5, 1.6, 0.8, 0.75, WOOD); monitor(x0 + 2.0, 24.7, 0.75); chair(x0 + 2.3, 25.25, -1, FABRIC, True)
+        table(x0 + 2.3, 24.5, 1.6, 0.8, 0.75, WOOD); chair(x0 + 2.3, 25.25, -1, FABRIC, True)
         chair(x0 + 1.9, 23.6, 1); chair(x0 + 2.7, 23.6, 1)
-        box((0.75, 1.95, 0.6), (x1 - 0.65, 21.4, 0.3), CLAD); box((0.72, 1.9, 0.1), (x1 - 0.65, 21.4, 0.65), PAD); box((0.5, 1.4, 0.005), (x1 - 0.65, 21.6, 0.703), PAPER)
-        box((0.03, 2.4, 1.9), (x1 - 1.45, 21.3, 1.25), CURTN); box((0.04, 2.6, 0.04), (x1 - 1.45, 21.3, 2.25), FRAME)
-        box((0.6, 0.45, 2.0), (x0 + 0.45, 18.3, 1.0), CLAD)                            # tall cabinet
-        box((0.8, 0.5, 0.85), (x0 + 1.6, 18.0, 0.425), CLAD); box((0.5, 0.35, 0.05), (x0 + 1.6, 18.0, 0.87), FRAME); box((0.6, 0.02, 0.7), (x0 + 1.6, 17.73, 1.5), GLASSC)   # sink + mirror
-        box((0.05, 0.25, 0.3), (x1 - 0.13, 22.8, 1.5), SCREEN)                          # wall BP unit
     elif kind == 'or':
         box((x1 - x0 - 0.4, 0.04, CH), (cx, RY1 - 0.06, CH / 2), ORW)                  # cover the windows
         box((0.03, RY1 - RY0, CH), (x0 + 0.13, cy, CH / 2), ORW); box((0.03, RY1 - RY0, CH), (x1 - 0.13 if x1 < WX1 else x1 - 0.03, cy, CH / 2), ORW)
-        box((0.42, 0.6, 0.75), (cx, 22.0, 0.375), FRAME); box((0.6, 2.05, 0.12), (cx, 22.0, 0.81), BLACK); box((0.62, 0.5, 0.06), (cx, 23.2, 0.86), BLACK)
-        box((0.08, 0.08, 0.6), (cx, 22.0, CH - 0.3), FRAME); box((1.5, 0.06, 0.06), (cx, 22.0, CH - 0.62), FRAME)
-        for sx in (-0.75, 0.75):
-            box((0.05, 0.05, 0.55), (cx + sx, 22.0, CH - 0.92), FRAME)
-            bpy.ops.mesh.primitive_cylinder_add(radius=0.36, depth=0.14, location=(cx + sx, 22.0, CH - 1.25), vertices=32); o = bpy.context.object; o.data.materials.append(CLAD); OBJS.append(o); o['grp'] = GRP
-            bpy.ops.mesh.primitive_cylinder_add(radius=0.28, depth=0.02, location=(cx + sx, 22.0, CH - 1.33), vertices=32); o = bpy.context.object; o.data.materials.append(LAMP); OBJS.append(o); o['grp'] = GRP
-        box((0.7, 0.6, 1.35), (cx - 1.7, 20.7, 0.675), CLAD); box((0.5, 0.05, 0.35), (cx - 1.7, 20.38, 1.15), SCREEN)   # anaesthesia machine
-        box((0.04, 0.04, 1.4), (cx + 1.6, 20.7, 0.7), FRAME); box((0.6, 0.04, 0.4), (cx + 1.6, 20.66, 1.55), SCREEN); box((0.5, 0.5, 0.03), (cx + 1.6, 20.7, 0.03), FRAME)
-        table(cx + 1.3, 23.6, 0.9, 0.5, 0.9, FRAME)
         for k in range(3): box((0.9, 0.5, 2.0), (x0 + 0.9 + k * 0.95, RY1 - 0.4, 1.0), FRAME)
         plane(1.2, 0.8, (x0 + 0.16, 21.5, 1.6), (math.radians(90), 0, math.radians(90)), LAMP)   # x-ray viewer
     elif kind == 'ster':

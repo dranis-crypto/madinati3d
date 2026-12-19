@@ -25,16 +25,13 @@ for zz in (0.5, 1.1, 1.7, 2.3):
         m = bpy.data.materials.get('H_Box%d' % (hash(c) % 5)) or mat('H_Box%d' % (hash(c) % 5), c, 0.6)
         box((0.25, 0.22, random.uniform(0.18, 0.4)), (-19.1 + i * 0.37, 8.3, zz + 0.15), m)
 box((0.2, 2.6, 3.5), (-13.6, 7.3, 1.75), WALLI); box((0.2, 2.6, 3.5), (-19.6, 7.3, 1.75), WALLI)
-box((0.2, 0.25, 3.5), (-13.4, PY, 1.75), WALLI); box((12.2, 0.25, 3.5), (-5.1, PY, 1.75), WALLI)   # centre partition (gap = passage to the corridor)
-box((2.1, 0.25, 0.9), (-12.25, PY, 3.05), WALLI)
+box((HALL[0] + 13.5, 0.25, 3.5), ((HALL[0] - 13.5) / 2, PY, 1.75), WALLI); box((1.0 - HALL[1], 0.25, 3.5), ((HALL[1] + 1.0) / 2, PY, 1.75), WALLI)   # centre partition (gap = passage)
+box((HALL[1] - HALL[0], 0.25, 0.9), ((HALL[0] + HALL[1]) / 2, PY, 3.05), WALLI)
 for xx in (HALL[0], HALL[1]): box((0.1, 0.3, 2.6), (xx, PY, 1.3), FRAME)
-box((10.0, 0.06, 3.5), (-6.0, PY - 0.15, 1.75), WOOD)                           # wood feature wall
+box((9.4, 0.06, 3.5), (-5.6, PY - 0.15, 1.75), WOOD)                           # wood feature wall
 plane(6.4, 1.6, (-6.0, PY - 0.19, 2.45), (math.radians(90), 0, 0), SIGN)        # logo + name
 box((6.7, 0.25, 3.5), (4.35, PY, 1.75), WALLI)
-for xd in (2.6, 5.4):                                                           # two lifts (brushed steel doors)
-    box((1.5, 0.08, 2.4), (xd, PY - 0.16, 1.2), FRAME); box((0.02, 0.1, 2.4), (xd, PY - 0.17, 1.2), JOINT)
-    box((1.8, 0.1, 0.12), (xd, PY - 0.17, 2.46), FRAME); box((0.12, 0.1, 2.5), (xd - 0.84, PY - 0.17, 1.25), FRAME); box((0.12, 0.1, 2.5), (xd + 0.84, PY - 0.17, 1.25), FRAME)
-    box((0.12, 0.04, 0.25), (xd + 1.1, PY - 0.15, 1.2), FRAME)                  # call button panel
+# (lift fronts: real models, placed in props.py)
 plane(1.6, 0.8, (4.0, PY - 0.19, 3.0), (math.radians(90), 0, 0), SIGNL)
 # --- reception desk
 box((8.0, 0.9, 1.0), (-6.0, 1.45, 0.5), CLAD)

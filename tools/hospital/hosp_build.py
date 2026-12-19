@@ -151,8 +151,8 @@ def gz(x, y):                                   # map ground height under local 
     h = GT.ray_cast(mathutils.Vector((x + MX, y + MY, 200)), mathutils.Vector((0, 0, -1)))
     return (h[0].z - BASE) if h[0] else -1.0
 mx = max(gz(x, y) for x in range(-38, 39, 2) for y in range(-39, 40, 2)); print('GROUND MAX in site', mx)
-RX0, RX1, RY0, RY1 = -37.5, -31.5, -39.0, -17.0                  # open ramp trench to the underground garage
-box((0.5, 78, 0.4), (-37.75, 0, -0.2), GRASS); box((69.5, 78, 0.4), (3.25, 0, -0.2), GRASS); box((6, 39 - RY1, 0.4), (-34.5, (RY1 + 39) / 2, -0.2), GRASS)
+RX0, RX1, RY0, RY1 = -37.5, -30.5, -39.0, -10.0                  # open ramp trench to the underground garage
+box((0.5, 78, 0.4), (-37.75, 0, -0.2), GRASS); box((38 - RX1, 78, 0.4), ((38 + RX1) / 2, 0, -0.2), GRASS); box((RX1 - RX0, 39 - RY1, 0.4), ((RX0 + RX1) / 2, (RY1 + 39) / 2, -0.2), GRASS)
 ring = []
 for i in range(39): ring.append((-38 + i * 2, -39, (0, -1)))
 for i in range(39): ring.append((38, -39 + i * 2, (1, 0)))
@@ -161,7 +161,7 @@ for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
 for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
     if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
 def paved(x, y):
-    return y < -38 and (-38.5 < x < -31 or -17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
+    return y < -38 and (-38.5 < x < -30 or -17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
 rb = bmesh.new(); tops = []; bots = []
 for (x, y, n) in ring:
     d = 2.0
@@ -189,7 +189,7 @@ for i in range(9):
     box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
 # ---------------- buildings
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
-HALL = (-13.3, -11.2)                                       # passage lobby -> main corridor
+HALL = (-13.2, -10.6)                                       # passage lobby -> main corridor
 H = wing(-20, -4, 28, 18, 10, hollow={0: {'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)]}}, 1: {'glass': 'SW'}})                 # main block 10 floors, open ground floor (lobby)
 box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
 o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
@@ -236,6 +236,7 @@ exec(open('/home/claude/hospital/lobby.py').read())
 exec(open('/home/claude/hospital/rooms.py').read())
 exec(open('/home/claude/hospital/garage.py').read())
 exec(open('/home/claude/hospital/floor1.py').read())
+exec(open('/home/claude/hospital/props.py').read())
 GRP = 'Hospital'
 # ---------------- join static parts, box-UV the textured faces
 for o in OBJS:
@@ -293,6 +294,12 @@ for o in sc.objects: print('OBJ', o.name, len(o.data.polygons) if o.type == 'MES
 if RENDER:
     sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
 else:
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.gltf(filepath='/home/claude/godot/game/world/tokyo/hospital.glb', export_format='GLB', export_apply=True, export_image_format='NONE')
+    pset = set(PROPS)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in sc.objects:
+        if o not in pset: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath='/home/claude/godot/game/world/tokyo/hospital.glb', export_format='GLB', export_apply=True, export_image_format='NONE', use_selection=True)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in PROPS: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath='/home/claude/godot/game/world/tokyo/hospital_props.glb', export_format='GLB', export_image_format='JPEG', export_image_quality=82, use_selection=True)
     print('EXPORTED')
