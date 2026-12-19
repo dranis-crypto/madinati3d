@@ -6,6 +6,7 @@ sc = bpy.context.scene
 T = '/home/claude/hospital/tex/'; PT = '/home/claude/godot/game/tex/plateau/'
 RENDER = '--render' in sys.argv
 def mat(n, c, r=0.5, m=0.0, img=None, nrm=None, e=0, alpha=False):
+    if n in bpy.data.materials: return bpy.data.materials[n]          # one material per name (a duplicate would export as 'name.001' and lose its look in Godot)
     x = bpy.data.materials.new(n); x.use_nodes = True; N = x.node_tree.nodes; L = x.node_tree.links; b = N['Principled BSDF']
     b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = m
     if img:
@@ -37,6 +38,7 @@ PLANT = mat('H_Plant', (0.5, 0.52, 0.53), 0.5, 0.6)
 GRASS = mat('H_Grass', (1, 1, 1), 0.95, img=T + 'Grass004/Grass004_1K-JPG_Color.jpg', nrm=T + 'Grass004/Grass004_1K-JPG_NormalGL.jpg')
 PAVE = mat('H_Pave', (1, 1, 1), 0.75, img=PT + 'PavingStones070_Color.jpg', nrm=PT + 'PavingStones070_NormalGL.jpg')
 FLOOR = mat('H_Floor', (1, 1, 1), 0.4, img=T + 'PavingStones130/PavingStones130_1K-JPG_Color.jpg')
+PAVE2 = mat('H_Pave2', (1, 1, 1), 0.8, img=T + 'PavingStones115A/PavingStones115A_1K-JPG_Color.jpg'); TEXSCALE_P2 = 0.45
 ASPH = mat('H_Asph', (1, 1, 1), 0.85, img=PT + 'Asphalt012_Color.jpg', nrm=PT + 'Asphalt012_NormalGL.jpg')
 CONC = mat('H_Conc', (1, 1, 1), 0.8, img=PT + 'Concrete034_Color.jpg', nrm=PT + 'Concrete034_NormalGL.jpg')
 LINE = mat('H_Line', (0.92, 0.92, 0.9), 0.6); YEL = mat('H_Yellow', (0.95, 0.75, 0.05), 0.6)
@@ -50,7 +52,7 @@ JACC1 = mat('JacCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/jacaran
 BUSHC = mat('BushCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/bush0.png', alpha=True)
 BUSHC1 = mat('BushCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/cards/bush1.png', alpha=True)
 TREEC1 = mat('TreeCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card1.png', alpha=True)
-TEXSCALE = {'H_Marble': 0.22, 'H_Wood': 0.6, 'H_Fabric': 1.5, 'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
+TEXSCALE = {'H_Marble': 0.22, 'H_Wood': 0.6, 'H_Fabric': 1.5, 'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.25, 'H_Conc': 0.3}
 OBJS = []; GRP = 'Hospital'; LIGHTS = []
 def light(x, y, z, r=8.0, e=1.0):
     LIGHTS.append((x, y, z, r, e))
@@ -158,14 +160,17 @@ mx = max(gz(x, y) for x in range(-38, 39, 2) for y in range(-39, 40, 2)); print(
 RX0, RX1, RY0, RY1 = -37.5, -30.5, -39.0, -10.0                  # open ramp trench to the underground garage
 box((0.5, 78, 0.4), (-37.75, 0, -0.2), GRASS); box((38 - RX1, 78, 0.4), ((38 + RX1) / 2, 0, -0.2), GRASS); box((RX1 - RX0, 39 - RY1, 0.4), ((RX0 + RX1) / 2, (RY1 + 39) / 2, -0.2), GRASS)
 ring = []
-for i in range(39): ring.append((-38 + i * 2, -39, (0, -1)))
+for i in range(76): ring.append((-38 + i, -39, (0, -1)))
 for i in range(39): ring.append((38, -39 + i * 2, (1, 0)))
 for i in range(39): ring.append((38 - i * 2, 39, (0, 1)))
 for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
 for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
     if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
-def paved(x, y):
-    return y < -38 and (-38.5 < x < -30 or -21.5 < x < -14.5 or 2.5 < x < 9.5 or -8.5 < x < -3.5 or 25.5 < x < 34.5)
+def paved(x, y):                                # 1 asphalt (lanes, ramp, ER road), 2 paving (footpath), 0 grass; edges match the lanes exactly
+    if y > -38: return 0
+    if -37.5 <= x < -30.5 or -21 <= x < -15 or 3 <= x < 9 or 26 <= x < 34: return 1
+    if -8 <= x < -4: return 2
+    return 0
 rb = bmesh.new(); tops = []; bots = []
 for (x, y, n) in ring:
     d = 2.0
@@ -177,8 +182,8 @@ uvl = rb.loops.layers.uv.new('UVMap'); RAMP_FACES = []
 for i in range(len(ring)):
     j = (i + 1) % len(ring)
     f = rb.faces.new((tops[i], bots[i], bots[j], tops[j])); RAMP_FACES.append((f, paved(*ring[i][:2])))
-rme = bpy.data.meshes.new('ramp'); rme.materials.append(GRASS); rme.materials.append(ASPH)
-for f, p in RAMP_FACES: f.material_index = 1 if p else 0
+rme = bpy.data.meshes.new('ramp'); rme.materials.append(GRASS); rme.materials.append(ASPH); rme.materials.append(PAVE2)
+for f, p in RAMP_FACES: f.material_index = p
 rb.normal_update()
 for f in rb.faces:
     if f.normal.z < 0: f.normal_flip()
@@ -186,14 +191,34 @@ rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.l
 # ---------------- buildings
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
 HALL = (-13.2, -10.6)                                       # passage lobby -> main corridor
-H = wing(-20, -4, 28, 18, 10, hollow={0: {'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)]}}, 1: {'glass': 'SW'}})                 # main block 10 floors, open ground floor (lobby)
-box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
-o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
-o = box((0.08, 18.2, H), (8.75, 5, H / 2), FRAME); arr(o, 8, 1.5, 0)
-o = box((12.2, 0.08, H), (14, -4.02, H / 2), FRAME); arr(o, 12, 1.5, 1)
+VINYL_L = mat('H_Vinyl', (0.72, 0.76, 0.78), 0.3)
+LINK = (3.3, 6.0)                                           # glass links main block <-> west wing (both levels), along the corridor line
+H = wing(-20, -4, 28, 18, 10, hollow={0: {'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)], 'W': [(LINK[0], LINK[1], 2.8)],
+                                                                   'E': [(2.6, 4.6, 2.6), (-0.6, 1.8, 2.1)]}},
+                                     1: {'glass': 'SW', 'gaps': {'W': [(LINK[0], LINK[1], 2.8)], 'E': [(3.6, 5.6, 2.6)]}}})   # main block 10 floors, open ground + first floor
+# pickup hatch in the lobby east wall (gap -0.6..1.8 above): counter below 1.0 m
+box((0.3, 2.4, 1.0), (7.85, 0.6, 0.5), CLAD)
+box((12, 18, H - 7.6), (14, 5, 7.6 + (H - 7.6) / 2), CURT)  # glass curtain-wall part (levels 2+); levels 0-1 open (below)
+for k in range(2):                                          # levels 0 and 1 of the curtain part: clear glass on S/E/N, spandrel at each slab
+    z = k * 3.8
+    for (sz_, lc) in (((12, 0.06, 3.8), (14, -3.97, z + 1.9)), ((0.06, 18, 3.8), (19.97, 5, z + 1.9))):
+        box(sz_, lc, GLASSC)
+    box((12, 0.3, 3.8), (14, 13.85, z + 1.9), CLAD)
+    box((12.2, 18.2, 0.35), (14, 5, z + 3.8 - 0.2), CLAD)
+box((12.2, 18.2, 0.12), (14, 5, 0.06), CLAD)
+o = box((12.15, 0.14, 0.12), (14, -4.02, 3.8), FRAME); arr(o, 10, 3.8, 2)
+o = box((0.14, 18.15, 0.12), (20.02, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
+o = box((0.08, 0.16, H), (8.75, -4.02, H / 2), FRAME); arr(o, 8, 1.5, 0)          # curtain-wall mullions on the south face
+o = box((0.16, 0.08, H), (20.02, -3.25, H / 2), FRAME); arr(o, 12, 1.5, 1)         # and on the east face
 box((12.4, 18.4, 1.0), (14, 5, H + 0.5), CLAD)
 wing(-38, 14, 60, 12, 4, hollow={0: {'glass': 'N', 'gaps': {'S': [(HALL[0], HALL[1], 2.6)]}}})   # north wing: corridor + rooms
-wing(-38, -4, 14, 18, 4)                                   # west wing
+wing(-38, -4, 14, 18, 4, hollow={0: {'glass': 'SW', 'gaps': {'E': [(LINK[0], LINK[1], 2.8)]}}, 1: {'glass': 'SW', 'gaps': {'E': [(LINK[0], LINK[1], 2.8)]}}})   # west wing: cafe (0) + gym (1)
+for k in range(2):                                          # glass links across the court (x -24..-20)
+    z = k * 3.8
+    if k == 0: box((4.4, LINK[1] - LINK[0] + 0.4, 0.06), (-22, (LINK[0] + LINK[1]) / 2, 0.03), MARBLE)
+    else: box((4.4, LINK[1] - LINK[0] + 0.4, 0.3), (-22, (LINK[0] + LINK[1]) / 2, 3.71), CLAD); box((4.4, LINK[1] - LINK[0] + 0.2, 0.02), (-22, (LINK[0] + LINK[1]) / 2, 3.87), VINYL_L)
+    for yy in (LINK[0] - 0.1, LINK[1] + 0.1): box((4.0, 0.06, 3.0), (-22, yy, z + 1.6), GLASSC); box((4.0, 0.12, 0.12), (-22, yy, z + 3.05), FRAME)
+box((4.2, LINK[1] - LINK[0] + 0.6, 0.45), (-22, (LINK[0] + LINK[1]) / 2, 7.4), CLAD)
 wing(22, -18, 14, 14, 2)                                   # emergency pavilion
 box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
 for x in (22, 36): box((0.4, 0.4, 4.8), (x, -26.6, 2.4), FRAME)
@@ -203,8 +228,8 @@ plane(18, 4.5, (-6, -4.65, H - 3.6), (math.radians(90), 0, 0), SIGN)
 # ---------------- entrance: glass vestibule + 2 automatic glass doors (separate objects, pivot at hinge)
 VX, VY = -6, -4.0
 box((22, 15, 0.45), (VX, -11.5, 4.8), CLAD); box((22.2, 15.2, 0.12), (VX, -11.5, 4.52), FRAME)   # porte-cochere over the drop-off lane
-for x in (-10.5, 10.5):
-    for y in (-18.6, -12.3): box((0.4, 0.4, 4.6), (VX + x, y, 2.3), FRAME)
+for x in (-8.6, 8.6):
+    for y in (-18.45, -11.6): box((0.4, 0.4, 4.6), (VX + x, y, 2.3), FRAME)
 box((12, 6, 0.25), (VX, VY - 3, 3.6), WF)
 box((11.8, 5.8, 0.05), (VX, VY - 3, 0.06), FLOOR)
 box((4.4, 0.2, 3.5), (-9.7, VY - 0.15, 1.75), WF); box((4.4, 0.2, 3.5), (-2.3, VY - 0.15, 1.75), WF)   # vestibule back wall
@@ -228,11 +253,60 @@ for sx in (-1, 1):
     plane(0.32, 0.32, (VX + sx * 2.5 + 0.45, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (2 / 3, 0, 1, 1))
 plane(5, 0.6, (VX, VY - 6.04, 3.05), (math.radians(90), 0, 0), DECAL, (0.3, 0.3, 1, 0.75))
 GRP = 'In_Lobby'
+PL3 = mat('X_plates3__e', (1, 1, 1), 0.4, img='/home/claude/godot/game/world/tokyo/hosp/x/plates3.png', e=0.6)
+PHOTO = mat('X_photos', (1, 1, 1), 0.5, img='/home/claude/godot/game/world/tokyo/hosp/x/photos.jpg')
+RUBBER = mat('C_Rubber', (0.07, 0.075, 0.08), 0.85); CARPET = mat('C_Carpet', (0.18, 0.21, 0.26), 0.95); MIRROR = mat('C_Mirror', (0.85, 0.88, 0.9), 0.03, 1.0)
+RUG2 = mat('C_Rug2', (0.42, 0.36, 0.3), 0.95); ACCENT = mat('C_Accent', (0.12, 0.32, 0.4), 0.6)
+GYMW = mat('X_gym_wall', (1, 1, 1), 0.5, img='/home/claude/godot/game/world/tokyo/hosp/x/gym_wall.jpg')
+def plate3(row, x, y, z, rz, w=1.0):                # door plate from the plates3 atlas (16 rows), facing direction rz (0 = -y)
+    plane(w, w / 8, (x, y, z), (math.radians(90), 0, rz), PL3, (0, 1 - (row + 1) / 16, 1, 1 - row / 16))
+def photo(x, y, z, rz, idx, frame=True):           # framed landscape photo on a wall, facing rz (0 = -y)
+    if frame: FRAMES.append((x, y, z, rz))
+    fx, fy = math.sin(rz) * 0.02, -math.cos(rz) * 0.02
+    c, r = idx % 3, (idx // 3) % 2
+    plane(0.6, 0.4, (x + fx, y + fy, z), (math.radians(90), 0, rz), PHOTO, (c / 3, 1 - (r + 1) / 2, (c + 1) / 3, 1 - r / 2))
+FRAMES = []
+def wallx(xa, xb, y, z0, h, doors=(), m=None, th=0.2):     # wall along x with door openings (d0, d1), frames + lintels
+    m = m or WALLI; u = xa
+    for (d0, d1) in sorted(doors):
+        if d0 - u > 0.01: box((d0 - u, th, h), ((u + d0) / 2, y, z0 + h / 2), m)
+        box((d1 - d0, th, h - 2.2), ((d0 + d1) / 2, y, z0 + 2.2 + (h - 2.2) / 2), m)
+        for xx in (d0, d1): box((0.08, th + 0.06, 2.2), (xx, y, z0 + 1.1), WF)
+        box((d1 - d0 + 0.08, th + 0.06, 0.08), ((d0 + d1) / 2, y, z0 + 2.2), WF)
+        u = d1
+    if xb - u > 0.01: box((xb - u, th, h), ((u + xb) / 2, y, z0 + h / 2), m)
+def wally(ya, yb, x, z0, h, doors=(), m=None, th=0.2):     # wall along y
+    m = m or WALLI; u = ya
+    for (d0, d1) in sorted(doors):
+        if d0 - u > 0.01: box((th, d0 - u, h), (x, (u + d0) / 2, z0 + h / 2), m)
+        box((th, d1 - d0, h - 2.2), (x, (d0 + d1) / 2, z0 + 2.2 + (h - 2.2) / 2), m)
+        for yy in (d0, d1): box((th + 0.06, 0.08, 2.2), (x, yy, z0 + 1.1), WF)
+        box((th + 0.06, d1 - d0 + 0.08, 0.08), (x, (d0 + d1) / 2, z0 + 2.2), WF)
+        u = d1
+    if yb - u > 0.01: box((th, yb - u, h), (x, (u + yb) / 2, z0 + h / 2), m)
+def room_floor(x0, x1, y0, y1, z, m, ceil_z=None, lamps=True, en=0.9):
+    box((x1 - x0, y1 - y0, 0.03), ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.015), m)
+    if ceil_z is not None:
+        box((x1 - x0, y1 - y0, 0.12), ((x0 + x1) / 2, (y0 + y1) / 2, ceil_z + 0.06), CEIL)
+        if lamps:
+            nx = max(1, int((x1 - x0) / 3.2)); ny = max(1, int((y1 - y0) / 3.2))
+            for i in range(nx):
+                for j in range(ny):
+                    plane(1.2, 0.6, (x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, ceil_z - 0.005), (math.pi, 0, 0), LAMP)
+            lx = max(1, int((x1 - x0) / 6.5)); ly = max(1, int((y1 - y0) / 6.5))
+            for i in range(lx):
+                for j in range(ly): light(x0 + (i + 0.5) * (x1 - x0) / lx, y0 + (j + 0.5) * (y1 - y0) / ly, ceil_z - 0.4, 7.0, en)
+def skirting(x0, x1, y0, y1, z):
+    for (a, b, c, d) in ((x0, y0, x1, y0 + 0.02), (x0, y1 - 0.02, x1, y1), (x0, y0, x0 + 0.02, y1), (x1 - 0.02, y0, x1, y1)):
+        box((c - a, d - b, 0.1), ((a + c) / 2, (b + d) / 2, z + 0.05), JOINT)
+
 exec(open('/home/claude/hospital/lobby.py').read())
 exec(open('/home/claude/hospital/rooms.py').read())
 exec(open('/home/claude/hospital/garage.py').read())
 exec(open('/home/claude/hospital/floor1.py').read())
+exec(open('/home/claude/hospital/gf2.py').read())
 exec(open('/home/claude/hospital/props.py').read())
+exec(open('/home/claude/hospital/props2.py').read())
 exec(open('/home/claude/hospital/exterior.py').read())
 GRP = 'Hospital'
 # ---------------- join static parts, box-UV the textured faces

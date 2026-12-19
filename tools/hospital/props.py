@@ -21,17 +21,18 @@ for (x0, x1, kind, dc, dw, row, grp) in ROOMS:
     if kind == 'or': door_double(dc, 17.5, 0.04, 1, dw)
     else: door_single(dc, 17.5, 0.04, 1, dw)
 F1 = 3.86
-door_double(-10.0, 3.2, F1, -1, 2.1); door_single(-2.0, 3.2, F1, -1, 1.2)
-for xc in (-14.5, -8.0, -1.5): door_single(xc, 6.12, F1, 1, 1.2)
-door_single(0.4, 6.12, F1, 1, 1.1)
 # --- lift fronts (lobby, first floor, garage)
+LIFTD = mat('X_lift_digits__e', (1, 1, 1), 0.4, img='/home/claude/godot/game/world/tokyo/hosp/x/lift_digits.png', e=1)
 for xd in (2.6, 5.4):
-    put('P_LiftFront', xd, 5.88, 0.03); put('P_LiftFront', xd, 5.88, F1); put('P_LiftFront', xd, GY1 - 0.48, GZ)
+    for (yy, zz) in ((5.88, 0.03), (5.88, F1), (GY1 - 0.48, GZ)):     # the library mesh comes out at 0.8x and shifted: scale 1.25 and offset back to true size
+        put('P_LiftFront', xd + 0.2, yy + 0.66, zz + 1.09, sx=1.25, sy=1.25, sz=1.25)
+    for (yy, zz, cell) in ((5.88, 0.03, 1), (5.88, F1, 2), (GY1 - 0.48, GZ, 0)):      # floor number on the display (the model shows '1' everywhere)
+        plane(0.54, 0.2, (xd + 0.2, yy - 0.137, zz + 2.285), (math.radians(90), 0, 0), LIFTD, (cell / 3, 0, (cell + 1) / 3, 1))
 # --- garage roll-up door (origin at its top; Godot shrinks it upwards)
 put('P_RollDoor', (RX0 + RX1) / 2, RY1 + 0.5, GC, 0.0, 'Roll_1', sx=(RX1 - RX0) / 2.31, sz=2.62 / 2.35)
 # --- lobby
 put('P_Wheelchair', -9.2, -2.9, 0.03, 0.4); put('P_Wheelchair', -10.1, -3.0, 0.03, 0.3)
-put('P_Cupboard', -19.62, 3.0, 1.3, math.pi / 2)
+put('P_Cupboard', -19.62, 1.4, 1.3, math.pi / 2)
 # --- corridor
 put('P_Stretcher', -33.0, 14.85, 0.04); put('P_Wheelchair', -16.0, 14.95, 0.04, math.pi / 2)
 put('P_Cart', 13.5, 14.85, 0.04); put('P_IV', 6.0, 14.7, 0.04); put('P_Wheelchair', 19.5, 15.0, 0.04, math.pi / 2)
@@ -55,7 +56,5 @@ for (x0, x1, kind, dc, dw, row, grp) in ROOMS:
     elif kind == 'ster':
         put('P_Cart', cx, 18.4, 0.04)
 # --- first floor corridor
-put('P_Wheelchair', 6.9, 3.7, F1, math.pi); put('P_IV', -19.2, 5.6, F1)
-put('P_Cupboard', -5.0, 3.34, F1 + 1.3, 0.0); put('P_Cupboard', -16.5, 5.97, F1 + 1.3, math.pi)
-put('P_Stretcher', -17.5, 3.75, F1)
+put('P_Cupboard', -16.5, 6.07, F1 + 1.3, math.pi); put('P_Stretcher', -16.0, 3.7, F1)
 print('PROPS', len(PROPS), 'DOORS', DOOR[0])

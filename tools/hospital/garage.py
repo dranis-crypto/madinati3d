@@ -56,13 +56,12 @@ def bays(xa, xb, y0, y1):
     while x <= xb + 0.01:
         box((0.12, abs(y1 - y0), 0.01), (x, (y0 + y1) / 2, GZ + 0.006), LINE); x += 2.5
 for (ya, yb_) in ((-35.7, -30.7), (-24.7, -19.7), (-19.7, -14.7), (-8.7, -3.7), (2.7, 7.7)):
-    GRP = 'In_GarW'; bays(-29.5, -11.0, ya, yb_)
-    GRP = 'In_GarE'; bays(-8.0, -0.5 if ya > 2 else 19.5, ya, yb_)
-GRP = 'In_GarE'; bays(10.0, 19.5, 2.7, 7.7)
+    GRP = 'In_GarW'; bays(-19.5 if ya > 2 else -29.5, -11.0, ya, yb_)
+    if ya < 2: GRP = 'In_GarE'; bays(-8.0, 19.5, ya, yb_)
 for cyc in (-19.7, -3.7, 2.7):
     for cxc in (-25.5, -18.0, -10.5, -3.0, 4.5, 12.0):
         GRP = 'In_GarW' if cxc < -9 else 'In_GarE'
-        if cyc == 2.7 and -1 < cxc < 9: continue
+        if cyc == 2.7 and -4 < cxc < 9: continue                       # no column in the ambulance bays / lift lobby
         box((0.6, 0.6, H_), (cxc, cyc, zc_), GWALL); box((0.62, 0.62, 1.0), (cxc, cyc, GZ + 0.5), YEL)
         for k in range(3): box((0.63, 0.63, 0.12), (cxc, cyc, GZ + 0.15 + k * 0.33), STRIPE)
 for (ax, ay) in ((-34.0, 6.0), (-20.0, -11.7), (5.0, -11.7), (-20.0, -27.7), (5.0, -27.7)):
@@ -73,4 +72,31 @@ GRP = 'In_GarE'
 box((7.0, 0.04, H_), (4.0, GY1 - 0.33, zc_), WALLI)
 plane(1.6, 0.8, (4.0, GY1 - 0.37, GZ + 3.0), (math.radians(90), 0, 0), SIGNL)
 box((8.0, 4.0, 0.03), (4.0, GY1 - 2.3, GZ + 0.015), MARBLE)
+GRP = 'Hospital'
+
+# ---------------- v0.35: ambulance bays, medicine store, goods store, two-way aisle arrows
+ROADER_G = mat('Road_ER', (1, 1, 1), 0.7, img=T + 'road_er.png', alpha=True); ARROW_G = mat('Road_Arrow', (1, 1, 1), 0.7, img=T + 'road_arrow.png', alpha=True)
+HATCH = mat('H_Yellow', (0.95, 0.75, 0.05), 0.6); BOXC = mat('C_Cardboard', (0.55, 0.4, 0.25), 0.9)
+GRP = 'In_GarE'
+for xl in (-8.0, -4.25, -0.5): box((0.15, 5.0, 0.01), (xl, 5.2, GZ + 0.006), HATCH)                     # 2 ambulance bays (3.75 m)
+box((7.65, 0.15, 0.01), (-4.25, 2.7, GZ + 0.006), HATCH)
+for xc in (-6.125, -2.375): plane(3.0, 1.5, (xc, 4.2, GZ + 0.012), (0, 0, 0), ROADER_G)
+for (ax, ay, rz) in ((-24.0, -12.5, math.pi / 2), (-24.0, -10.9, -math.pi / 2), (8.0, -12.5, math.pi / 2), (8.0, -10.9, -math.pi / 2),
+                     (-24.0, -28.5, math.pi / 2), (-24.0, -26.9, -math.pi / 2), (8.0, -28.5, math.pi / 2), (8.0, -26.9, -math.pi / 2)):
+    GRP = 'In_GarW' if ax < -9 else 'In_GarE'; plane(1.0, 2.0, (ax, ay, GZ + 0.012), (0, 0, rz), ARROW_G)
+for (ya, xa, xb) in ((-11.7, -29.0, 19.0), (-27.7, -29.0, 19.0)):                                       # centre line of the two-way aisles
+    x = xa
+    while x < xb:
+        GRP = 'In_GarW' if x < -9 else 'In_GarE'; box((1.5, 0.12, 0.01), (x + 0.75, ya, GZ + 0.006), LINE); x += 3.0
+# medicine store (x -29.7..-20.3, y 2.0..7.85) and goods store (x 9.7..19.7, y 2.0..7.85): walls, doors, plates, lights
+GRP = 'In_GarW'
+wallx(-29.7, -20.3, 2.0, GZ, H_, [(-24.0, -22.8)], m=GWALL); wally(2.0, 7.7, -29.7, GZ, H_, m=GWALL); wally(2.0, 7.7, -20.3, GZ, H_, m=GWALL)
+plate3(15, -23.4, 1.885, GZ + 2.5, 0.0); light(-25.0, 5.0, GC - 0.4, 6.0, 0.9); plane(1.2, 0.6, (-25.0, 5.0, GC - 0.005), (math.pi, 0, 0), LAMP)
+GRP = 'In_GarE'
+wallx(9.7, 19.7, 2.0, GZ, H_, [(14.4, 15.6)], m=GWALL); wally(2.0, 7.7, 9.7, GZ, H_, m=GWALL)
+plate3(14, 15.0, 1.885, GZ + 2.5, 0.0); light(14.7, 5.0, GC - 0.4, 6.0, 0.9); plane(1.2, 0.6, (14.7, 5.0, GC - 0.005), (math.pi, 0, 0), LAMP)
+for (x, y, n) in ((11.0, 7.3, 4), (18.6, 3.2, 3), (-28.9, 3.0, 3)):                                     # cardboard boxes stacked on pallets
+    GRP = 'In_GarW' if x < -9 else 'In_GarE'
+    box((1.2, 0.9, 0.14), (x, y, GZ + 0.07), WOOD)
+    for k in range(n): box((0.5, 0.4, 0.38), (x - 0.28 + (k % 2) * 0.56, y + (0.22 if k % 4 < 2 else -0.22), GZ + 0.33 + (k // 4) * 0.38), BOXC)
 GRP = 'Hospital'

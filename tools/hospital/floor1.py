@@ -1,86 +1,79 @@
-# ---------------- first floor of the main block (z 3.8): staff only - meeting room, staff lounge, 3 admin offices, locker room, lifts
-PLATES2 = mat('Sign_Plates2', (1, 1, 1), 0.4, img=T + 'plates2.png', e=0.6)
-F = 3.8; FC = F + 3.3
+# ---------------- first floor (z 3.8), staff only: upper lobby + information desk, director, deputy, 2 doctors' offices, staff room,
+# conference hall (glass part, east) and staff gym (west wing) - all furniture is real models (props2.py); this file builds rooms, walls, floors, lights
+F = 3.8; FL = F + 0.06; FC = F + 3.3
 X0F, X1F, Y0F, Y1F = -19.7, 7.7, -3.7, 13.7
-def p2(row, x, y, z, w=1.0, rz=0.0):
-    plane(w, w / 8, (x, y, z), (math.radians(90), 0, rz), PLATES2, (0, 1 - (row + 1) / 8, 1, 1 - row / 8))
-for half, (xa, xb) in (('In_F1W', (X0F, -7.0)), ('In_F1E', (-7.0, X1F))):
-    GRP = half
-    box((xb - xa, Y1F - Y0F, 0.06), ((xa + xb) / 2, (Y0F + Y1F) / 2, F + 0.03), VINYL)
-    box((xb - xa, Y1F - Y0F, 0.12), ((xa + xb) / 2, (Y0F + Y1F) / 2, FC + 0.06), CEIL)
-    x = xa + 1.6
-    while x < xb - 0.8:
-        for y in (0.0, 5.0, 10.5): plane(1.2, 0.6, (x, y, FC - 0.005), (math.pi, 0, 0), LAMP)
-        x += 3.4
-    for lx in [xa + 3.2 + 6.5 * k for k in range(int((xb - xa) / 6.5))]:
-        for ly in (0.0, 5.0, 10.5): light(lx, ly, FC - 0.4, 6.5, 0.9)
-# --- walls: south partition (y 3.9) and north partition (y 6.12) with doorways
-def wall_x(xa, xb, y, doors, th=0.2, m=WALLI):
-    u = xa
-    for (d0, d1) in sorted(doors):
-        box((d0 - u, th, 3.3), ((u + d0) / 2, y, F + 1.65), m); box((d1 - d0, th, 1.1), ((d0 + d1) / 2, y, F + 2.75), m)
-        for xx in (d0, d1): box((0.08, th + 0.06, 2.2), (xx, y, F + 1.1), WF)
-        u = d1
-    box((xb - u, th, 3.3), ((u + xb) / 2, y, F + 1.65), m)
-GRP = 'In_F1W'; wall_x(X0F, -7.0, 3.2, [(-11.05, -8.95)]); wall_x(X0F, -7.0, 6.12, [(-15.1, -13.9), (-8.6, -7.4)])
-GRP = 'In_F1E'; wall_x(-7.0, X1F, 3.2, [(-2.6, -1.4)]); wall_x(-7.0, X1F, 6.12, [(-2.1, -0.9), (-0.15, 0.95)])
-box((0.2, 6.9, 3.3), (-7.0, -0.25, F + 1.65), WALLI)                                 # meeting | lounge
-GRP = 'In_F1W'; box((0.2, 7.5, 3.3), (-13.2, 9.9, F + 1.65), WALLI); box((0.2, 7.5, 3.3), (-6.7 + 0.0, 9.9, F + 1.65), WALLI)
-GRP = 'In_F1E'; box((0.2, 7.5, 3.3), (-0.2, 9.9, F + 1.65), WALLI)
-box((6.7, 2.5, 3.3), (4.35, 7.5, F + 1.65), WALLI)                                  # lift shafts block
-box((7.9, 0.2, 3.3), (3.75, 8.85, F + 1.65), WALLI)                                 # locker room south wall
-box((1.15, 0.2, 1.1), (0.4, 8.85, F + 2.75), WALLI)   # door from the side passage into the lockers
-plane(1.6, 0.8, (4.0, 6.12 - 0.2, F + 2.95), (math.radians(90), 0, 0), SIGNL); p2(6, 4.0, 3.09, F + 2.6, 1.6, math.radians(180))
-# door plates (corridor side)
-GRP = 'In_F1W'; p2(3, -11.8, 3.09, F + 1.75, 1.0, math.radians(180)); p2(0, -15.7, 6.0, F + 1.75); p2(1, -9.2, 6.0, F + 1.75)
-GRP = 'In_F1E'; p2(4, -3.2, 3.09, F + 1.75, 1.0, math.radians(180)); p2(2, -2.7, 6.0, F + 1.75); p2(5, 1.6 - 0.0, 6.0, F + 1.0 + 0.75)
-# --- meeting room (x -19.7..-7, y -3.7..3.8)
+# ================= main block
 GRP = 'In_F1W'
-box((12.5, 6.7, 0.02), (-13.35, -0.3, F + 0.07), WFLOOR)
-box((7.5, 1.7, 0.06), (-13.4, -0.4, F + 0.76), WOOD); box((6.5, 0.6, 0.72), (-13.4, -0.4, F + 0.39), JOINT)
-def chair_z(cx, cy, face, m):
-    box((0.5, 0.48, 0.08), (cx, cy, F + 0.48), m); box((0.5, 0.07, 0.6), (cx, cy - face * 0.23, F + 0.85), m)
-    box((0.06, 0.06, 0.42), (cx, cy, F + 0.24), FRAME); box((0.56, 0.06, 0.03), (cx, cy, F + 0.04), FRAME); box((0.06, 0.56, 0.03), (cx, cy, F + 0.04), FRAME)
-for i in range(6):
-    for sgn in (-1, 1): chair_z(-16.9 + i * 1.4, -0.4 + sgn * 1.25, -sgn, LEATH)
-box((0.06, 3.2, 1.8), (-7.15, 0.0, F + 1.7), SCREEN); box((0.04, 3.3, 1.9), (-7.12, 0.0, F + 1.7), JOINT)   # big screen on the partition
-plane(3.2, 0.8, (-13.4, 3.08, F + 2.4), (math.radians(90), 0, math.radians(180)), SIGN)                   # logo on the wall
-for (px, py) in ((-19.0, 2.5), (-7.8, -3.0)):
-    o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (px, py, F + 0.06); OBJS.append(o); o['grp'] = GRP
-# --- admin offices (y 6.25..13.7)
-for (ox0, ox1) in ((-19.7, -13.2), (-13.2, -6.7)) + ((-6.7, -0.2),):
-    GRP = 'In_F1W' if ox1 < -7 else 'In_F1E'
-    cxo = (ox0 + ox1) / 2
-    box((ox1 - ox0 - 0.2, 7.3, 0.02), (cxo, 10.0, F + 0.07), WFLOOR)
-    box((1.8, 0.85, 0.05), (cxo, 11.8, F + 0.76), WOOD); box((1.7, 0.05, 0.6), (cxo, 12.2, F + 0.45), WOOD)
-    for sx in (-1, 1): box((0.05, 0.8, 0.73), (cxo + sx * 0.85, 11.8, F + 0.37), WOOD)
-    monitor(cxo + 0.3, 12.0, F + 0.78); box((0.7, 0.65, 0.1), (cxo, 12.7, F + 0.5), LEATH); box((0.7, 0.12, 0.75), (cxo, 13.05, F + 0.9), LEATH); box((0.06, 0.06, 0.45), (cxo, 12.7, F + 0.24), FRAME)
-    for gx in (-0.5, 0.5):
-        box((0.48, 0.46, 0.07), (cxo + gx, 10.9, F + 0.47), FABRIC); box((0.48, 0.06, 0.45), (cxo + gx, 10.67, F + 0.76), FABRIC)
-        for sx in (-1, 1):
-            for sy in (-1, 1): box((0.035, 0.035, 0.44), (cxo + gx + sx * 0.2, 10.9 + sy * 0.2, F + 0.22), FRAME)
-    box((0.4, 2.0, 2.0), (ox0 + 0.35, 9.5, F + 1.0), WOOD)                          # shelf
-    for zz in (0.5, 1.0, 1.5):
-        for j in range(5): box((0.26, 0.12, 0.3), (ox0 + 0.3, 8.7 + j * 0.3, F + zz + 0.15), bpy.data.materials['H_Book%d' % (j % 4)])
-# --- staff lounge (x -7..7.7, y -3.7..3.8)
+# corridor (y 3.2..6.12) + upper lobby (x -10.5..7.7, y -3.7..3.2): marble; offices: wood
+room_floor(X0F, -7.0, 3.1, 6.32, F, MARBLE, FC); room_floor(-10.5, -7.0, Y0F, 3.1, F, MARBLE, FC)
 GRP = 'In_F1E'
-box((3.0, 0.9, 0.42), (-3.0, -2.9, F + 0.27), FABRIC); box((3.0, 0.22, 0.5), (-3.0, -3.3, F + 0.6), FABRIC)        # sofa
-box((0.9, 2.0, 0.42), (-5.9, -1.6, F + 0.27), FABRIC); box((0.22, 2.0, 0.5), (-6.3, -1.6, F + 0.6), FABRIC)
-table(-3.2, -1.4, 1.2, 0.7, 0.42, WOOD)
-box((0.06, 1.8, 1.0), (-6.85, 0.8, F + 1.9), SCREEN)                                                              # TV
-box((0.65, 4.4, 0.9), (7.3, -0.4, F + 0.45), CLAD); box((0.67, 4.4, 0.04), (7.3, -0.4, F + 0.92), BLACK)              # kitchenette
-box((0.4, 0.5, 0.1), (7.3, 0.5, F + 0.9), FRAME); box((0.35, 0.3, 0.4), (7.35, -1.5, F + 1.14), BLACK)              # sink, coffee machine
-box((0.7, 0.7, 1.9), (7.3, 2.4, F + 0.95), CLAD)                                                                   # fridge
-box((0.35, 0.35, 1.2), (7.35, -3.2, F + 0.6), CLAD)                                                                # water cooler
-table(2.5, -0.8, 1.6, 0.9, 0.75, WOOD)
-for (cxx, cyy, fc) in ((2.0, -1.55, 1), (3.0, -1.55, 1), (2.0, -0.05, -1), (3.0, -0.05, -1)):
-    box((0.45, 0.45, 0.06), (cxx, cyy, F + 0.47), FABRIC); box((0.45, 0.05, 0.45), (cxx, cyy - fc * 0.22, F + 0.75), FABRIC)
-    for sx in (-1, 1):
-        for sy in (-1, 1): box((0.03, 0.03, 0.44), (cxx + sx * 0.19, cyy + sy * 0.19, F + 0.22), FRAME)
-o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (-6.3, 2.5, F + 0.06); OBJS.append(o); o['grp'] = GRP
-# --- locker room (x -0.2..7.7, y 8.95..13.7)
-for k in range(9): box((0.8, 0.5, 2.0), (0.4 + k * 0.82, 13.4, F + 1.0), FRAME); box((0.02, 0.01, 1.9), (0.8 + k * 0.82, 13.14, F + 1.0), JOINT)
-for k in range(4): box((0.5, 0.8, 2.0), (7.4, 9.6 + k * 0.82, F + 1.0), FRAME)
-box((3.0, 0.4, 0.45), (3.5, 11.3, F + 0.22), WOOD)
+room_floor(-7.0, X1F, Y0F, 6.32, F, MARBLE, FC)
+# corridor north wall with the office doors; passage to doctor 2 at x -0.2..1.0; lift block x 1..7.7
+GRP = 'In_F1W'; wallx(X0F, -7.0, 6.22, FL, 3.24, [(-13.2, -12.0), (-6.8 - 0.0, -5.6)][:1])
+GRP = 'In_F1E'; wallx(-7.0, -0.2, 6.22, FL, 3.24, [(-6.8, -5.6), (-2.2, -1.0)])
+box((6.7, 2.5, 3.24), (4.35, 7.5, FL + 1.62), WALLI)                              # lift shafts block
+wally(6.32, Y1F, -0.2, FL, 3.24)                                                    # doctor 1 | passage
+wallx(-0.2, X1F, 8.85, FL, 3.24, [(-0.15, 0.95)])                                   # doctor 2 south wall (door from the passage)
+GRP = 'In_F1W'; wally(6.32, Y1F, -11.0, FL, 3.24)                                  # director | deputy
+GRP = 'In_F1E'; wally(6.32, Y1F, -5.0, FL, 3.24)                                   # deputy | doctor 1
+# staff room (x -19.7..-10.5, y -3.7..3.1): corridor wall with a door, partition to the upper lobby
+GRP = 'In_F1W'; wallx(X0F, -10.5, 3.1, FL, 3.24, [(-13.1, -11.9)]); wally(Y0F, 3.0, -10.5, FL, 3.24)
+# plates (corridor side, facing the corridor)
+GRP = 'In_F1W'; plate3(0, -14.0, 6.105, F + 1.9, 0.0); plate3(4, -14.4, 3.215, F + 1.9, math.pi)
+GRP = 'In_F1E'; plate3(1, -7.6, 6.105, F + 1.9, 0.0); plate3(2, -3.0, 6.105, F + 1.9, 0.0); plate3(3, 0.4, 6.105, F + 2.75, 0.0, 0.9)
+plate3(5, 7.6, 4.6, F + 2.85, -math.pi / 2, 1.4); plate3(6, -19.6, 4.65, F + 2.85, math.pi / 2, 1.4)
+# --- office floors (wood + rugs), ceilings, lights, skirting
+GRP = 'In_F1W'
+room_floor(X0F, -11.1, 6.32, Y1F, F, WFLOOR, FC, en=1.0); box((4.2, 3.0, 0.012), (-15.0, 10.6, FL + 0.03), RUG2)    # director
+room_floor(-10.9, -7.0, 6.32, Y1F, F, WFLOOR, FC)
+room_floor(X0F, -10.6, Y0F, 3.0, F, WFLOOR, FC)                                                                      # staff room
+GRP = 'In_F1E'
+room_floor(-7.0, -5.1, 6.32, Y1F, F, WFLOOR, None)
+room_floor(-4.9, -0.3, 6.32, Y1F, F, WFLOOR, FC)
+room_floor(-0.1, X1F, 8.95, Y1F, F, WFLOOR, FC)
+box((5.6, 3.6, 0.012), (-5.2, -0.6, FL + 0.03), RUG2)                                                                 # lounge rug in the upper lobby
+# --- information desk facing the lifts (x 1.8..6.2, y 1.2..2.0)
+box((4.4, 0.75, 1.05), (4.0, 1.6, FL + 0.525), CLAD); box((4.6, 0.95, 0.05), (4.0, 1.6, FL + 1.075), WOOD)
+box((4.4, 0.04, 0.4), (4.0, 1.98, FL + 0.6), ACCENT); plate3(7, 4.0, 2.01, FL + 0.6, math.pi, 1.8)
+box((4.2, 0.55, 0.04), (4.0, 1.1, FL + 0.74), WOOD)                                                                  # work top (staff side)
+plate3(7, 4.0, 1.6, FC - 0.55, math.pi, 1.6); plate3(7, 4.0, 1.6, FC - 0.55, 0.0, 1.6)                               # hanging sign, both sides
+for xx in (3.3, 4.7): box((0.015, 0.015, 0.5), (xx, 1.6, FC - 0.25), FRAME)
+# --- walls with photos
+GRP = 'In_F1W'
+for (x, i) in ((-18.6, 0), (-16.8, 2), (-15.0, 1)): photo(x, 6.34, F + 1.75, math.pi, i)                              # director: south wall (room side)
+photo(-8.0, 13.66, F + 1.8, 0.0, 3)                                                                                   # deputy: north wall
+for (y, i) in ((-1.5, 4), (1.2, 5)): photo(-10.62, y, F + 1.7, -math.pi / 2, i)                                       # staff room (partition, west face)
+GRP = 'In_F1E'
+for (y, i) in ((-2.2, 2), (0.4, 1)): photo(-10.38, y, F + 1.8, math.pi / 2, i)                                       # upper lobby: partition east face
+photo(-2.6, 13.66, F + 1.8, 0.0, 4); photo(4.0, 13.66, F + 1.8, 0.0, 0)
+# --- staff room kitchenette (west wall): base units, worktop, sink, fridge, coffee machine
+GRP = 'In_F1W'
+box((0.62, 4.6, 0.88), (-19.38, -0.9, FL + 0.44), CLAD); box((0.66, 4.64, 0.04), (-19.37, -0.9, FL + 0.9), BLACK)
+box((0.04, 4.6, 0.6), (-19.66, -0.9, FL + 1.25), MARBLE)
+box((0.35, 1.8, 0.7), (-19.5, -0.9, FL + 1.85), CLAD)                                                                 # wall cupboards
+box((0.45, 0.55, 0.05), (-19.4, -1.6, FL + 0.9), FRAME); box((0.36, 0.3, 0.42), (-19.45, 0.2, FL + 1.13), BLACK)
+box((0.72, 0.72, 1.9), (-19.34, 2.3, FL + 0.95), FRAME)                                                               # fridge (steel)
+# ================= conference hall (glass part x 8.2..19.8, y -3.8..13.8)
+GRP = 'In_Hall'
+room_floor(8.15, 19.85, -3.85, 13.7, F, CARPET, FC, en=1.0)
+box((4.6, 0.12, 2.6), (14.0, 13.62, FL + 1.75), SCREEN); box((4.8, 0.08, 2.8), (14.0, 13.66, FL + 1.75), JOINT)    # wall screen
+box((5.0, 2.0, 0.15), (14.0, 12.2, FL + 0.075), WFLOOR)                                                             # low stage
+box((1.6, 0.6, 0.75), (11.2, 12.3, FL + 0.525), WOOD)                                                               # presenter table
+for k in range(4):                                                                                                 # 4 rows of tables, 2 blocks (aisle x 14)
+    yy = 9.0 - k * 2.4
+    for xa in (8.9, 15.1):
+        box((4.0, 0.55, 0.04), (xa + 2.0, yy, FL + 0.74), WOOD); box((4.0, 0.03, 0.4), (xa + 2.0, yy + 0.26, FL + 0.5), WOOD)
+        for xl in (xa + 0.1, xa + 3.9): box((0.05, 0.5, 0.72), (xl, yy, FL + 0.36), FRAME)
+plate3(5, 8.05, 4.6, F + 2.85, math.pi / 2, 1.4)
+# ================= staff gym (west wing x -37.7..-24.3, y -3.7..13.7)
+GRP = 'In_Gym'
+room_floor(-37.75, -24.25, -3.75, 13.75, F, RUBBER, FC, en=1.0)
+box((0.03, 9.0, 2.2), (-37.67, 5.0, FL + 1.35), MIRROR)                                                              # mirror wall (west)
+box((0.04, 9.2, 0.1), (-37.65, 5.0, FL + 2.5), FRAME); box((0.04, 9.2, 0.1), (-37.65, 5.0, FL + 0.2), FRAME)
+plane(8.0, 2.0, (-24.42, 9.0, F + 2.2), (math.radians(90), 0, math.pi / 2), GYMW)                                    # graphic on the east wall
+box((0.6, 0.6, 1.2), (-24.7, 12.8, FL + 0.6), CLAD); box((0.3, 0.3, 0.45), (-24.7, 12.8, FL + 1.42), GLASSC)          # water cooler
+# ================= links (both levels) are plain corridors: floor in hosp_build, ceiling + lamps here
+GRP = 'In_F1W'
+box((4.4, LINK[1] - LINK[0] + 0.4, 0.12), (-22, (LINK[0] + LINK[1]) / 2, FC + 0.06), CEIL); plane(1.2, 0.6, (-22, 4.65, FC - 0.005), (math.pi, 0, 0), LAMP)
 bpy.data.objects.remove(PLANT_SRC)
 GRP = 'Hospital'

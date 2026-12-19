@@ -60,7 +60,7 @@ def bench(x0, y, n):
 for y in (-2.6, -0.7):
     bench(-18.2, y, 5); bench(-14.7, y, 5); bench(-0.4, y, 5); bench(3.1, y, 5)
 # --- TV on the east wall, water dispenser, bins
-box((0.06, 1.8, 1.0), (IX1 - 0.05, -1.5, 2.2), SCREEN); box((0.04, 1.9, 1.1), (IX1 - 0.02, -1.5, 2.2), JOINT)
+box((0.06, 1.8, 1.0), (IX1 - 0.05, -2.65, 2.2), SCREEN); box((0.04, 1.9, 1.1), (IX1 - 0.02, -2.65, 2.2), JOINT)
 # --- potted plants (Poly Haven CC0, decimated)
 bpy.ops.import_scene.gltf(filepath='/home/claude/assets/potted_plant_01/potted_plant_01_1k.gltf')
 pp = [o for o in bpy.context.selected_objects if o.type == 'MESH']
@@ -71,6 +71,6 @@ for o in list(pp):
 bpy.ops.object.select_all(action='DESELECT')
 for o in pp: o.select_set(True)
 bpy.context.view_layer.objects.active = pp[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); PLANT_SRC = bpy.context.object
-for (x, y) in ((-19.0, -3.0), (7.0, -3.0), (-12.8, 5.3), (0.6, 5.3), (-19.0, 5.3), (7.0, 5.3)):
+for (x, y) in ((-19.0, -3.0), (7.0, -3.0), (-12.8, 5.3), (0.6, 5.3), (-19.0, 2.4), (7.0, 5.3)):
     o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (x, y, 0.04); o.rotation_euler = (0, 0, random.uniform(0, 6.28)); OBJS.append(o); o['grp'] = GRP
 for (x, y) in ((-15, 0), (-6, 0), (3, 0), (-6, 4), (-16.5, 7.4)): light(x, y, 3.1, 9.0, 1.1)

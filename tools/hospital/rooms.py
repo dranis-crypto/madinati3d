@@ -26,7 +26,7 @@ GRP = 'In_CorW'
 plane(2.4, 0.6, ((HALL[0] + HALL[1]) / 2, 15.9, 2.75), (math.radians(90), 0, 0), SIGND)            # direction sign facing the passage
 for xx in ((HALL[0] + HALL[1]) / 2 - 0.8, (HALL[0] + HALL[1]) / 2 + 0.8): box((0.015, 0.015, 0.25), (xx, 15.9, 3.18), FRAME)
 # rooms: (x0, x1, kind, door_centre, door_width, plate_row, group)
-ROOMS = [(-37.7, -24.0, 'dir', -26.2, 1.3, 7, 'In_Dir'), (-24.0, -17.0, 'cons', -18.4, 1.2, 0, 'In_R1'), (-17.0, -10.0, 'cons', -11.4, 1.2, 1, 'In_R2'),
+ROOMS = [(-37.7, -24.0, 'store', -26.2, 1.3, 7, 'In_Dir'), (-24.0, -17.0, 'cons', -18.4, 1.2, 0, 'In_R1'), (-17.0, -10.0, 'cons', -11.4, 1.2, 1, 'In_R2'),
          (-10.0, -3.0, 'cons', -4.4, 1.2, 2, 'In_R3'), (-3.0, 4.0, 'lab', -1.5, 1.2, 3, 'In_Lab'), (4.0, 8.0, 'ster', 6.0, 1.2, 4, 'In_Lab'),
          (8.0, 15.0, 'or', 11.5, 2.1, 5, 'In_OR1'), (15.0, 21.7, 'or', 18.35, 2.1, 6, 'In_OR2')]
 # corridor north wall with door openings (+ frames, lintels, name plates) and bumper rails
@@ -93,26 +93,6 @@ for (x0, x1, kind, dc, dw, row, grp) in ROOMS:
         bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=0.3, location=(x1 - 0.45, 20.5, 1.04), vertices=24); o = bpy.context.object; o.data.materials.append(CLAD); OBJS.append(o); o['grp'] = GRP
         box((0.75, 0.7, 1.9), (x0 + 0.5, 19.0, 0.95), CLAD); monitor(x0 + 2.5, RY1 - 0.5, 0.89)
         chair(x0 + 2.5, RY1 - 1.3, 1, FABRIC, True)
-    elif kind == 'dir':
-        box((5.0, 3.6, 0.01), (cx + 0.5, 21.6, 0.045), RUG)
-        box((2.4, 0.95, 0.76), (-30.8, 23.8, 0.38), WOOD); box((2.5, 1.0, 0.05), (-30.8, 23.8, 0.78), WOOD); box((0.6, 1.5, 0.76), (-29.3, 24.8, 0.38), WOOD)
-        monitor(-30.4, 24.0, 0.8); box((0.35, 0.25, 0.02), (-31.4, 23.6, 0.815), PAPER)
-        box((0.7, 0.65, 0.1), (-30.8, 24.8, 0.5), LEATH); box((0.7, 0.12, 0.85), (-30.8, 25.15, 0.95), LEATH); box((0.06, 0.06, 0.45), (-30.8, 24.8, 0.24), FRAME); box((0.6, 0.6, 0.03), (-30.8, 24.8, 0.03), FRAME)
-        chair(-31.5, 22.7, 1, LEATH); chair(-30.1, 22.7, 1, LEATH)
-        box((0.9, 2.4, 0.42), (-37.15, 21.0, 0.21), LEATH); box((0.25, 2.4, 0.5), (-37.5, 21.0, 0.6), LEATH)       # sofa
-        for yy in (19.7, 22.3): box((0.9, 0.2, 0.6), (-37.15, yy, 0.3), LEATH)
-        table(-35.6, 21.0, 0.8, 1.4, 0.42, WOOD)
-        box((0.8, 0.8, 0.42), (-34.0, 23.6, 0.21), LEATH); box((0.8, 0.2, 0.55), (-34.0, 24.0, 0.6), LEATH)
-        for k in range(3):                                                             # bookshelves on the east wall
-            box((0.4, 1.0, 2.2), (-24.35, 19.0 + k * 1.05, 1.1), WOOD)
-            for zz in (0.45, 0.95, 1.45, 1.95):
-                for j in range(6):
-                    c = ((0.5, 0.1, 0.1), (0.1, 0.2, 0.45), (0.15, 0.35, 0.2), (0.75, 0.65, 0.4))[(j + k + int(zz * 2)) % 4]
-                    m = bpy.data.materials.get('H_Book%d' % ((j + k + int(zz * 2)) % 4)) or mat('H_Book%d' % ((j + k + int(zz * 2)) % 4), c, 0.7)
-                    box((0.25, 0.12, 0.3), (-24.42, 18.62 + k * 1.05 + j * 0.15, zz + 0.15), m)
-        plane(3.2, 0.8, (-31.5, RY0 + 0.12, 2.4), (math.radians(90), 0, math.radians(180)), SIGN)   # logo plaque on the inner wall
-        for (px, py) in ((-36.9, 24.9), (-25.0, 24.9)):
-            o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (px, py, 0.04); OBJS.append(o); o['grp'] = GRP
 # (PLANT_SRC removed at the end of floor1.py)
 GRP = 'Hospital'
 GRP = 'In_Lobby'; box((HALL[1] - HALL[0], 1.0, 0.04), ((HALL[0] + HALL[1]) / 2, 14.0, 0.02), MARBLE)   # floor across the wall gap

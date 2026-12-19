@@ -198,9 +198,22 @@ var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
 var hosp_door_t := 0.0
 
 func h_mat(name: String, src: Material = null) -> Material:
-	if (name.begins_with("H_Box") or name.begins_with("H_Book")) and src: return src
+	if (name.begins_with("H_Box") or name.begins_with("H_Book") or name.begins_with("C_")) and src: return src   # plain colours straight from the model
 	var m := StandardMaterial3D.new()
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if name.begins_with("X_"):          # X_<file>[__a][__e]: texture from world/tokyo/hosp/x/<file>.png|jpg, __a = alpha cut-out, __e = glowing
+		var fn := name.substr(2).split("__")[0]
+		var base := "res://world/tokyo/hosp/x/" + fn
+		var path := base + ".png" if ResourceLoader.exists(base + ".png") else base + ".jpg"
+		m.albedo_texture = load(path); m.roughness = 0.6
+		if src is BaseMaterial3D:
+			var sm := src as BaseMaterial3D
+			m.albedo_color = sm.albedo_color; m.roughness = sm.roughness; m.metallic = sm.metallic
+		if name.contains("__a"):
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if name.contains("__e"):
+			m.emission_enabled = true; m.emission_texture = m.albedo_texture; m.emission_energy_multiplier = 0.8
+		return m
 	match name:
 		"H_Clad": m.albedo_color = Color(0.86, 0.86, 0.84); m.roughness = 0.35; m.metallic = 0.1
 		"H_Joint": m.albedo_color = Color(0.22, 0.22, 0.23); m.roughness = 0.6
@@ -252,7 +265,7 @@ func h_mat(name: String, src: Material = null) -> Material:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"H_Grass": m.albedo_texture = load("res://world/tokyo/hosp/grass.jpg"); m.roughness = 0.95
 		"H_Pave", "H_Floor": m.albedo_texture = load("res://world/tokyo/hosp/pave.jpg"); m.roughness = 0.7
-		"H_Asph": m.albedo_texture = load("res://tex/plateau/Asphalt012_Color.jpg"); m.roughness = 0.85; m.albedo_color = Color(0.82, 0.82, 0.82)
+		"H_Asph": m.albedo_texture = load("res://world/tokyo/hosp/asphalt.jpg"); m.roughness = 0.88
 		"H_Conc": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.roughness = 0.8
 		"H_Line": m.albedo_color = Color(0.92, 0.92, 0.9); m.roughness = 0.6
 		"H_Yellow": m.albedo_color = Color(0.95, 0.75, 0.05); m.roughness = 0.6
@@ -1146,7 +1159,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e) · Furniture, plants, photos: Poly Haven (CC0)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
 
 func _input(e: InputEvent) -> void:
@@ -1244,6 +1257,12 @@ func _shot_tick() -> void:
 	for a2 in args:
 		if a2.begins_with("--at="): at = int(a2.substr(5))
 	if "--liftmenu" in args and _frames == 60: lift_menu = true
+	for a4 in args:                                   # test hook: --cam=x,y,z,tx,ty,tz  free camera (model-local hospital coords are converted by the caller)
+		if a4.begins_with("--cam=") and _frames > 5:
+			var cv := a4.substr(6).split_floats(",")
+			var tc := get_node_or_null("TestCam") as Camera3D
+			if tc == null: tc = Camera3D.new(); tc.name = "TestCam"; tc.fov = 70; add_child(tc); tc.current = true
+			tc.global_position = Vector3(cv[0], cv[1], cv[2]); tc.look_at(Vector3(cv[3], cv[4], cv[5]))
 	if "--carside" in args and car and _frames > 20:        # test hook: fixed side camera on the driver door
 		var cc := get_node_or_null("TestCam") as Camera3D
 		if cc == null: cc = Camera3D.new(); cc.name = "TestCam"; cc.fov = 30; add_child(cc); cc.current = true

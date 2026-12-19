@@ -25,3 +25,14 @@ Hospital props (Sketchfab, CC BY 4.0):
 - "Hospital Door" by anasrar
 - "Modern Apartment Elevator" by cyclonicninja69
 - "Roll Door" by hippostance
+- "Treadmill Machine", "Incline Bench", "Squat Rack With Bar" by sousinho
+- "Dumbbell Rack" by MH...
+- "Ergonomic office chair with armrests" by giimann
+- "PC Setup - Game Ready" by Melonpolygons
+- "AMBANI Executive Office Desk With Walnut Finish" by muwanga
+- "Office Desk 140x60" by AleixoAlonso
+- "Leather Office Chair - Low Polygon / Game Ready" by RenendStudio
+- "Locker Room - 1MB" by ahmagh2e
+
+Poly Haven (CC0): furniture (sofa, armchairs, tables, shelves, cabinet, chairs, stools, projector screen, desk lamp, laptop,
+clock, vase, storage cart, wet floor sign), potted plants, picture frames; landscape photos from Poly Haven HDRIs (CC0)

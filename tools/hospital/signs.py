@@ -68,10 +68,10 @@ d.text((340, 185), 'LIFTS', font=ImageFont.truetype(B, 52), fill=(220, 220, 220)
 im.save('tex/sign_lift.png')
 # 8) door name plates atlas (8 rows of 1024x128) + corridor direction sign
 names = [('استشارة 1', 'CONSULTATION 1'), ('استشارة 2', 'CONSULTATION 2'), ('استشارة 3', 'CONSULTATION 3'), ('مخبر التحاليل', 'LABORATORY'),
-         ('تعقيم', 'STERILIZATION'), ('غرفة العمليات 1', 'OPERATING ROOM 1'), ('غرفة العمليات 2', 'OPERATING ROOM 2'), ('مدير المستشفى', 'HOSPITAL DIRECTOR')]
+         ('تعقيم', 'STERILIZATION'), ('غرفة العمليات 1', 'OPERATING ROOM 1'), ('غرفة العمليات 2', 'OPERATING ROOM 2'), ('مخزن المستلزمات الطبية', 'MEDICAL SUPPLIES')]
 im = Image.new('RGBA', (1024, 1024), (0, 0, 0, 255)); d = ImageDraw.Draw(im)
 for i, (a, e) in enumerate(names):
-    y = i * 128; col = (16, 70, 90) if i < 5 else ((30, 110, 100) if i < 7 else (120, 25, 35))
+    y = i * 128; col = (16, 70, 90) if i < 5 or i == 7 else (30, 110, 100)
     d.rectangle((0, y, 1024, y + 127), fill=col); d.rectangle((0, y + 118, 1024, y + 127), fill=(235, 235, 235))
     d.text((512, y + 42), ar(a), font=ImageFont.truetype(B, 54), fill='white', anchor='mm')
     d.text((512, y + 95), e, font=ImageFont.truetype(B, 30), fill=(215, 230, 232), anchor='mm')
@@ -80,7 +80,7 @@ im = Image.new('RGBA', (1024, 256), (16, 70, 90, 255)); d = ImageDraw.Draw(im)
 AR = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 d.line((512, 15, 512, 135), fill=(200, 220, 225), width=4)
 d.text((30, 75), '←', font=ImageFont.truetype(AR, 70), fill='white', anchor='lm')
-d.text((290, 50), ar('المدير'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm'); d.text((290, 108), ar('الاستشارة'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm')
+d.text((290, 50), ar('المخزن'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm'); d.text((290, 108), ar('الاستشارة'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm')
 d.text((994, 75), '→', font=ImageFont.truetype(AR, 70), fill='white', anchor='rm')
 d.text((734, 50), ar('العمليات'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm'); d.text((734, 108), ar('المخبر'), font=ImageFont.truetype(B, 44), fill='white', anchor='mm')
 d.line((20, 150, 1004, 150), fill=(200, 220, 225), width=3)

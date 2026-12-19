@@ -1,7 +1,7 @@
 # ---------------- hospital grounds: one-way drop-off loop, visitor parking, entrance plaza, garden, ER road (all placed on a grid, symmetric)
 GRP = 'Ext'
 HEDGE = mat('H_Hedge', (1, 1, 1), 0.9, img='/home/claude/hospital/cards/hedge_tile.jpg'); TEXSCALE['H_Hedge'] = 0.9
-PAVE2 = mat('H_Pave2', (1, 1, 1), 0.8, img=T + 'PavingStones115A/PavingStones115A_1K-JPG_Color.jpg'); TEXSCALE['H_Pave2'] = 0.45
+TEXSCALE['H_Pave2'] = 0.45
 REDP = mat('H_RedPaint', (0.55, 0.08, 0.07), 0.8); BLUEP = mat('H_BluePaint', (0.08, 0.25, 0.62), 0.8)
 ROADER = mat('Road_ER', (1, 1, 1), 0.7, img=T + 'road_er.png', alpha=True); PICTD = mat('Road_Dis', (1, 1, 1), 0.7, img=T + 'pict_dis.png', alpha=True)
 ARROW = mat('Road_Arrow', (1, 1, 1), 0.7, img=T + 'road_arrow.png', alpha=True)
@@ -43,7 +43,6 @@ paint(-14.8, -17.9, 2.8, -17.78); paint(-14.8, -12.22, 2.8, -12.1)
 for (x, y, rz) in ((-18, -33, 0), (-18, -24, 0), (6, -24, math.pi), (6, -33, math.pi), (-11, -15, -math.pi / 2), (-1, -15, -math.pi / 2)):
     decal(1.0, 2.0, x, y, rz, ARROW)
 paint(3.2, -36.4, 8.8, -36.1)                                                      # give-way line at the exit
-zebra(-21, -15, -38.6, -37.0, False); zebra(3, 9, -38.6, -37.0, False)            # crossings along the street
 zebra(-8, -4, -18, -12, False)                                                     # crossing on the drop-off lane (path -> plaza)
 # parking: 9 bays of 2.5 m, the one nearest the entrance for disabled drivers
 for k in range(10): paint(-26, -37.0 + k * 2.5 - 0.06, -21.6, -37.0 + k * 2.5 + 0.06)
@@ -91,16 +90,20 @@ for y in (-36.0, -30.0): TREE_SPOTS.append((36.6, y, 'island', 1.3))            
 for x in range(-32, 20, 8): TREE_SPOTS.append((float(x), 32.5, 'island', 1.4))     # north lawn row
 for y in (0.0, 8.0): TREE_SPOTS.append((-22.0, y, 'island', 1.2))                   # court between west wing and main block
 for (x, y) in ((27.0, 0.0), (33.0, 0.0), (27.0, 8.0), (33.0, 8.0), (30.0, 19.0), (36.0, 19.0)): TREE_SPOTS.append((x, y, 'island', 1.3))
-for x in (-14.0, -11.0, -1.0, 2.0): TREE_SPOTS.append((x, -24.0, 'bush', 1.3))    # island flower-bed shrubs
-for x in (12.2, 15.2, 19.8, 22.8): TREE_SPOTS.append((x, -6.2, 'bush', 1.2))      # along the front walk by the garden
+for xb in (-12.6, -11.5, -10.4, 0.4, -0.6, -1.6):                                    # island flower beds: shrubs on a grid filling each bed
+    for yb in (-27.2, -26.0, -24.8, -23.6, -22.4):
+        TREE_SPOTS.append((xb + (0.25 if round(yb * 10) % 24 == 0 else 0.0), yb, 'bush', 0.95))
+for x in (12.2, 15.2, 19.8, 22.8): TREE_SPOTS.append((x, -6.2, 'bush', 1.2))
+for (x, y) in ((13.65, -24.1), (21.35, -24.1), (13.65, -13.9), (21.35, -13.9)):
+    for (dx, dy) in ((-0.75, -0.75), (0.75, -0.75), (-0.75, 0.75), (0.75, 0.75)): TREE_SPOTS.append((x + dx, y + dy, 'bush', 0.75))   # flower beds      # along the front walk by the garden
 # ---- street furniture (real models): lamps on the grid, bollards along the path, benches, bins, planters
-for (x, y, rz) in ((-15.4, -18.4, 0), (2.6, -18.4, 0), (-15.4, -31.6, 0), (2.6, -31.6, 0), (-28.3, -32.0, 0), (-28.3, -22.0, 0), (-28.3, -17.0, 0), (34.6, -36.0, math.pi), (34.6, -30.0, math.pi), (11.3, -8.3, 0), (23.7, -8.3, 0), (11.3, -29.7, 0), (23.7, -29.7, 0)):
+for (x, y, rz) in ((-15.4, -31.6, 0), (2.6, -31.6, 0), (-28.3, -32.0, 0), (-28.3, -22.0, 0), (-28.3, -17.0, 0), (34.6, -36.0, math.pi), (34.6, -30.0, math.pi), (11.3, -8.3, 0), (23.7, -8.3, 0), (11.3, -29.7, 0), (23.7, -29.7, 0)):
     put('P_Lamp', x, y, 0.0, rz)
 for y in (-38.0, -34.5, -31.0, -27.5, -24.0, -20.5):
     put('P_Bollard', -8.45, y, WZ, 0.0); put('P_Bollard', -3.55, y, WZ, math.pi)
-for x in (-15.5, -10.5, -1.5, 3.5): put('P_Bench', x, -11.2, WZ, math.pi)
+for x in (-17.2, -11.6, -0.4, 5.2): put('P_Bench', x, -10.9, WZ, 0.0)            # backs to the building, facing the road
 for (x, y, rz) in ((17.5, -28.6, 0), (17.5, -9.4, math.pi), (12.4, -19.0, -math.pi / 2), (22.6, -19.0, math.pi / 2)): put('P_Bench', x, y, WZ, rz)
 for (x, y) in ((-20.4, -11.4), (8.4, -11.4), (15.7, -9.0), (19.3, -29.0)): put('P_Bin', x, y, WZ)
-for x in (-16.5, 4.5): put('P_Planter', x, -11.6, WZ)
+for x in (-8.7, -3.3): put('P_Planter', x, -11.0, WZ)
 for x in (-21.9, -21.2): pass
 print('EXTERIOR', len(TREE_SPOTS), 'trees')
