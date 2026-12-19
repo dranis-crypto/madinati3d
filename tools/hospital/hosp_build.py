@@ -47,9 +47,11 @@ STICK = mat('Decal_Stickers', (1, 1, 1), 0.4, img=T + 'stickers.png', alpha=True
 TREEC = mat('TreeCard0', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card0.png', alpha=True)
 TREEC1 = mat('TreeCard1', (1, 1, 1), 0.8, img='/home/claude/hospital/tree/card1.png', alpha=True)
 TEXSCALE = {'H_Marble': 0.22, 'H_Wood': 0.6, 'H_Fabric': 1.5, 'H_Grass': 0.25, 'H_Pave': 0.4, 'H_Floor': 0.5, 'H_Asph': 0.15, 'H_Conc': 0.3}
-OBJS = []
+OBJS = []; GRP = 'Hospital'; LIGHTS = []
+def light(x, y, z, r=8.0, e=1.0):
+    LIGHTS.append((x, y, z, r, e))
 def box(s, loc, m, rz=0):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(0, 0, rz)); o = bpy.context.object; o.scale = s; o.data.materials.append(m); OBJS.append(o); return o
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=(0, 0, rz)); o = bpy.context.object; o.scale = s; o.data.materials.append(m); OBJS.append(o); o['grp'] = GRP; return o
 def arr(o, n, off, axis=0):
     md = o.modifiers.new('a', 'ARRAY'); md.count = n; md.use_relative_offset = False; md.use_constant_offset = True
     v = [0, 0, 0]; v[axis] = off; md.constant_offset_displace = v; return o
@@ -59,14 +61,14 @@ def plane(w, h, loc, rot, m, uv=None):
         u0, v0, u1, v1 = uv
         for l in o.data.loops:
             uvl = o.data.uv_layers.active.data[l.index].uv; uvl[0] = u0 + (u1 - u0) * uvl[0]; uvl[1] = v0 + (v1 - v0) * uvl[1]
-    OBJS.append(o); return o
+    OBJS.append(o); o['grp'] = GRP; return o
 def frustum(x0, y0, x1, y1, z1, grow, z0, m):
     bm = bmesh.new()
     top = [bm.verts.new(p) for p in ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
     bot = [bm.verts.new(p) for p in ((x0 - grow, y0 - grow, z0), (x1 + grow, y0 - grow, z0), (x1 + grow, y1 + grow, z0), (x0 - grow, y1 + grow, z0))]
     bm.faces.new(top)
     for i in range(4): bm.faces.new((bot[i], bot[(i + 1) % 4], top[(i + 1) % 4], top[i]))
-    me = bpy.data.meshes.new('f'); bm.to_mesh(me); o = bpy.data.objects.new('f', me); sc.collection.objects.link(o); o.data.materials.append(m); OBJS.append(o); return o
+    me = bpy.data.meshes.new('f'); bm.to_mesh(me); o = bpy.data.objects.new('f', me); sc.collection.objects.link(o); o.data.materials.append(m); OBJS.append(o); o['grp'] = GRP; return o
 def disc(r, z, loc, m, seg=48, ri=0):
     bm = bmesh.new()
     if ri: bmesh.ops.create_circle(bm, cap_ends=False, segments=seg, radius=r)
@@ -74,7 +76,7 @@ def disc(r, z, loc, m, seg=48, ri=0):
     if ri:
         outer = list(bm.verts); bmesh.ops.create_circle(bm, cap_ends=False, segments=seg, radius=ri); inner = [v for v in bm.verts if v not in outer]
         for i in range(seg): bm.faces.new((outer[i], outer[(i + 1) % seg], inner[(i + 1) % seg], inner[i]))
-    me = bpy.data.meshes.new('d'); bm.to_mesh(me); o = bpy.data.objects.new('d', me); sc.collection.objects.link(o); o.location = (loc[0], loc[1], z); o.data.materials.append(m); OBJS.append(o); return o
+    me = bpy.data.meshes.new('d'); bm.to_mesh(me); o = bpy.data.objects.new('d', me); sc.collection.objects.link(o); o.location = (loc[0], loc[1], z); o.data.materials.append(m); OBJS.append(o); o['grp'] = GRP; return o
 def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
     """hollow=True: the ground floor is an open hall (thin outer walls, clear glass on south/west, door gap in the south wall)"""
     cx, cy = x0 + sx / 2, y0 + sy / 2; H = floors * fh
@@ -84,12 +86,23 @@ def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
         z = k * fh
         if hollow and k == 0:
             T = 0.3; gh = fh - 1.3
-            for (a, b) in ((x0, GAP[0]), (GAP[1], x0 + sx)):                      # south wall, split by the doorway
-                box((b - a, T, 1.3), ((a + b) / 2, y0 + T / 2, 0.65), CLAD)
-                box((b - a, 0.05, gh), ((a + b) / 2, y0 + 0.175, 1.3 + gh / 2), GLASSC)
-            box((GAP[1] - GAP[0], T, fh - 2.8), ((GAP[0] + GAP[1]) / 2, y0 + T / 2, 2.8 + (fh - 2.8) / 2), CLAD)   # lintel
-            box((T, sy, 1.3), (x0 + T / 2, cy, 0.65), CLAD); box((0.05, sy, gh), (x0 + 0.175, cy, 1.3 + gh / 2), GLASSC)   # west: glass
-            box((sx, T, fh), (cx, y0 + sy - T / 2, fh / 2), CLAD); box((T, sy, fh), (x0 + sx - T / 2, cy, fh / 2), CLAD)  # north, east: solid
+            sides = {'S': (x0, x0 + sx, lambda u0, u1: ((u0 + u1) / 2, y0 + T / 2), 0), 'N': (x0, x0 + sx, lambda u0, u1: ((u0 + u1) / 2, y0 + sy - T / 2), 0),
+                     'W': (y0, y0 + sy, lambda u0, u1: (x0 + T / 2, (u0 + u1) / 2), 1), 'E': (y0, y0 + sy, lambda u0, u1: (x0 + sx - T / 2, (u0 + u1) / 2), 1)}
+            for sd, (lo, hi, at, ax) in sides.items():
+                gaps = sorted(hollow.get('gaps', {}).get(sd, []))
+                segs = []; u = lo
+                for (g0, g1, gt) in gaps: segs.append((u, g0)); u = g1
+                segs.append((u, hi))
+                gl = sd in hollow.get('glass', ())
+                def wb(u0, u1, z0, z1, m, th=T, inset=0.0):
+                    if u1 - u0 < 0.01: return
+                    c = at(u0, u1)
+                    if ax == 0: box((u1 - u0, th, z1 - z0), (c[0], c[1] + (inset if sd == 'S' else -inset), (z0 + z1) / 2), m)
+                    else: box((th, u1 - u0, z1 - z0), (c[0] + (inset if sd == 'W' else -inset), c[1], (z0 + z1) / 2), m)
+                for (u0, u1) in segs:
+                    if gl: wb(u0, u1, 0, 1.3, CLAD); wb(u0, u1, 1.3, fh, GLASSC, 0.05, 0.025)
+                    else: wb(u0, u1, 0, fh, CLAD)
+                for (g0, g1, gt) in gaps: wb(g0, g1, gt, fh, CLAD)
             continue
         box((sx, sy, 1.3), (cx, cy, z + 0.65), CLAD)
         box((sx - 0.35, sy - 0.35, fh - 1.3), (cx, cy, z + 1.3 + (fh - 1.3) / 2), GLASS)
@@ -100,15 +113,23 @@ def wing(x0, y0, sx, sy, floors, fh=3.8, hollow=False):
         if ax == 0: o = box((0.07, 0.2, fh - 1.3), (cx - sx / 2 + 0.75, fixed, zc + f0 * fh), FRAME)
         else: o = box((0.2, 0.07, fh - 1.3), (fixed, cy - sy / 2 + 0.75, zc + f0 * fh), FRAME)
         arr(o, n, 1.5, ax); arr(o, floors - f0, fh, 2)
-    if hollow:                                                                    # ground floor mullions: west side + south outside the vestibule
-        o = box((0.2, 0.07, fh - 1.3), (x0 + 0.2, y0 + 0.75, zc), FRAME); arr(o, int(sy / 1.5), 1.5, 1)
-        for xs in [x0 + 0.75 + 1.5 * k for k in range(int(sx / 1.5))]:
-            if not (VEST[0] - 0.2 < xs < VEST[1] + 0.2): box((0.07, 0.2, fh - 1.3), (xs, y0 + 0.2, zc), FRAME)
+    if hollow:                                                                    # ground floor mullions on the glass sides
+        for sd in hollow.get('glass', ()):
+            gaps = hollow.get('gaps', {}).get(sd, [])
+            L = sx if sd in 'SN' else sy
+            for k in range(int(L / 1.5)):
+                u = (x0 if sd in 'SN' else y0) + 0.75 + 1.5 * k
+                if any(g0 - 0.2 < u < g1 + 0.2 for (g0, g1, gt) in gaps): continue
+                if sd == 'S' and VEST[0] - 0.2 < u < VEST[1] + 0.2: continue
+                if sd == 'S': box((0.07, 0.2, fh - 1.3), (u, y0 + 0.2, zc), FRAME)
+                elif sd == 'N': box((0.07, 0.2, fh - 1.3), (u, y0 + sy - 0.2, zc), FRAME)
+                elif sd == 'W': box((0.2, 0.07, fh - 1.3), (x0 + 0.2, u, zc), FRAME)
+                else: box((0.2, 0.07, fh - 1.3), (x0 + sx - 0.2, u, zc), FRAME)
     nf = max(1, int(sx / 9))
     for i in range(nf + 1):
         for yy in (cy - sy / 2 - 0.25, cy + sy / 2 + 0.25):
             xf = x0 + i * sx / nf
-            if hollow and yy < cy and VEST[0] - 0.3 < xf < VEST[1] + 0.3:
+            if hollow and yy < cy and VEST[0] - 0.3 < xf < VEST[1] + 0.3 and x0 == -20:
                 box((0.5, 0.6, H - fh), (xf, yy, fh + (H - fh) / 2), CLAD); continue
             box((0.5, 0.6, H), (xf, yy, H / 2), CLAD)
     box((sx + 0.3, sy + 0.3, 1.1), (cx, cy, H + 0.55), CLAD)
@@ -129,7 +150,8 @@ def gz(x, y):                                   # map ground height under local 
     h = GT.ray_cast(mathutils.Vector((x + MX, y + MY, 200)), mathutils.Vector((0, 0, -1)))
     return (h[0].z - BASE) if h[0] else -1.0
 mx = max(gz(x, y) for x in range(-38, 39, 2) for y in range(-39, 40, 2)); print('GROUND MAX in site', mx)
-box((76, 78, 0.4), (0, 0, -0.2), GRASS)          # level grounds (top at 0)
+RX0, RX1, RY0, RY1 = -37.5, -31.5, -39.0, -17.0                  # open ramp trench to the underground garage
+box((0.5, 78, 0.4), (-37.75, 0, -0.2), GRASS); box((69.5, 78, 0.4), (3.25, 0, -0.2), GRASS); box((6, 39 - RY1, 0.4), (-34.5, (RY1 + 39) / 2, -0.2), GRASS)
 ring = []
 for i in range(39): ring.append((-38 + i * 2, -39, (0, -1)))
 for i in range(39): ring.append((38, -39 + i * 2, (1, 0)))
@@ -138,7 +160,7 @@ for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
 for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
     if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
 def paved(x, y):
-    return y < -38 and (-17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
+    return y < -38 and (-38.5 < x < -31 or -17.5 < x < -10.5 or -1.5 < x < 5.5 or -8 < x < -4 or 26 < x < 34)
 rb = bmesh.new(); tops = []; bots = []
 for (x, y, n) in ring:
     d = 2.0
@@ -155,24 +177,25 @@ for f, p in RAMP_FACES: f.material_index = 1 if p else 0
 rb.normal_update()
 for f in rb.faces:
     if f.normal.z < 0: f.normal_flip()
-rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.link(ro); OBJS.append(ro)
+rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.link(ro); OBJS.append(ro); ro['grp'] = GRP
 box((60, 12, 0.06), (-4, -9, 0.03), PAVE)                 # entrance plaza
 box((4, 24, 0.06), (-6, -27, 0.03), PAVE)                 # walkway to the street
 disc(10.5, 0.04, (-6, -24), ASPH, ri=5.5); disc(5.5, 0.25, (-6, -24), GRASS); disc(5.8, 0.12, (-6, -24), CONC)
 box((7, 15, 0.05), (-14, -31.5, 0.025), ASPH); box((7, 15, 0.05), (2, -31.5, 0.025), ASPH)          # in/out lanes of the loop
 box((8, 28, 0.05), (30, -25, 0.025), ASPH)                # ER driveway
-box((19, 28, 0.05), (-28.5, -24, 0.025), ASPH)            # parking
+box((12, 28, 0.05), (-25, -24, 0.025), ASPH)            # parking (east of the garage ramp)
 for i in range(9):
-    box((5, 0.12, 0.02), (-34, -36 + i * 3, 0.06), LINE); box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
+    box((5, 0.12, 0.02), (-23, -36 + i * 3, 0.06), LINE)
 # ---------------- buildings
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
-H = wing(-20, -4, 28, 18, 10, hollow=True)                 # main block 10 floors, open ground floor (lobby)
+HALL = (-13.3, -11.2)                                       # passage lobby -> main corridor
+H = wing(-20, -4, 28, 18, 10, hollow={'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)]}})                 # main block 10 floors, open ground floor (lobby)
 box((12, 18, H), (14, 5, H / 2), CURT)                     # glass curtain-wall part
 o = box((12.15, 18.15, 0.12), (14, 5, 3.8), FRAME); arr(o, 10, 3.8, 2)
 o = box((0.08, 18.2, H), (8.75, 5, H / 2), FRAME); arr(o, 8, 1.5, 0)
 o = box((12.2, 0.08, H), (14, -4.02, H / 2), FRAME); arr(o, 12, 1.5, 1)
 box((12.4, 18.4, 1.0), (14, 5, H + 0.5), CLAD)
-wing(-38, 14, 60, 12, 4)                                   # north wing
+wing(-38, 14, 60, 12, 4, hollow={'glass': 'N', 'gaps': {'S': [(HALL[0], HALL[1], 2.6)]}})   # north wing: corridor + rooms
 wing(-38, -4, 14, 18, 4)                                   # west wing
 wing(22, -18, 14, 14, 2)                                   # emergency pavilion
 box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
@@ -207,25 +230,34 @@ for sx in (-1, 1):
     plane(0.32, 0.32, (VX + sx * 2.5, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (1 / 3, 0, 2 / 3, 1))
     plane(0.32, 0.32, (VX + sx * 2.5 + 0.45, VY - 6.04, 0.6), (math.radians(90), 0, 0), STICK, (2 / 3, 0, 1, 1))
 plane(5, 0.6, (VX, VY - 6.04, 3.05), (math.radians(90), 0, 0), DECAL, (0.3, 0.3, 1, 0.75))
+GRP = 'In_Lobby'
 exec(open('/home/claude/hospital/lobby.py').read())
+exec(open('/home/claude/hospital/rooms.py').read())
+exec(open('/home/claude/hospital/garage.py').read())
+GRP = 'Hospital'
 # ---------------- join static parts, box-UV the textured faces
 for o in OBJS:
     if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
-bpy.ops.object.select_all(action='DESELECT')
-for o in OBJS: o.select_set(True)
-bpy.context.view_layer.objects.active = OBJS[0]
-bpy.ops.object.convert(target='MESH')                      # applies array modifiers
-bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-bpy.ops.object.join(); HOSP = bpy.context.object; HOSP.name = 'Hospital'
-bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-me = HOSP.data; uvd = me.uv_layers.active.data
-for p in me.polygons:
-    mn = me.materials[p.material_index].name
-    if mn not in TEXSCALE: continue
-    s = TEXSCALE[mn]; nx, ny, nz = (abs(c) for c in p.normal)
-    for li in p.loop_indices:
-        v = me.vertices[me.loops[li].vertex_index].co
-        uvd[li].uv = (v.x * s, v.y * s) if nz >= max(nx, ny) else ((v.x * s, v.z * s) if ny >= nx else (v.y * s, v.z * s))
+groups = {}
+for o in OBJS: groups.setdefault(o.get('grp', 'Hospital'), []).append(o)
+for gname, objs in groups.items():
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.join(); J = bpy.context.object; J.name = gname
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    me = J.data; uvd = me.uv_layers.active.data
+    for p in me.polygons:
+        mn = me.materials[p.material_index].name
+        if mn not in TEXSCALE: continue
+        s_ = TEXSCALE[mn]; nx, ny, nz = (abs(c) for c in p.normal)
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            uvd[li].uv = (v.x * s_, v.y * s_) if nz >= max(nx, ny) else ((v.x * s_, v.z * s_) if ny >= nx else (v.y * s_, v.z * s_))
+for i, (x, y, z, r, e) in enumerate(LIGHTS):                 # light markers for Godot: L_<range>_<energy>_<i>
+    em = bpy.data.objects.new('L_%d_%d_%d' % (round(r * 10), round(e * 100), i), None); sc.collection.objects.link(em); em.location = (x, y, z)
 # ---------------- door leaves (pivot at hinge, outward = -y)
 def leaf(name, hx):
     sgn = 1 if hx < 0 else -1; parts = []   # leaf spans from hx toward the centre

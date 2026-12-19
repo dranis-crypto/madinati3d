@@ -195,7 +195,7 @@ var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
 var hosp_door_t := 0.0
 
 func h_mat(name: String, src: Material = null) -> Material:
-	if name.begins_with("H_Box") and src: return src
+	if (name.begins_with("H_Box") or name.begins_with("H_Book")) and src: return src
 	var m := StandardMaterial3D.new()
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match name:
@@ -218,6 +218,19 @@ func h_mat(name: String, src: Material = null) -> Material:
 		"H_Screen": m.albedo_color = Color(0.03, 0.04, 0.05); m.roughness = 0.12; m.metallic = 0.3
 		"P_Leaves": m.albedo_texture = load("res://world/tokyo/hosp/leaves.jpg"); m.roughness = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"P_Pot": m.albedo_texture = load("res://world/tokyo/hosp/pot.jpg"); m.roughness = 0.5
+		"H_Vinyl": m.albedo_color = Color(0.72, 0.76, 0.78); m.roughness = 0.3
+		"H_ORFloor": m.albedo_color = Color(0.62, 0.7, 0.68); m.roughness = 0.25
+		"H_ORWall": m.albedo_color = Color(0.55, 0.72, 0.7); m.roughness = 0.6
+		"H_WoodFloor": m.albedo_texture = load("res://world/tokyo/hosp/woodfloor051.jpg"); m.roughness = 0.4
+		"H_Leather": m.albedo_color = Color(0.12, 0.07, 0.05); m.roughness = 0.4
+		"H_Paper": m.albedo_color = Color(0.95, 0.95, 0.93); m.roughness = 0.9
+		"H_CurtainF": m.albedo_color = Color(0.55, 0.75, 0.7); m.roughness = 0.9
+		"H_Pad": m.albedo_color = Color(0.1, 0.18, 0.3); m.roughness = 0.5
+		"H_Rug": m.albedo_color = Color(0.45, 0.12, 0.1); m.roughness = 0.95
+		"H_Black": m.albedo_color = Color(0.04, 0.04, 0.045); m.roughness = 0.35
+		"H_GFloor": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.albedo_color = Color(0.62, 0.63, 0.64); m.roughness = 0.5
+		"H_GWall": m.albedo_color = Color(0.78, 0.78, 0.76); m.roughness = 0.8
+		"H_Stripe": m.albedo_color = Color(0.1, 0.1, 0.1); m.roughness = 0.6
 		"H_DoorGlass":
 			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -227,8 +240,9 @@ func h_mat(name: String, src: Material = null) -> Material:
 		"H_Conc": m.albedo_texture = load("res://tex/plateau/Concrete034_Color.jpg"); m.roughness = 0.8
 		"H_Line": m.albedo_color = Color(0.92, 0.92, 0.9); m.roughness = 0.6
 		"H_Yellow": m.albedo_color = Color(0.95, 0.75, 0.05); m.roughness = 0.6
-		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1", "Sign_Recep", "Sign_Pharm", "Sign_Lift":
+		"Sign_Main", "Sign_ER", "Decal_Logo", "Decal_Stickers", "TreeCard0", "TreeCard1", "Sign_Recep", "Sign_Pharm", "Sign_Lift", "Sign_Plates", "Sign_Dir", "Sign_Op", "Sign_P":
 			var tex: Texture2D = load({"Sign_Main": "res://world/tokyo/hosp/sign_main.png", "Sign_ER": "res://world/tokyo/hosp/sign_er.png", "Decal_Logo": "res://world/tokyo/hosp/decal_logo.png",
+				"Sign_Plates": "res://world/tokyo/hosp/plates.png", "Sign_Dir": "res://world/tokyo/hosp/sign_dir.png", "Sign_Op": "res://world/tokyo/hosp/sign_op.png", "Sign_P": "res://world/tokyo/hosp/sign_p.png",
 				"Sign_Recep": "res://world/tokyo/hosp/sign_recep.png", "Sign_Pharm": "res://world/tokyo/hosp/sign_pharm.png", "Sign_Lift": "res://world/tokyo/hosp/sign_lift.png",
 				"Decal_Stickers": "res://world/tokyo/hosp/stickers.png", "TreeCard0": "res://world/tokyo/hosp/tree0.png", "TreeCard1": "res://world/tokyo/hosp/tree1.png"}[name])
 			m.albedo_texture = tex; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.6
@@ -256,18 +270,44 @@ func hospital() -> void:
 		var on: String = String(mi.name)
 		if on.begins_with("Trees"):
 			(mi as MeshInstance3D).visibility_range_end = 300.0
+		elif on.begins_with("In_"):
+			(mi as MeshInstance3D).visibility_range_end = 90.0
+			var sb2 := StaticBody3D.new(); var cs2 := CollisionShape3D.new(); cs2.shape = mesh.create_trimesh_shape()
+			sb2.add_child(cs2); (mi as MeshInstance3D).add_child(sb2)
 		elif on.begins_with("Door"):
 			(mi as MeshInstance3D).visibility_range_end = 120.0
 		else:
 			(mi as MeshInstance3D).visibility_range_end = 1600.0
 			var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 			sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
-	for lp in [Vector3(-15, 0, 3.1), Vector3(-6, 0, 3.1), Vector3(3, 0, 3.1), Vector3(-6, 4, 3.1), Vector3(-16.5, 7.4, 3.0)]:   # lobby lights (local x, y, up)
-		var ol := OmniLight3D.new(); ol.position = Vector3(lp.x, lp.z, -lp.y); ol.omni_range = 9.0; ol.light_energy = 1.1
-		ol.light_color = Color(1, 0.97, 0.92); ol.shadow_enabled = false; ol.distance_fade_enabled = true; ol.distance_fade_begin = 40.0; n.add_child(ol)
+	for ln in n.find_children("L_*", "Node3D", true, false):           # light markers from the model: L_<range*10>_<energy*100>_<i>
+		var parts := String(ln.name).split("_")
+		var ol := OmniLight3D.new(); ol.omni_range = float(parts[1]) / 10.0; ol.light_energy = float(parts[2]) / 100.0
+		ol.light_color = Color(1, 0.97, 0.92); ol.shadow_enabled = false; ol.distance_fade_enabled = true; ol.distance_fade_begin = 35.0; ol.distance_fade_length = 10.0
+		(ln as Node3D).add_child(ol)
 	for d in ["Door_L", "Door_R"]:
 		var dn := n.find_child(d, true, false) as Node3D
 		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])
+
+# lifts: two doors in the lobby (y 6) and the same two in the garage (level -1)
+const LIFT_X := [2.6, 5.4]
+func near_lift() -> int:
+	if player == null or in_car or car_state != "" or not hosp_doors.size(): return 0
+	var lp: Vector3 = player.global_position - HOSP_POS          # godot local: x, up, -y
+	for lx in LIFT_X:
+		if abs(lp.x - lx) < 1.0:
+			if abs(lp.y) < 1.2 and abs(-lp.z - 5.3) < 1.0: return 1          # lobby -> garage
+			if abs(lp.y + 3.6) < 1.2 and abs(-lp.z - 7.0) < 1.0: return -1   # garage -> lobby
+	return 0
+
+func use_lift() -> void:
+	var d := near_lift()
+	if d == 0: return
+	var lp: Vector3 = player.global_position - HOSP_POS
+	var target := Vector3(lp.x, -3.6 + 0.1, -6.9) if d == 1 else Vector3(lp.x, 0.1, -5.2)
+	player.global_position = HOSP_POS + target
+	player.velocity = Vector3.ZERO
+	if model: model.rotation.y = 0.0 if d == 1 else PI
 
 func hosp_door_update(dt: float) -> void:
 	# automatic sliding doors (like a lift): each leaf slides sideways behind the fixed glass
@@ -897,6 +937,10 @@ class Hud extends Control:
 				var y := base.y - JR - 14 - k * 11
 				draw_polyline(PackedVector2Array([Vector2(base.x - 11, y + 6), Vector2(base.x, y), Vector2(base.x + 11, y + 6)]), Color(1, 0.8, 0.2, 0.95 if on else 0.55), 3.5, true)
 		# right side buttons: big action (hand), jump, sprint toggle, camera distance
+		if main.near_lift() != 0 and not main.near_car():                    # lift button: up/down arrows
+			var lb: Vector2 = main.btn_pos("enter"); circle_btn(lb, 40)
+			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, -5), lb + Vector2(0, -19), lb + Vector2(11, -5)]), Color.WHITE)
+			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, 5), lb + Vector2(0, 19), lb + Vector2(11, 5)]), Color.WHITE)
 		if main.near_car():                                                 # get-in button: only next to the car
 			var en: Vector2 = main.btn_pos("enter"); circle_btn(en, 40)
 			draw_arc(en, 17, 0, TAU, 32, Color.WHITE, 3.5)
@@ -976,6 +1020,7 @@ func _input(e: InputEvent) -> void:
 			if e.position.distance_to(btn_pos("char")) < 38:
 				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
 			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
+			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: use_lift(); return
 			if e.position.distance_to(btn_pos("act")) < 64: return              # fist: hit (later)
 			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
 				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock

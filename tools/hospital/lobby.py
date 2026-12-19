@@ -25,7 +25,9 @@ for zz in (0.5, 1.1, 1.7, 2.3):
         m = bpy.data.materials.get('H_Box%d' % (hash(c) % 5)) or mat('H_Box%d' % (hash(c) % 5), c, 0.6)
         box((0.25, 0.22, random.uniform(0.18, 0.4)), (-19.1 + i * 0.37, 8.3, zz + 0.15), m)
 box((0.2, 2.6, 3.5), (-13.6, 7.3, 1.75), WALLI); box((0.2, 2.6, 3.5), (-19.6, 7.3, 1.75), WALLI)
-box((14.5, 0.25, 3.5), (-6.25, PY, 1.75), WALLI)                                # centre partition
+box((0.2, 0.25, 3.5), (-13.4, PY, 1.75), WALLI); box((12.2, 0.25, 3.5), (-5.1, PY, 1.75), WALLI)   # centre partition (gap = passage to the corridor)
+box((2.1, 0.25, 0.9), (-12.25, PY, 3.05), WALLI)
+for xx in (HALL[0], HALL[1]): box((0.1, 0.3, 2.6), (xx, PY, 1.3), FRAME)
 box((10.0, 0.06, 3.5), (-6.0, PY - 0.15, 1.75), WOOD)                           # wood feature wall
 plane(6.4, 1.6, (-6.0, PY - 0.19, 2.45), (math.radians(90), 0, 0), SIGN)        # logo + name
 box((6.7, 0.25, 3.5), (4.35, PY, 1.75), WALLI)
@@ -73,5 +75,5 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in pp: o.select_set(True)
 bpy.context.view_layer.objects.active = pp[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); PLANT_SRC = bpy.context.object
 for (x, y) in ((-19.0, -3.0), (7.0, -3.0), (-12.8, 5.3), (0.6, 5.3), (-19.0, 5.3), (7.0, 5.3)):
-    o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (x, y, 0.04); o.rotation_euler = (0, 0, random.uniform(0, 6.28)); OBJS.append(o)
-bpy.data.objects.remove(PLANT_SRC)
+    o = PLANT_SRC.copy(); o.data = PLANT_SRC.data.copy(); sc.collection.objects.link(o); o.location = (x, y, 0.04); o.rotation_euler = (0, 0, random.uniform(0, 6.28)); OBJS.append(o); o['grp'] = GRP
+for (x, y) in ((-15, 0), (-6, 0), (3, 0), (-6, 4), (-16.5, 7.4)): light(x, y, 3.1, 9.0, 1.1)
