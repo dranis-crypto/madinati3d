@@ -153,6 +153,8 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ Tokyo map: 3D city model PLATEAU (MLIT Japan, CC BY 4.0), cleaned + our facades
 const WORLD := "tokyo"
+const CITY_LAYER := 4          # render layer 3: city tiles (ground + PLATEAU buildings)
+const SHELL_LAYER := 16        # render layer 5: big hospital meshes (shell, grounds, trees); lamps light only rooms, props, people and cars
 const TOKYO_TILES := ["00", "01", "02", "10", "11", "12", "20", "21", "22"]
 var tokyo_mats := {}
 
@@ -172,8 +174,8 @@ func tk_mat(name: String) -> StandardMaterial3D:
 	return m
 
 func tokyo() -> void:
-	map_tex = load("res://world/tokyo/map.png")
-	map_info = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/map.json"))
+	map_tex = load("res://world/tokyo/map2.png")              # road paths + water only (from OpenStreetMap), no buildings
+	map_info = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/map2.json"))
 	for t in TOKYO_TILES:
 		for kind in ["g", "b"]:
 			var path := "res://world/tokyo/%s%s.glb" % [kind, t]
@@ -185,6 +187,7 @@ func tokyo() -> void:
 					var mat := mesh.surface_get_material(i)
 					(mi as MeshInstance3D).set_surface_override_material(i, tk_mat(mat.resource_name if mat else "Roof"))
 				(mi as MeshInstance3D).visibility_range_end = 1600.0
+				(mi as MeshInstance3D).layers = CITY_LAYER     # city tiles: not lit by the hospital lamps (the Mobile renderer darkens big meshes touched by many lights)
 				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
 	hospital()
@@ -192,7 +195,102 @@ func tokyo() -> void:
 # ------------------------------------------------------------------ City Hospital (zone 2, east of Tokyo station): our own model
 const HOSP_POS := Vector3(28.0, 8.45, -150.0)
 # map points of interest: every public place we add gets its icon on the minimap and the full map
-const POIS := [{"type": "hospital", "name": "مستشفى المدينة", "pos": Vector3(22.0, 8.45, -138.0)}]
+const POIS := [{"type": "hospital", "cat": 0, "name": "المستشفى", "pos": Vector3(28.0, 8.45, -155.0)}]
+# map legend: categories in this order; only those with places that exist in the game are shown
+const MAP_CATS := ["الفصائل", "الوظائف الرئيسية", "وظائف أخرى", "المتاجر", "السيارات", "المال", "الخدمات", "الترفيه"]
+const DISTRICTS := [["HYDE PARK", -1250, -250], ["MANHATTAN", -420, -700], ["MIDTOWN", -60, -30], ["SOHO", 480, -850], ["BROOKLYN", 700, -1290],
+	["MONTMARTRE", 620, 120], ["MAYFAIR", 200, 1000], ["CHELSEA", -1000, 1050], ["MARINA", 850, 1100], ["DOCKLANDS", 1380, 350]]
+var legend_open := true
+var legend_cat_open := {0: true}
+var legend_idx := {}                 # type -> index of the selected place of that type (cycler)
+var map_sel := -1                    # index in POIS of the place shown on the card
+var route_dest := -1                 # index in POIS of the route target
+var route_pts := PackedVector2Array()  # world x, z
+var route_t := 0.0
+var road_astar: AStar2D = null
+var road_nodes := PackedVector2Array()
+var map_tap := {}
+var credits_label: Label = null                    # touch index -> [start position, moved]
+
+func pois_of(t: String) -> Array:
+	var out := []
+	for i in POIS.size(): if POIS[i].type == t: out.append(i)
+	return out
+
+func legend_layout() -> Array:
+	# rows of the Arabic accordion legend on the full map: [rect, kind, data]
+	var vs := get_viewport().get_visible_rect().size
+	var w := 330.0; var x := vs.x - w - 20; var y := 80.0; var rows := []
+	rows.append([Rect2(x, y, w, 46), "head", 0]); y += 50
+	if not legend_open: return rows
+	for c in MAP_CATS.size():
+		var types := []
+		for p in POIS: if p.cat == c and not p.type in types: types.append(p.type)
+		if types.is_empty(): continue
+		rows.append([Rect2(x, y, w, 44), "cat", c]); y += 46
+		if legend_cat_open.get(c, false):
+			for t in types:
+				rows.append([Rect2(x, y, w, 44), "item", t]); y += 46
+	return rows
+
+func map_center_on(w: Vector3) -> void:
+	map_zoom = max(map_zoom, 4.0)
+	map_pan = ui.map_px(w) - map_tex.get_size() / 2 - Vector2(0, 0)
+
+func map_card_rect() -> Rect2:
+	var vs := get_viewport().get_visible_rect().size
+	return Rect2(vs.x / 2 - 230, vs.y - 150, 460, 120)
+
+func map_route_btn() -> Rect2:
+	var r := map_card_rect(); return Rect2(r.position.x + 20, r.position.y + 62, r.size.x - 40, 46)
+
+func route_build() -> void:
+	if road_astar == null:
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/roadgraph.json"))
+		road_astar = AStar2D.new()
+		for i in g.n.size():
+			var v := Vector2(g.n[i][0], g.n[i][1]); road_nodes.append(v); road_astar.add_point(i, v)
+		for e in g.e: road_astar.connect_points(int(e[0]), int(e[1]))
+	if route_dest < 0: route_pts = PackedVector2Array(); return
+	var me3: Vector3 = car.global_position if (in_car and car) else player.global_position
+	var me := Vector2(me3.x, me3.z); var dp: Vector3 = POIS[route_dest].pos; var de := Vector2(dp.x, dp.z)
+	var a := road_astar.get_closest_point(me); var b := road_astar.get_closest_point(de)
+	var path := road_astar.get_point_path(a, b)
+	route_pts = PackedVector2Array([me]); route_pts.append_array(path); route_pts.append(de)
+
+func route_update(dt: float) -> void:
+	if route_dest < 0: return
+	var me3: Vector3 = car.global_position if (in_car and car) else player.global_position
+	var dp: Vector3 = POIS[route_dest].pos
+	if Vector2(me3.x, me3.z).distance_to(Vector2(dp.x, dp.z)) < 25.0:        # arrived
+		route_dest = -1; route_pts = PackedVector2Array(); return
+	route_t += dt
+	if route_t > 1.5: route_t = 0.0; route_build()
+
+func map_tap_at(p: Vector2) -> void:
+	for row in legend_layout():
+		var r: Rect2 = row[0]
+		if not r.has_point(p): continue
+		match row[1]:
+			"head": legend_open = not legend_open
+			"cat": legend_cat_open[row[2]] = not legend_cat_open.get(row[2], false)
+			"item":
+				var list := pois_of(row[2]); var n := list.size(); var k: int = legend_idx.get(row[2], 0)
+				if p.x < r.position.x + 40: k = (k - 1 + n) % n          # "<" previous
+				elif p.x > r.position.x + 62 and p.x < r.position.x + 115: k = (k + 1) % n   # ">" next
+				legend_idx[row[2]] = k; map_sel = list[k]; map_center_on(POIS[map_sel].pos)
+		return
+	if map_sel >= 0 and map_card_rect().has_point(p):
+		if map_route_btn().has_point(p):
+			if route_dest == map_sel: route_dest = -1; route_pts = PackedVector2Array()
+			else: route_dest = map_sel; route_build()
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var ts: Vector2 = map_tex.get_size(); var k2: float = map_fit() * map_zoom
+	var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + map_pan) * k2
+	for i in POIS.size():
+		if (o + ui.map_px(POIS[i].pos) * k2).distance_to(p) < 30.0: map_sel = i; return
+	map_sel = -1
 const HOSP_FOOT := [Rect2(-20, -4, 40, 18), Rect2(-38, 14, 60, 12), Rect2(-38, -4, 14, 18), Rect2(22, -18, 14, 14)]   # local x, y (north) rectangles
 var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
 var hosp_door_t := 0.0
@@ -259,7 +357,7 @@ func h_mat(name: String, src: Material = null) -> Material:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.roughness = 0.7
 		"JacCard0", "JacCard1", "BushCard0", "BushCard1":
 			m.albedo_texture = load("res://world/tokyo/hosp/%s.png" % {"JacCard0": "jacaranda0", "JacCard1": "jacaranda1", "BushCard0": "bush0", "BushCard1": "bush1"}[name])
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.8
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.45; m.cull_mode = BaseMaterial3D.CULL_BACK; m.roughness = 0.8
 		"H_DoorGlass":
 			m.albedo_color = Color(0.7, 0.8, 0.82, 0.22); m.roughness = 0.02; m.metallic = 0.3
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -276,6 +374,7 @@ func h_mat(name: String, src: Material = null) -> Material:
 				"Sign_Recep": "res://world/tokyo/hosp/sign_recep.png", "Sign_Pharm": "res://world/tokyo/hosp/sign_pharm.png", "Sign_Lift": "res://world/tokyo/hosp/sign_lift.png",
 				"Decal_Stickers": "res://world/tokyo/hosp/stickers.png", "TreeCard0": "res://world/tokyo/hosp/tree0.png", "TreeCard1": "res://world/tokyo/hosp/tree1.png"}[name])
 			m.albedo_texture = tex; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = 0.6
+			if name.begins_with("Tree"): m.cull_mode = BaseMaterial3D.CULL_BACK      # cards are made two-sided in geometry (two_sided_cards)
 			if name.begins_with("Tree"):
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.45
 			else:
@@ -298,7 +397,9 @@ func hospital() -> void:
 			if not cache.has(nm): cache[nm] = h_mat(nm, mat)
 			(mi as MeshInstance3D).set_surface_override_material(i, cache[nm])
 		var on: String = String(mi.name)
+		if not on.begins_with("In_") and not on.begins_with("Door") and not on.begins_with("ERDoor"): (mi as MeshInstance3D).layers = SHELL_LAYER
 		if on.begins_with("Trees"):
+			two_sided_cards(mi as MeshInstance3D)
 			(mi as MeshInstance3D).visibility_range_end = 300.0
 		elif on.begins_with("In_"):
 			(mi as MeshInstance3D).visibility_range_end = 90.0
@@ -312,10 +413,10 @@ func hospital() -> void:
 			(mi as MeshInstance3D).visibility_range_end = 1600.0
 			var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 			sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
-	for ln in n.find_children("L_*", "Node3D", true, false):           # light markers from the model: L_<range*10>_<energy*100>_<i>
+	for ln in (n.find_children("L_*", "Node3D", true, false) if not "--nolights" in OS.get_cmdline_user_args() else []):           # light markers from the model: L_<range*10>_<energy*100>_<i>
 		var parts := String(ln.name).split("_")
 		var ol := OmniLight3D.new(); ol.omni_range = float(parts[1]) / 10.0; ol.light_energy = float(parts[2]) / 100.0
-		ol.light_color = Color(1, 0.97, 0.92); ol.shadow_enabled = false; ol.distance_fade_enabled = true; ol.distance_fade_begin = 35.0; ol.distance_fade_length = 10.0
+		ol.light_color = Color(1, 0.97, 0.92); ol.light_cull_mask = 0xFFFFF & ~(CITY_LAYER | SHELL_LAYER); ol.shadow_enabled = false; ol.distance_fade_enabled = not "--nofade" in OS.get_cmdline_user_args(); ol.distance_fade_begin = 35.0; ol.distance_fade_length = 10.0
 		(ln as Node3D).add_child(ol)
 	hospital_props()
 	for d in ["Door_L", "Door_R"]:
@@ -327,6 +428,35 @@ func hospital() -> void:
 	for pc in [[-25.25, -33.2, 0.0, Color(0.55, 0.57, 0.6)], [-20.25, -33.2, 0.0, Color(0.18, 0.2, 0.26)], [-12.75, -6.2, PI, Color(1, 1, 1)],
 			[3.25, -33.2, 0.0, Color(0.12, 0.12, 0.13)], [10.75, -6.2, PI, Color(0.7, 0.72, 0.74)], [-30.25, -22.2, 0.0, Color(0.35, 0.12, 0.1)]]:
 		parked_car(HOSP_POS + Vector3(pc[0], -4.6 + 0.02, -pc[1]), pc[2], pc[3])      # staff cars in the garage (model local x, y)
+
+# tree/bush cards: back faces drawn as real faces with flipped normals (double-sided materials turned black on phones)
+func two_sided_cards(mi: MeshInstance3D) -> void:
+	var src: Mesh = mi.mesh
+	var out := ArrayMesh.new()
+	var ov := []
+	for s0 in src.get_surface_count(): ov.append(mi.get_surface_override_material(s0))
+	for s in src.get_surface_count():
+		var nm := String(src.surface_get_material(s).resource_name) if src.surface_get_material(s) else ""
+		var a := src.surface_get_arrays(s)
+		if nm.contains("Card"):
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var c := v.size()
+			var v2 := v.duplicate(); v2.append_array(v)
+			var n2 := n.duplicate(); for k in c: n2.append(-n[k])
+			var uv2 := uv.duplicate(); uv2.append_array(uv)
+			var ix2 := ix.duplicate()
+			for k in range(0, ix.size(), 3): ix2.append_array([ix[k] + c, ix[k + 2] + c, ix[k + 1] + c])
+			a = []; a.resize(Mesh.ARRAY_MAX)
+			a[Mesh.ARRAY_VERTEX] = v2; a[Mesh.ARRAY_NORMAL] = n2; a[Mesh.ARRAY_TEX_UV] = uv2; a[Mesh.ARRAY_INDEX] = ix2
+		else:
+			var keep := []; keep.resize(Mesh.ARRAY_MAX)
+			for key in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]: keep[key] = a[key]
+			a = keep
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(out.get_surface_count() - 1, src.surface_get_material(s))
+	mi.mesh = out
+	for s in out.get_surface_count(): mi.set_surface_override_material(s, ov[s])
 
 # lifts: two doors on each level - garage (-1, staff only), ground (0), first floor (1, staff)
 const LIFT_X := [2.6, 5.4]
@@ -652,6 +782,7 @@ func make_player() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="): char_i = int(a.substr(7))
 		if a == "--fullmap": map_full = true
+		if a == "--route": route_dest = 0; map_sel = 0
 	set_model(CHARS[char_i])
 	player.floor_max_angle = deg_to_rad(52); player.floor_snap_length = 0.45; player.floor_constant_speed = true
 	player.floor_stop_on_slope = true; player.max_slides = 6
@@ -882,6 +1013,7 @@ func _physics_process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
 	barrier_update(dt)
+	route_update(dt)
 	props_update(dt)
 	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
 	var input := joy_vec
@@ -963,6 +1095,7 @@ func _process(dt: float) -> void:
 	spring.spring_length = lerp(spring.spring_length, (7.5 if cam_far else 5.5) if in_car else (4.0 if cam_far else 2.5), 1.0 - exp(-6.0 * dt))
 	spring.position = Vector3(0.0, 0, 0)
 	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full
+	if credits_label: credits_label.visible = not map_full
 	if ui: ui.queue_redraw()
 
 # ------------------------------------------------------------------ touch UI (One State style)
@@ -1053,10 +1186,7 @@ class Hud extends Control:
 			draw_texture_rect_region(m.map_tex, Rect2(r.position + (cl.position - src.position) * k, cl.size * k), cl)
 		var kk := r.size.x / span
 		var to_mini := func(w: Vector3) -> Vector2: return r.position + (map_px(w) - src.position) * kk
-		var near_foot := false
-		for q in m.HOSP_FOOT: if r.grow(200).has_point(to_mini.call(m.HOSP_POS + Vector3(q.get_center().x, 0, -q.get_center().y))): near_foot = true
-		if near_foot:
-			hosp_foot_draw(to_mini, r)
+		route_draw(func(w: Vector2) -> Vector2: return to_mini.call(Vector3(w.x, 0, w.y)), 4.0, r.grow(-2))
 		if m.car and not m.in_car:
 			var cp: Vector2 = to_mini.call(m.car.global_position)
 			if r.has_point(cp): draw_rect(Rect2(cp - Vector2(5, 5), Vector2(10, 10)), Color(0.25, 0.6, 1.0))
@@ -1077,12 +1207,17 @@ class Hud extends Control:
 		var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + m.map_pan) * k
 		draw_texture_rect(m.map_tex, Rect2(o, ts * k), false)
 		var me: Vector3 = m.car.global_position if (m.in_car and m.car) else m.player.global_position
-		hosp_foot_draw(func(w: Vector3) -> Vector2: return o + map_px(w) * k)
 		if ar_font == null: ar_font = load("res://fonts/IBMPlexSansArabic-Bold.ttf")
-		for poi in m.POIS:
-			var pc: Vector2 = o + map_px(poi.pos) * k
-			poi_icon(pc, poi.type, 12.0)
-			if m.map_zoom > 1.6: draw_string(ar_font, pc + Vector2(-46, 34), poi.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+		var dfs := int(clamp(13.0 + m.map_zoom * 2.5, 14.0, 26.0))
+		for dd in m.DISTRICTS:                                          # district names (Latin only)
+			var dp: Vector2 = o + map_px(Vector3(dd[1], 0, dd[2])) * k
+			var tw := f.get_string_size(dd[0], HORIZONTAL_ALIGNMENT_LEFT, -1, dfs).x
+			draw_string(f, dp - Vector2(tw / 2, 0), dd[0], HORIZONTAL_ALIGNMENT_LEFT, -1, dfs, Color(0.75, 0.78, 0.83, 0.75))
+		route_draw(func(w: Vector2) -> Vector2: return o + map_px(Vector3(w.x, 0, w.y)) * k, 6.0)
+		for i in m.POIS.size():
+			var pc: Vector2 = o + map_px(m.POIS[i].pos) * k
+			if i == m.map_sel: draw_circle(pc, 21, Color(1, 1, 1, 0.35))
+			poi_icon(pc, m.POIS[i].type, 12.0)
 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
 		arrow(o + map_px(me) * k, heading(), 14)
 		var bar := 1000.0 if m.map_zoom < 2.5 else (250.0 if m.map_zoom < 6.0 else 100.0)
@@ -1091,8 +1226,60 @@ class Hud extends Control:
 		draw_string(f, Vector2(34, vs.y - 32), ("1 km" if bar >= 1000.0 else "%d m" % int(bar)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		var xc := Vector2(vs.x - 40, 40)
 		draw_circle(xc, 26, Color(0, 0, 0, 0.6)); draw_line(xc + Vector2(-10, -10), xc + Vector2(10, 10), Color.WHITE, 4); draw_line(xc + Vector2(10, -10), xc + Vector2(-10, 10), Color.WHITE, 4)
-		var wkm: float = ts.x * float(m.map_info.mpp) / 1000.0; var hkm: float = ts.y * float(m.map_info.mpp) / 1000.0
-		draw_string(f, Vector2(30, 34), "Tokyo  %.1f km x %.1f km   (drag to move, pinch to zoom)" % [wkm, hkm], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		draw_string(f, Vector2(vs.x - 330, vs.y - 16), "Roads: © OpenStreetMap contributors (ODbL)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.6))
+		legend_draw(); card_draw()
+
+	func route_draw(to_s: Callable, w: float, clip := Rect2()) -> void:
+		if main.route_pts.size() < 2: return
+		var pts := PackedVector2Array()
+		for q in main.route_pts: pts.append(to_s.call(q))
+		if clip.size.x > 0:
+			for i in pts.size() - 1:
+				var a := pts[i]; var b := pts[i + 1]
+				if clip.has_point(a) or clip.has_point(b):
+					draw_line(a.clamp(clip.position, clip.end), b.clamp(clip.position, clip.end), Color(0.66, 0.38, 1.0), w, true)
+			return
+		draw_polyline(pts, Color(0.1, 0.05, 0.2, 0.7), w + 3, true); draw_polyline(pts, Color(0.66, 0.38, 1.0), w, true)
+
+	func legend_draw() -> void:
+		var m = main
+		for row in m.legend_layout():
+			var r: Rect2 = row[0]
+			match row[1]:
+				"head":
+					draw_rect(r, Color(0.06, 0.07, 0.09, 0.9)); draw_rect(r, Color(1, 1, 1, 0.15), false, 1.5)
+					draw_string(ar_font, r.position + Vector2(0, 31), "دليل الخريطة", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 22, Color.WHITE)
+					chevron(r.position + Vector2(26, 23), m.legend_open)
+				"cat":
+					draw_rect(r, Color(0.1, 0.11, 0.14, 0.88))
+					draw_string(ar_font, r.position + Vector2(0, 30), m.MAP_CATS[row[2]], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 20, Color(1, 0.84, 0.35))
+					chevron(r.position + Vector2(26, 22), m.legend_cat_open.get(row[2], false))
+				"item":
+					draw_rect(r, Color(0.14, 0.15, 0.18, 0.85))
+					var list: Array = m.pois_of(row[2]); var kk: int = m.legend_idx.get(row[2], 0)
+					poi_icon(r.position + Vector2(r.size.x - 28, 22), row[2], 11.0)
+					draw_string(ar_font, r.position + Vector2(0, 29), m.POIS[list[0]].name, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 54, 19, Color.WHITE)
+					var fnt := ThemeDB.fallback_font
+					var cx := r.position + Vector2(18, 22)
+					draw_colored_polygon(PackedVector2Array([cx + Vector2(-6, 0), cx + Vector2(5, -8), cx + Vector2(5, 8)]), Color(1, 1, 1, 0.85))
+					draw_string(fnt, r.position + Vector2(30, 30), "%d/%d" % [kk + 1, list.size()], HORIZONTAL_ALIGNMENT_CENTER, 46, 19, Color(1, 1, 1, 0.9))
+					var cy := r.position + Vector2(88, 22)
+					draw_colored_polygon(PackedVector2Array([cy + Vector2(6, 0), cy + Vector2(-5, -8), cy + Vector2(-5, 8)]), Color(1, 1, 1, 0.85))
+
+	func chevron(c: Vector2, open: bool) -> void:
+		var pts := PackedVector2Array([c + Vector2(-7, -3), c + Vector2(0, 4), c + Vector2(7, -3)]) if open else PackedVector2Array([c + Vector2(3, -7), c + Vector2(-4, 0), c + Vector2(3, 7)])
+		draw_polyline(pts, Color.WHITE, 3, true)
+
+	func card_draw() -> void:
+		var m = main
+		if m.map_sel < 0: return
+		var r: Rect2 = m.map_card_rect()
+		draw_rect(r, Color(0.06, 0.07, 0.09, 0.94)); draw_rect(r, Color(1, 1, 1, 0.18), false, 1.5)
+		poi_icon(r.position + Vector2(r.size.x - 34, 32), m.POIS[m.map_sel].type, 13.0)
+		draw_string(ar_font, r.position + Vector2(0, 42), m.POIS[m.map_sel].name, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 62, 24, Color.WHITE)
+		var b: Rect2 = m.map_route_btn(); var on: bool = m.route_dest == m.map_sel
+		draw_rect(b, Color(0.45, 0.25, 0.8) if not on else Color(0.35, 0.35, 0.38))
+		draw_string(ar_font, b.position + Vector2(0, 32), "إلغاء المسار" if on else "تحديد المسار", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 21, Color.WHITE)
 
 	var ar_font: Font = null
 	func lift_menu_draw() -> void:
@@ -1188,21 +1375,21 @@ func btn_pos(n: String) -> Vector2:
 
 func make_ui() -> void:
 	var layer := CanvasLayer.new(); add_child(layer)
-	ui = Hud.new(); ui.main = self; ui.set_anchors_preset(Control.PRESET_FULL_RECT); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui = Hud.new(); ui.main = self; ui.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; ui.set_anchors_preset(Control.PRESET_FULL_RECT); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
-	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
+	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr); credits_label = cr
 
 func _input(e: InputEvent) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			if map_full:
-				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); return
-				map_touch[e.index] = e.position; return
+				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); map_tap.clear(); return
+				map_touch[e.index] = e.position; map_tap[e.index] = [e.position, false]; return
 			if lift_menu:
 				for i in 3:
 					if lift_btn_rect(i).has_point(e.position): lift_go(1 - i); return
@@ -1239,10 +1426,15 @@ func _input(e: InputEvent) -> void:
 				sprint_lock_zone = false
 				joy_id = -1; joy_vec = Vector2.ZERO; sprint = false
 			if e.index == look_id: look_id = -1; look_idle = 0.0
+			if map_full and map_tap.has(e.index):
+				if not map_tap[e.index][1] and map_touch.size() == 1: map_tap_at(e.position)
+				map_tap.erase(e.index)
 			car_held.erase(e.index); map_touch.erase(e.index)
 	elif e is InputEventScreenDrag:
 		if map_full and map_touch.has(e.index):
 			var prev: Vector2 = map_touch[e.index]
+			if map_tap.has(e.index) and (e.position as Vector2).distance_to(map_tap[e.index][0]) > 14.0: map_tap[e.index][1] = true
+			if map_touch.size() >= 2: for ti in map_tap: map_tap[ti][1] = true
 			if map_touch.size() >= 2:
 				var other: Vector2 = map_touch[map_touch.keys().filter(func(k): return k != e.index)[0]]
 				var d0 := prev.distance_to(other); var d1 := (e.position as Vector2).distance_to(other)
@@ -1280,6 +1472,17 @@ func _shot_tick() -> void:
 		if a == "--walk": joy_vec = Vector2(0, -1)
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	if "--probe" in args and _frames == 30:          # test hook: find holes in ground collision around the hospital
+		var sp2 := get_world_3d().direct_space_state
+		var holes := 0
+		for gx in range(-700, 701, 3):
+			for gz in range(-700, 701, 3):
+				var p0 := Vector3(gx, 400, gz)
+				var h := sp2.intersect_ray(PhysicsRayQueryParameters3D.create(p0, p0 - Vector3(0, 900, 0)))
+				if not h:
+					holes += 1; print("HOLE ", gx, " ", gz)
+		print("HOLES ", holes); get_tree().quit()
+	if "--probe" in args: _frames += 1; return
 	if "--trace" in args:
 		_frames += 1
 		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " floor=", player.is_on_floor(), " model_y=", model.position.y)
