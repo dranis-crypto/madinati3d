@@ -234,12 +234,15 @@ func legend_layout() -> Array:
 	return rows
 
 func map_center_on(w: Vector3) -> void:
-	map_zoom = max(map_zoom, 4.0)
-	map_pan = ui.map_px(w) - map_tex.get_size() / 2 - Vector2(0, 0)
+	map_zoom = max(map_zoom, 3.0)
+	map_pan = ui.map_px(w) - map_tex.get_size() / 2
 
 func map_card_rect() -> Rect2:
 	var vs := get_viewport().get_visible_rect().size
-	return Rect2(vs.x / 2 - 230, vs.y - 150, 460, 120)
+	return Rect2(20, vs.y - 160, 400, 124)
+
+func map_close_rect() -> Rect2:
+	return Rect2(20, 20, 56, 56)
 
 func map_route_btn() -> Rect2:
 	var r := map_card_rect(); return Rect2(r.position.x + 20, r.position.y + 62, r.size.x - 40, 46)
@@ -781,7 +784,7 @@ func make_player() -> void:
 	add_child(player)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="): char_i = int(a.substr(7))
-		if a == "--fullmap": map_full = true
+		if a == "--fullmap": map_full = true; map_zoom = 3.0
 		if a == "--route": route_dest = 0; map_sel = 0
 	set_model(CHARS[char_i])
 	player.floor_max_angle = deg_to_rad(52); player.floor_snap_length = 0.45; player.floor_constant_speed = true
@@ -1201,14 +1204,15 @@ class Hud extends Control:
 
 	func full_map() -> void:
 		var m = main; var vs := size; var f := ThemeDB.fallback_font
-		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.05, 0.06, 0.08, 0.92))
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.07, 0.07, 0.08))
 		var ts: Vector2 = m.map_tex.get_size(); var k: float = m.map_fit() * m.map_zoom
-		m.map_pan = m.map_pan.clamp(-ts / 2, ts / 2)
-		var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + m.map_pan) * k
+		var hv: Vector2 = vs / (2.0 * k)
+		m.map_pan = Vector2(clamp(m.map_pan.x, -ts.x / 2 + hv.x, ts.x / 2 - hv.x), clamp(m.map_pan.y, -ts.y / 2 + hv.y, ts.y / 2 - hv.y))
+		var o: Vector2 = vs / 2 - (ts / 2 + m.map_pan) * k
 		draw_texture_rect(m.map_tex, Rect2(o, ts * k), false)
 		var me: Vector3 = m.car.global_position if (m.in_car and m.car) else m.player.global_position
 		if ar_font == null: ar_font = load("res://fonts/IBMPlexSansArabic-Bold.ttf")
-		var dfs := int(clamp(13.0 + m.map_zoom * 2.5, 14.0, 26.0))
+		var dfs := int(clamp(14.0 + m.map_zoom * 1.5, 16.0, 30.0))
 		for dd in m.DISTRICTS:                                          # district names (Latin only)
 			var dp: Vector2 = o + map_px(Vector3(dd[1], 0, dd[2])) * k
 			var tw := f.get_string_size(dd[0], HORIZONTAL_ALIGNMENT_LEFT, -1, dfs).x
@@ -1220,15 +1224,21 @@ class Hud extends Control:
 			poi_icon(pc, m.POIS[i].type, 12.0)
 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
 		arrow(o + map_px(me) * k, heading(), 14)
-		var bar := 1000.0 if m.map_zoom < 2.5 else (250.0 if m.map_zoom < 6.0 else 100.0)
+		var bar := 1000.0 if k < 0.35 else (500.0 if k < 0.7 else (200.0 if k < 1.8 else 100.0))
 		var km := bar / float(m.map_info.mpp) * k
-		draw_line(Vector2(30, vs.y - 24), Vector2(30 + km, vs.y - 24), Color.WHITE, 4)
-		draw_string(f, Vector2(34, vs.y - 32), ("1 km" if bar >= 1000.0 else "%d m" % int(bar)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
-		var xc := Vector2(vs.x - 40, 40)
-		draw_circle(xc, 26, Color(0, 0, 0, 0.6)); draw_line(xc + Vector2(-10, -10), xc + Vector2(10, 10), Color.WHITE, 4); draw_line(xc + Vector2(10, -10), xc + Vector2(-10, 10), Color.WHITE, 4)
-		draw_string(f, Vector2(vs.x - 330, vs.y - 16), "Roads: © OpenStreetMap contributors (ODbL)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.6))
+		var sb0 := Vector2(vs.x / 2 - km / 2, vs.y - 22)
+		draw_line(sb0 + Vector2(1, 1), sb0 + Vector2(km + 1, 1), Color(0, 0, 0, 0.6), 4); draw_line(sb0, sb0 + Vector2(km, 0), Color.WHITE, 3)
+		draw_string(f, sb0 + Vector2(0, -8), ("1 km" if bar >= 1000.0 else "%d m" % int(bar)), HORIZONTAL_ALIGNMENT_CENTER, km, 15, Color.WHITE)
+		var xr: Rect2 = m.map_close_rect()                         # close button
+		if poi_box2 == null: poi_box2 = StyleBoxFlat.new(); poi_box2.set_corner_radius_all(10); poi_box2.anti_aliasing = true
+		poi_box2.bg_color = Color(0.78, 0.16, 0.18, 0.95); draw_style_box(poi_box2, xr)
+		var xc := xr.get_center()
+		draw_line(xc + Vector2(-10, -10), xc + Vector2(10, 10), Color.WHITE, 4); draw_line(xc + Vector2(10, -10), xc + Vector2(-10, 10), Color.WHITE, 4)
+		draw_string(f, Vector2(vs.x - 300, vs.y - 10), "Roads: © OpenStreetMap contributors (ODbL)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.55))
 		legend_draw(); card_draw()
 
+	var poi_box2: StyleBoxFlat = null
+	var panel_box: StyleBoxFlat = null
 	func route_draw(to_s: Callable, w: float, clip := Rect2()) -> void:
 		if main.route_pts.size() < 2: return
 		var pts := PackedVector2Array()
@@ -1243,19 +1253,23 @@ class Hud extends Control:
 
 	func legend_draw() -> void:
 		var m = main
-		for row in m.legend_layout():
+		var rows: Array = m.legend_layout()
+		if panel_box == null: panel_box = StyleBoxFlat.new(); panel_box.set_corner_radius_all(14); panel_box.anti_aliasing = true; panel_box.bg_color = Color(0.05, 0.05, 0.06, 0.78)
+		var last: Rect2 = rows[-1][0]
+		draw_style_box(panel_box, Rect2(rows[0][0].position - Vector2(10, 10), Vector2(rows[0][0].size.x + 20, last.end.y - rows[0][0].position.y + 20)))
+		for row in rows:
 			var r: Rect2 = row[0]
 			match row[1]:
 				"head":
-					draw_rect(r, Color(0.06, 0.07, 0.09, 0.9)); draw_rect(r, Color(1, 1, 1, 0.15), false, 1.5)
+					pass
 					draw_string(ar_font, r.position + Vector2(0, 31), "دليل الخريطة", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 22, Color.WHITE)
 					chevron(r.position + Vector2(26, 23), m.legend_open)
 				"cat":
-					draw_rect(r, Color(0.1, 0.11, 0.14, 0.88))
+					draw_line(r.position + Vector2(8, 0), r.position + Vector2(r.size.x - 8, 0), Color(1, 1, 1, 0.08), 1)
 					draw_string(ar_font, r.position + Vector2(0, 30), m.MAP_CATS[row[2]], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 20, Color(1, 0.84, 0.35))
 					chevron(r.position + Vector2(26, 22), m.legend_cat_open.get(row[2], false))
 				"item":
-					draw_rect(r, Color(0.14, 0.15, 0.18, 0.85))
+					draw_rect(r, Color(1, 1, 1, 0.04))
 					var list: Array = m.pois_of(row[2]); var kk: int = m.legend_idx.get(row[2], 0)
 					poi_icon(r.position + Vector2(r.size.x - 28, 22), row[2], 11.0)
 					draw_string(ar_font, r.position + Vector2(0, 29), m.POIS[list[0]].name, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 54, 19, Color.WHITE)
@@ -1274,11 +1288,12 @@ class Hud extends Control:
 		var m = main
 		if m.map_sel < 0: return
 		var r: Rect2 = m.map_card_rect()
-		draw_rect(r, Color(0.06, 0.07, 0.09, 0.94)); draw_rect(r, Color(1, 1, 1, 0.18), false, 1.5)
+		if panel_box == null: return
+		draw_style_box(panel_box, r)
 		poi_icon(r.position + Vector2(r.size.x - 34, 32), m.POIS[m.map_sel].type, 13.0)
 		draw_string(ar_font, r.position + Vector2(0, 42), m.POIS[m.map_sel].name, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 62, 24, Color.WHITE)
 		var b: Rect2 = m.map_route_btn(); var on: bool = m.route_dest == m.map_sel
-		draw_rect(b, Color(0.45, 0.25, 0.8) if not on else Color(0.35, 0.35, 0.38))
+		poi_box2.bg_color = Color(0.5, 0.3, 0.88) if not on else Color(0.35, 0.35, 0.38); draw_style_box(poi_box2, b)
 		draw_string(ar_font, b.position + Vector2(0, 32), "إلغاء المسار" if on else "تحديد المسار", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 21, Color.WHITE)
 
 	var ar_font: Font = null
@@ -1347,7 +1362,7 @@ class Hud extends Control:
 
 func map_fit() -> float:
 	var vs := get_viewport().get_visible_rect().size; var ts: Vector2 = map_tex.get_size()
-	return min((vs.x - 60) / ts.x, (vs.y - 90) / ts.y)
+	return max(vs.x / ts.x, vs.y / ts.y)          # the map covers the whole screen
 
 func joy_base() -> Vector2:
 	if joy_id >= 0: return joy_origin
@@ -1388,14 +1403,16 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			if map_full:
-				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); map_tap.clear(); return
+				if map_close_rect().grow(8).has_point(e.position): map_full = false; map_touch.clear(); map_tap.clear(); return
 				map_touch[e.index] = e.position; map_tap[e.index] = [e.position, false]; return
 			if lift_menu:
 				for i in 3:
 					if lift_btn_rect(i).has_point(e.position): lift_go(1 - i); return
 				lift_menu = false; return
 			if map_tex and MAP_RECT.has_point(e.position):
-				map_full = true; map_zoom = 1.0; map_pan = Vector2.ZERO; return
+				map_full = true; map_zoom = 3.0; map_sel = -1
+				var me0: Vector3 = car.global_position if (in_car and car) else player.global_position
+				map_pan = ui.map_px(me0) - map_tex.get_size() / 2; return
 			if in_car:
 				for b in ["c_left", "c_right", "c_gas", "c_brake"]:
 					if e.position.distance_to(btn_pos(b)) < 75: car_held[e.index] = b; return
@@ -1438,7 +1455,7 @@ func _input(e: InputEvent) -> void:
 			if map_touch.size() >= 2:
 				var other: Vector2 = map_touch[map_touch.keys().filter(func(k): return k != e.index)[0]]
 				var d0 := prev.distance_to(other); var d1 := (e.position as Vector2).distance_to(other)
-				if d0 > 10.0: map_zoom = clamp(map_zoom * d1 / d0, 1.0, 8.0)
+				if d0 > 10.0: map_zoom = clamp(map_zoom * d1 / d0, 1.0, 9.0)
 			else:
 				map_pan -= (e.position - prev) / (map_fit() * map_zoom)
 			map_touch[e.index] = e.position

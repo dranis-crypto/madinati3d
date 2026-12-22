@@ -1,10 +1,10 @@
 # bake the in-game map texture (roads + water only, no buildings) and the routing graph, from the city-plan data
 import sys, json, math
 src = open('/home/claude/agents/design/tools/map_mock.py').read().split('# ---- full map')[0]
-src = src.replace("for a in BJ['areas']:", "for a in []:").replace("if j['control'] == 'roundabout':", "if False:")   # only what exists in the game now: roads + water
+src = src.replace("for a in BJ['areas']:", "for a in []:").replace("if j['control'] == 'roundabout':", "if False:").replace("b = band(k)", "b = 2")   # only what exists in the game now: roads + water
 g = {'__name__': 'mm'}; exec(src, g)
 render = g['render']; R = g['R']
-X0, Z0, MPP = -1823.611328125, -1445.0078125, 1.25
+X0, Z0, MPP = -1823.611328125, -1445.0078125, 1.0
 W, H = int(2363 * 1.5 / MPP), int(1962 * 1.5 / MPP)
 cx, cz = X0 + W * MPP / 2, Z0 + H * MPP / 2
 im, n = render(W, H, cx, cz, 1 / MPP, ss=2, tiers=(), labels=False)
