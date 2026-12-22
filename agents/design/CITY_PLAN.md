@@ -1,300 +1,517 @@
-# Madinati3D – City Plan v1 (whole-map redesign)
+# Madinati3D – City Plan v2 (whole-map redesign, owner revisions applied)
 
 Author: level/map design agent (working as level designer, art director, game designer and UX designer together) · 2026-12-22 · Status: **plan + data only. No game file was changed.** The main assistant applies it step by step after the owner approves.
 
-This plan replaces the earlier `PLAN.md` (that one put every public place south of the hospital; the owner rejected that clustering).
+**Changes since v1**
+* **Highways:** real expressway network with interchanges, elevated decks and ramps, plus a designed cloverleaf, a riverside expressway, a "West Ring" that closes the loop, curvy Hyde Park drives, and 5 central roundabouts.
+* **Map legend:** in Arabic.
+* **Building programme:** fewer, purposeful places, ~1,300 homes as villas / mansions / low-rise, and gardens on the freed land.
+
+The earlier `PLAN.md` (everything clustered south of the hospital) is obsolete.
 
 ## Deliverables (all in `/home/claude/agents/design/`)
 
 | file | content |
 |---|---|
 | `CITY_PLAN.md` | this document |
-| `roads.json` | **3,743 road segments + 1,457 junctions**, Godot world coords. Each road has class, width, lanes, sidewalk, parking, median, one-way flag, speed and the measured real gap; each junction has its control type. Derived from OpenStreetMap (attribution inside the file). |
-| `buildings.json` | **3,938 functional buildings** (id, district, type, name, name_ar, footprint, icon_pos, area, floors, height, frontage, tier, interior) plus `areas` (parks/plaza) and the type table |
-| `buildings_deleted.json` | **5,580 PLATEAU buildings to delete**, each with its source id (`<mesh tile>:<OBJ material>`) and the reason |
-| `district_map.png` | district map: colour per district, kept vs new buildings, roads, roundabouts, parks |
-| `buildings_keep_delete.png` | keep (grey) / new (green) / delete (red, orange, magenta) |
-| `map_mock_full.png` | full map, whole city on a 1280×720 phone screen, in the new style |
-| `map_mock_full_zoom.png` | full map zoomed to street level (1.6 px/m, every building icon visible) |
-| `map_mock_mini.png`, `map_mock_mini_soho.png` | minimap (230 px = 420 m, drawn at 2×) at spawn and in Soho |
-| `icons_all.png`, `map_icons_atlas.png` + `.json` | the 50-icon set; the atlas (64 px cells) is ready to load in Godot |
+| `roads.json` | **3,894 road segments, 1,464 junctions, 15 interchanges, 9 ramp terminals**, Godot coords. Expressway, ramp and park-road points are `[x, z, h]` (h = deck height above terrain, negative = tunnel). OSM attribution inside. |
+| `buildings.json` | **2,027 functional buildings** (id, district, type, name, name_ar, footprint, plot, icon_pos, area, floors, height, frontage, tier, interior), the type table with Arabic names, `areas` (parks, plaza, 1,716 gardens), `road_changes` |
+| `buildings_deleted.json` | **6,966 PLATEAU buildings to delete** (source id `<tile>:<OBJ material>` + reason) |
+| `district_map.png` | districts, kept / rebuilt / new buildings, garden plots, expressways, roundabouts |
+| `buildings_keep_delete.png` | grey kept · blue PLATEAU plot rebuilt as low-rise · green new · red/orange/magenta deleted · dark green gardens |
+| `map_highways.png` | expressway network by level, ramps, interchanges, roundabouts, park drives, with zoomed insets of the cloverleaf and a central roundabout |
+| `map_mock_full.png` | full map, overview zoom, new style |
+| `map_mock_full_legend.png` | full map with the **Arabic accordion legend panel** (all categories collapsed, search box, show/hide switches) |
+| `map_legend_open.png` | the panel with "الوظائف" expanded and an item tapped: map centred and highlighted, info card with a GPS button |
+| `map_mock_full_zoom.png` | street-level zoom over the R1/E1/E6 junction and the river (elevated decks over streets and water) |
+| `map_mock_mini.png`, `map_mock_mini_soho.png` | minimap (230 px = 420 m, drawn at 2×) |
+| `map_legend_ar.png` | complete Arabic legend: every road style and every building type with its Arabic name |
+| `icons_all.png`, `map_icons_atlas.png` + `.json` | the final 34-icon set and the atlas (64 px cells) for Godot |
+| `hospital_area.png` | the hospital's surroundings: front avenue, east street, back street, gate, new staff ramp |
 | `ref_osm_overlay.png` | OSM roads over the PLATEAU buildings (alignment check) |
-| `tools/` | every script used (OSM download parse, PLATEAU building parse, roads, city pipeline, icons, mock-ups). Re-run order: `osm_parse.py → osm_water.py → bldg_parse.py → roads_build.py → city.py → atlas.py → map_mock.py → district_map.py` |
-| `osm/` | raw OSM tiles (12 × OSM API `map` calls) and intermediate files |
+| `tools/` | all scripts. Re-run order: `osm_parse → osm_water → bldg_parse → roads_build → city → highways → program → hospital_fix → atlas → map_mock → highway_map → district_map → hospital_area` (`city.py`, `highways.py` and `program.py` each read the previous stage's saved copy in `osm/`) |
 
 ---
 
-## 0. Assumptions (instead of questions)
+## 0. Assumptions
 
-1. **Playable area = the whole ground rectangle** that already exists in the game: Godot x −1700…1690, z −1395…1375 (3.4 × 2.8 km, nine `g*.glb` tiles). PLATEAU only has buildings in the middle; the empty parts (palace grounds, the north-east, east of the river) become new districts.
-2. **Georeference.** PLATEAU EPSG:6677 with origin (−5841.84, −35602.87) (`/home/claude/plateau/origin.json`). Godot (0,0) = **35.67908 N, 139.76880 E**, the Yaesu side of Tokyo Station. The rectangle spans 35.6656–35.6921 N, 139.7487–139.7878 E (mesh 533946xx).
-3. **Real road network, real city shape, fictional identity.** We keep the real street pattern because it fits the PLATEAU gaps exactly. All names are fictional foreign-city/district names. No Japanese, Algerian, political or brand names.
-4. **Owner's latest rules apply:** district names in Latin script only on the map, buildings have **no text on the map** (icons only), icons spread over the whole map by district character, and unique services sit where they make sense.
-5. **Water** comes from OSM (moats, Nihonbashi/Kamejima rivers, Sumida). In-game it can start as a flat dark plane over the DEM; the map shows it from day one.
-6. **Phone budget is the hard constraint.** Everything below is phased so that the base APK shrinks (perf report: 191 MB → ~50–80 MB) and districts arrive as downloadable packs.
+1. **Playable area = the whole ground rectangle** already in the game: Godot x −1700…1690, z −1395…1375 (3.4 × 2.8 km).
+2. **Georeference.** PLATEAU EPSG:6677 origin (−5841.84, −35602.87) → Godot (0,0) = **35.67908 N, 139.76880 E** (the Yaesu side of Tokyo Station). Area 35.6656–35.6921 N, 139.7487–139.7878 E (mesh 533946xx).
+3. **Real street and expressway network, fictional identity.**
+   * District names are foreign city/district names, **Latin script only on the map**.
+   * Buildings have **no text on the map**, icons only.
+   * No Japanese, Algerian, political or brand names.
+4. **Owner's programme is binding.** Where the owner gave a number I used it. Where he gave a range I picked the value shown in §2.
+5. **Phone budget is the hard constraint.** The base APK shrinks and districts become downloadable packs (perf report).
 
 ---
 
-## 1. Districts (Latin names only)
+## 1. Districts
 
-Image: **`district_map.png`**. Polygons are in `tools/districts.py` (Godot x,z).
+Image: `district_map.png`. Polygons and label points: `tools/districts.py`.
 
-| District | Real area it sits on | Character / identity | Bldgs (kept + new) | Signature places |
+| District | Real area | Character | Bldgs |
+|---|---|---|---|
+| **Manhattan** | Marunouchi / Otemachi | Downtown: City Hall, Police HQ, the bank, post office, Central Station, office towers, villas/mansions on the park edge | 109 |
+| **Midtown** | Yaesu | Civic centre and **spawn**: Central Plaza, hospital, Station Gardens (old tracks), fire station, taxi company, bus terminal, multi-storey car park | 177 |
+| **Soho** | Nihonbashi | Commercial: 4 shops, 3 clothes shops, offices, low-rise homes, the E1/E6/R1 junction over the river | 212 |
+| **Mayfair** | Ginza / Kyobashi | Shopping avenue: 4 shops, 3 clothes shops, cinema, offices, R1 in an open cut | 293 |
+| **Montmartre** | Hatchobori / Kayabacho | Low-rise homes (280), schools, mosque, barbers, a central roundabout | 297 |
+| **Brooklyn** | North-east (new) | Residential: villas, mansions, low-rise, 3 fuel stations, 2 mosques, 2 schools | 474 |
+| **Chelsea** | Shimbashi / Hibiya side | Villas and mansions next to Hyde Park, offices; the **West Ring** viaduct | 312 |
+| **Marina** | Tsukiji riverside | Waterfront villas, fish market, low-rise | 81 |
+| **Docklands** | East bank + Tsukishima | Port, 5 job sites (3 warehouses, 2 factories), truck depot, mechanic, 2 car dealers, **Riverside Expressway + cloverleaf**; freed land becomes yards/gardens | 71 |
+| **Hyde Park** | Palace grounds + moats | Park, lakes, **stadium**, curvy scenic drives | 3 |
+
+**Player flow:**
+* **Spawn** is in Central Plaza, with the hospital and Central Station's façade in view.
+* **Expressways** wrap the centre as a ring (R1 + West Ring), with spurs E1, E5, E6, E9 and the Riverside Expressway. Every district is 1–3 minutes away by expressway.
+* **Landmarks for orientation:** Manhattan towers, the station dome, the stacked junction over the Soho river, the Mayfair cinema avenue, the Docklands cloverleaf and port, and the Hyde Park stadium.
+* **Everyday services in every district:**
+  * fuel: 11 in 7 districts
+  * ATMs: 15, max 2 per district
+  * parking lots: 34
+  * shops: 18 in 9 districts
+* **Rare and unique places** (bank, City Hall, Police HQ, post office, mechanic, car dealers, port, stadium, cinema, gym) give players reasons to cross the map.
+
+---
+
+## 2. Buildings (owner's programme)
+
+### 2.1 Counts table (final, from `buildings.json`)
+
+| Type | Arabic (legend / UI) | Count | Where | Interior |
 |---|---|---|---|---|
-| **Manhattan** | Marunouchi / Otemachi (west of the station) | Downtown: glass towers, government, banks. Wide boulevards, strict grid | 137 (94 + 43) | **City Hall**, **Police Headquarters**, **Central Station** (the red-brick station building, kept), 6 banks, hotels, parking garages |
-| **Midtown** | Yaesu / station east side | Civic centre and **spawn**: Central Plaza, hospital, linear park on the old tracks | 242 (178 + 64) | **City Hospital** (done), Central Plaza, Station Gardens, fire station, police station, bus terminal, supermarket |
-| **Soho** | Nihonbashi | Old commercial quarter: shops, restaurants, a mall, along the river | 311 (227 + 84) | Mall, 7 clothes shops, jewellers, electronics, cafés/restaurants |
-| **Mayfair** | Ginza / Kyobashi | Luxury shopping avenue, hotels, cinema | 705 (493 + 212) | Jewellers, boutiques, mall, cinema, hotels, banks |
-| **Montmartre** | Hatchobori / Kayabacho | Mixed residential: small shops, bakeries, cafés, schools | 419 (299 + 120) | Mosque, 2 schools, bakeries, cafés, neighbourhood supermarket |
-| **Brooklyn** | North-east (empty in PLATEAU; real street grid) | New residential district: apartment blocks with shops below | 772 (62 + 710) | 2 mosques, schools, 2 supermarkets, 3 fuel stations, fire station, clinic |
-| **Chelsea** | Shimbashi / Hibiya side (south-west) | Hotels, offices and apartments, calm leisure (no nightlife) | 703 (399 + 304) | Hotels, cinema, restaurants |
-| **Marina** | Tsukiji / Shintomi riverside | Waterfront apartments and leisure | 245 (158 + 87) | Fish market, riverside restaurants |
-| **Docklands** | East bank of the river + Tsukishima | Industrial, port, logistics, **car trade** | 396 (126 + 270) | Port, 3 car dealers, 4 mechanics, truck depots, car washes, 3 fuel stations |
-| **Hyde Park** | Palace grounds + moats (no PLATEAU buildings) | Big green park with water, sports | 8 pavilions | **Stadium**, park cafés, park police post |
+| hospital | مستشفى | 1 | Midtown | done |
+| police_hq | مقر الشرطة | 1 | Manhattan | **yes** |
+| city_hall | دار المدينة | 1 | Manhattan | **yes** |
+| fire_station | مركز الحماية المدنية | 1 | Midtown | later |
+| post_office | مكتب البريد (job: parcel delivery) | 1 | Manhattan | **yes** |
+| bank | البنك | 1 | Manhattan | **yes** |
+| atm | صراف آلي | 15 | max 2 per district | – |
+| **shop** (generic, sells everything) | متجر | **18** | Soho 4, Mayfair 4, Midtown 2, Montmartre 2, Brooklyn 2, Manhattan 1, Chelsea 1, Marina 1, Docklands 1 | **yes** (1 template for all) |
+| **clothes** (+ shoes + jewellery) | متجر ملابس | **7** | Soho 3, Mayfair 3, Midtown 1 | **yes** (1 template) |
+| fuel | محطة وقود | 11 | Brooklyn 3, Docklands 3, and one each in Manhattan, Midtown, Soho, Mayfair, Chelsea | **yes** (kiosk template) |
+| parking (surface lots) | موقف سيارات | 34 | every district | – |
+| parking_garage (multi-storey) | حظيرة سيارات متعددة الطوابق | 1 | Midtown | – |
+| mechanic (job) | ميكانيك | 1 | Docklands, by the cloverleaf | **yes** |
+| car_dealer (showroom) | معرض سيارات | 2 | Docklands | **yes** |
+| taxi (job / depot) | شركة سيارات الأجرة | 1 | Midtown | later |
+| truck_depot (job) | مستودع الشاحنات | 1 | Docklands | later |
+| warehouse (job site) | مستودع | 3 | Docklands | later |
+| factory (job site) | مصنع | 2 | Docklands | later |
+| gym | قاعة رياضة | 1 | Manhattan | later |
+| cinema | سينما | 1 | Mayfair | later |
+| central_station | المحطة المركزية | 1 | Manhattan / Midtown edge | later |
+| bus_terminal | محطة الحافلات | 1 | Midtown | – |
+| port | الميناء | 1 | Docklands | – |
+| stadium | الملعب | 1 | Hyde Park | – |
+| fish_market | سوق السمك | 1 | Marina | later |
+| mosque | مسجد | 3 | Montmartre 1, Brooklyn 2 | later |
+| school | مدرسة | 5 | Montmartre 2, Brooklyn 2, Marina 1 | later |
+| barber | حلاق | 8 | Montmartre 3, Brooklyn 3, Soho 2 | later |
+| real_estate | وكالة عقارية | 4 | Brooklyn 2, Montmartre 1, Mayfair 1 | later |
+| **mansion** (palace, garden + wall) | قصر بحديقة وسور | **60** | Chelsea 26, Brooklyn 22, Manhattan 9, Marina 3: near Hyde Park and the waterfront | shared home |
+| **villa** | فيلا | **330** | Brooklyn 150, Chelsea 125, Marina 21, Docklands 20, Manhattan 14 | shared home |
+| **low-rise** (2–4 floors) | عمارة صغيرة | **910** | Montmartre 280, Brooklyn 280, Mayfair 120, Soho 80, Chelsea 78, Marina 50, Docklands 30, Midtown 20 | shared home |
+| office | مكاتب | 440 | Mayfair, Midtown, Soho, Chelsea, Manhattan (2 removed east of the hospital for the new east street) | – |
+| office_tower | برج مكاتب | 158 | Manhattan 53, Chelsea 37, Midtown/Soho 21 each, Mayfair 20 | – |
+| **Total** | | **2,027** | residential **1,300**, offices 598, places/services 129 | |
 
-**Player flow (level-design view):**
-* **Spawn → Central Plaza (Midtown).** Two landmarks are in sight right away: the hospital to the north and Central Station's façade to the west across the new Station Gardens. The gold boulevards leading out of the plaza tell the player "this way to the rest of the city".
-* **Landmark per district** so players can orient without text: Manhattan towers + City Hall, the Station dome, the Soho mall by the river, the Mayfair cinema/shopping avenue, the Brooklyn stadium-style apartment blocks and mosques, Docklands cranes and port, the Hyde Park stadium and lakes.
-* **Distances:** Midtown → any district edge is 400–1,200 m (1–3 min by car on boulevards). Everyday services (fuel, parking, ATM, café, convenience) are in every district, so no player has to cross the map for basics. Rare services (car dealer, port, stadium, City Hall) are reasons to travel.
-* **Roleplay loops by district:** police patrols downtown and in Mayfair (jewellers and banks are robbery targets); EMS runs from Midtown; mechanics and tow trucks work out of Docklands; delivery drivers move between the Soho/Mayfair shops and the Brooklyn homes.
+**Deleted types (owner):** clinics, pharmacies, the 7 district police stations (only the HQ stays), hotels, car washes, electronics, jewellery shops, malls, bakeries, cafés, restaurants, fast food, supermarkets, convenience stores and shoe shops.
+* Supermarket, convenience, electronics, bakery, café, restaurant and fast food are merged into **shop / متجر**.
+* Shoes and jewellery are sold in the **clothes shop / متجر ملابس**.
 
----
+**Offices (not specified by the owner).** I kept 600, down from 947: the tallest PLATEAU buildings in the business districts, weighted Manhattan > Midtown > Soho > Mayfair > Chelsea. This keeps the downtown skyline without overfilling. Mid-rise PLATEAU buildings in residential areas were either rebuilt as low-rise or removed.
 
-## 2. Buildings: what is kept, deleted and built
+**How the residential mix was placed:**
+* **Mansions:** 2–3 adjacent new lots merged into one plot (≥ 1,800 m²), chosen by distance to Hyde Park or to water. The house is ~34 × 22 m in a walled garden. `plot` = garden outline, `walls: true`.
+* **Villas:** single lots of 350–2,200 m² near the park or water, house ~15 × 12 m, walled garden plot.
+* **Low-rise:** street-front plots first. **716 of them are PLATEAU plots whose Japanese building is deleted and rebuilt** as a new 2–4-floor building on the same plot (`action: "replace"`), which keeps the streets lined. The rest are new lots.
+* **Freed land:** **1,716 garden / open-space areas** (`areas`, type `garden`): courtyards, villa gardens, pocket parks and Docklands yards.
 
-Image: **`buildings_keep_delete.png`**. Rules are in `tools/city.py`. Each PLATEAU building is one material block in the LOD2 OBJ files: **7,635 buildings**.
+### 2.2 What happens to the Japanese buildings
 
-| Decision | Rule | Count |
-|---|---|---|
-| **Keep** | footprint ≥ 200 m², height ≥ 3.5 m, compact shape, not on a road. They get our facades (the game already replaces PLATEAU textures, so no Japanese signage remains) | **2,036** |
-| Delete – small (replaced by infill) | footprint < 200 m² and < 45 m tall (Tokyo "pencil" buildings 4–8 m wide; impossible to give each a function and a door) | 4,045 |
-| Delete – tiny | < 40 m² or < 3.5 m tall (kiosks, sheds, canopies) | 1,362 |
-| Delete – blocks road | > 8 % of the footprint on the carriageway | 129 |
-| Delete – rail / viaduct | elongation > 6 and < 30 m tall: Tokyo Station platforms and the elevated tracks. The station building itself (`53394611:tkjp200019`) is **kept** | 31 |
-| Delete – odd shape | roof/hull < 0.45 and < 40 m tall | 13 |
-| **New – infill** | the land freed by small buildings, minus the widened road corridor (target width + sidewalks), cut into ~800–1,600 m² lots (k-means) | ~1,200 |
-| **New – lots on empty land** | Brooklyn, Docklands, Chelsea-west and Marina blocks between the real OSM streets, ~900 m² (housing) to ~2,600 m² (warehouses) | ~700 |
-| New – designed | hospital (done), stadium, 7 Hyde Park pavilions | 9 |
+Of the 7,635 PLATEAU buildings (one OBJ material block = one building):
+* **650 kept** and used.
+* **6,966 deleted** (incl. 2 for the hospital's east street):
 
-Deletions per tile (total / delete / keep): b00 1179/878/293 · b01 2201/1600/601 · b02 1508/1225/282 · b10 12/0/4 · b11 927/632/293 · b12 1025/748/277 · b20 27/6/21 · b21 546/346/200 · b22 210/145/65. No tile is deleted whole; tiles b10 and b20 are almost empty anyway (palace and river side).
+  | reason | count |
+  |---|---|
+  | small, replaced by infill | 4,045 |
+  | tiny | 1,362 |
+  | **rebuilt as low-rise** | 716 |
+  | **programme reduction** (no purpose any more) | 628 |
+  | blocks a road | 129 |
+  | under the West Ring viaduct | 33 |
+  | rail platforms / viaduct | 31 |
+  | odd shape | 13 |
+  | central roundabouts | 7 |
 
-**Result: 3,938 functional buildings.** Each has one type:
+* The remaining ~19 are minor leftovers; keep them as scenery or delete them in the same pass.
 
-* **Housing and workplaces (tier 3):** mixed (shops below, flats above) 1,241 · apartment 1,125 · office 804 · warehouse 223 · office tower 143 · factory 58 · apartment tower 10.
-* **Services, shops and places (tiers 1–2):** 257 places, spread by district (the full list is in `buildings.json`):
-  * cafés 40, parking lots 35, restaurants 26, ATMs 19, banks 18, convenience 17, clothes 17, fast food 16, pharmacies 13, hotels 13, parking garages 13
-  * **fuel 11** (Brooklyn 3, Docklands 3, and one each in Chelsea, Manhattan, Mayfair, Midtown and Soho; all on boulevards/avenues, all on new open lots)
-  * gyms 8, barbers 8, **police 7 + HQ**, bakeries 7, supermarkets 6, schools 5, shoes 5, jewellers 5, electronics 5, clinics 4, real estate 4, **mechanics 4**, car washes 3, mosques 3, **fire stations 3**, **car dealers 3**
-  * post offices 2, cinemas 2, truck depots 2, taxi ranks 2, malls 2, plus City Hall, Police HQ, Central Station, bus terminal, port, fish market, stadium and the hospital.
-* **Placement method:** per-district quotas (e.g. Docklands gets car dealers, mechanics and truck depots; Mayfair gets jewellers, boutiques and hotels). Each quota picks the best-fitting building by frontage road class, size and **minimum spacing between places of the same type** (e.g. 400 m between fuel stations in Brooklyn), so places are spread out, not clustered.
-* **Names:** public places get a type + foreign city name (e.g. "Cafe Vienna", `مقهى فيينا`); homes and offices get a numbered name ("Apartment Brooklyn 12", `عمارة سكنية بروكلين 12`). Names appear only in the UI when you enter or tap, never as map labels.
+Deletions per tile:
 
-**Interiors (from `interior` field):**
+| tile | b00 | b01 | b02 | b10 | b11 | b12 | b20 | b21 | b22 |
+|---|---|---|---|---|---|---|---|---|---|
+| deleted | 1,102 | 1,964 | 1,486 | 0 | 784 | 996 | 11 | 437 | 184 |
+
+The Tokyo Station building (`53394611:tkjp200019`) is kept as Central Station.
+
+### 2.3 Interiors
 
 | value | meaning | count |
 |---|---|---|
 | `done` | hospital | 1 |
-| `yes` | **first interior to build**: the instance of each enterable type nearest spawn. Police HQ, City Hall, fuel station, bank, supermarket, clothes shop, café, car dealer, mechanic | 9 |
-| `template` | the same type elsewhere: **re-uses that type's interior template** (door → template interior), no new art | 92 |
-| `later` | other enterable types (restaurant, pharmacy, gym, hotel lobby, police stations, fire stations…), one template each, later | 158 |
-| `shared_apartment` | homes: one shared apartment interior (player housing) entered by teleport, later | 2,364 |
-| `no` | offices, warehouses, parking, factories: closed doors (façade only) | 1,314 |
+| `yes` | **build first**, one per type: Police HQ, City Hall, bank, post office, shop, clothes, fuel kiosk, mechanic, car dealer | 9 |
+| `template` | other buildings of those types re-use the template | 34 |
+| `later` | fire station, taxi, truck depot, job sites, gym, cinema, station, fish market, mosques, schools, barbers, real estate | 32 |
+| `shared_home` | 3 home templates (villa, mansion, flat) for all 1,300 homes, entered by door teleport | 1,300 |
+| `no` | offices, parking, ATMs, port, stadium, bus terminal: façade only | 653 |
 
-This "one interior per type, many doors" approach (like big roleplay servers do) keeps the APK small: about 20 interior templates for 3,900 buildings.
-
-**Known data limits (to refine when building):** new-lot footprints are convex hulls (the builder should clip them to the block and to kept buildings, and hollow big ones into courtyard blocks); some blocks keep small gaps where pencil buildings were removed (these become yards or parking); kept-building heights come from PLATEAU.
+That is about 15 interior templates for the whole city.
 
 ---
 
-## 3. Roads: real network, realistic hierarchy
+## 3. Roads and highways
 
-**Source: real OpenStreetMap data.** The Overpass API servers were down (`overpass-api.de` connection closed, two mirrors returned "osm3s database missing"), so I downloaded the area as 12 tiles from the main OSM API (`api.openstreetmap.org/api/0.6/map`, 69 MB). **Attribution required: "© OpenStreetMap contributors", ODbL 1.0.** Add it to `CREDITS.txt` and to the map screen (small text). `roads.json` is a derived database: if it ships inside the game it must stay available under ODbL. The rendered map and 3D roads are a "produced work" and need attribution only.
+Source: **real OpenStreetMap data**, © OpenStreetMap contributors, ODbL 1.0.
+* Overpass was down (`overpass-api.de` closed the connection; two mirrors returned "database missing"), so I downloaded 12 tiles from the main OSM API.
+* Add the attribution to `CREDITS.txt` and the full map (it is in the mock-ups).
+* `roads.json` is a derived database: if it ships inside the game it must stay available under ODbL.
 
-**Processing (`tools/roads_build.py`, `city.py`):**
-* **Kept:** trunk/primary → **boulevard**, secondary → **avenue**, tertiary → **street**, residential/unclassified/living → **local**, pedestrian → **pedestrian**.
-* **Dropped:** the elevated Shuto expressway (motorway), tunnels, layer < 0 or ≥ 2, service roads, footways, steps, alleys with a real gap < 4.5 m, and short dead ends. In total about 14 km of local streets were removed (119 → 105 km).
-* **Width:** each segment's **real building gap** was measured every 6 m (20th percentile). Width = min(class target, gap − 2×1.5 m sidewalk). Where the neighbours are deleted small buildings, the new infill respects the full target corridor, so those streets get wider. Where large kept buildings constrain the road it stays narrow and is flagged `narrow` (one-way or shared surface).
-* **Result:** boulevards 43 km (gold on the map), avenues 30 km, streets 42 km, locals 105 km, pedestrian 8 km.
+### 3.1 Surface hierarchy
+
+Lengths: boulevards 43 km, avenues 30 km, streets 42 km, locals 105 km, pedestrian 8 km.
 
 | class | carriageway | lanes | sidewalk | parking lane | median | speed |
 |---|---|---|---|---|---|---|
-| boulevard | 30 m (15 m per carriageway where OSM has dual carriageways) | 3+3 | 5 m | no | 4 m planted | 60 |
+| boulevard | 30 m (15 m per carriageway where dual) | 3+3 | 5 m | – | 4 m planted | 60 |
 | avenue | 19 m | 2+2 | 4 m | both sides | – | 50 |
 | street | 12.5 m | 1+1 | 3 m | both sides | – | 40 |
-| local | 7.5 m (or narrow one-way) | 1+1 | 2 m | no | – | 30 |
-| pedestrian | 8 m paved | – | – | – | – | – |
+| local | 7.5 m (or narrow one-way) | 1+1 | 2 m | – | – | 30 |
+| pedestrian | 8 m | – | – | – | – | – |
+| **park_road** (new) | 6.5 m, curvy | 1+1 | 2 m | – | – | 30 |
 
-**Junctions (1,457):** nodes with ≥ 3 arms, clustered within 20 m (dual carriageways give 2–4 nodes per crossing). Control types:
-* **519 signalised:** every junction with an avenue/boulevard, plus streets where OSM has signals. Zebra crossings on all arms.
-* **277 stop on the minor road** (street junctions).
-* **649 give-way** (local junctions).
-* **12 roundabouts**, chosen where a ≥ 4-arm avenue/street junction has ≥ 30 m clear of buildings: Hyde Park ×5, Brooklyn ×4, Docklands ×3, radius 24 m. Boulevard–boulevard crossings stay signalised for traffic capacity.
+* **Width rule:** min(class target, real building gap − 2 × 1.5 m). The gap is measured every 6 m.
+* **Narrow segments:** where large kept buildings constrain the road it is flagged `narrow` (606 segments).
+* **Dropped:** service roads, footways, alleys narrower than 4.5 m and short dead ends.
 
-Bridges keep OSM's `bridge` flag. Roads mostly follow the existing ground. When the 3D roads are built (§6), sample the DEM and flatten the kerb lines so the surface stays smooth.
+### 3.2 Expressways (new): real Shuto network, made into a loop
+
+**From OSM:** motorway + motorway_link, clipped to the map, pieces under 400 m dropped.
+* **Names:** fictional, in `name`: R1 Inner Ring, E1 North, E5 North-West, E6 East, E9 Docklands.
+* **Size:** 85 expressway pieces + 65 ramps, **21.8 km expressway + 7.9 km ramps**.
+* **`level` per segment:**
+  * **82 elevated:** deck height from OSM layer. Layer 1 → 7 m, 2 → 12 m, 3 → 17 m, 4 → 22 m, 5 → 27 m. Decks pass over streets and the Soho/Nihonbashi river.
+  * **50 at grade / open cut:** R1 south through Mayfair, which really runs in a trench. Build it at ground level with walls.
+  * **18 tunnel:** h = −8, drawn dashed on the map. Not drivable in the first builds.
+* **Deck heights per point** (`pts[i][2]`): ramps climb linearly from 0 at their street end to the deck. Layer changes between pieces blend over 60 m.
+
+**Designed additions** (`source: "design"`):
+* **R1 West Ring** (3.5 km, `d_west_ring`). The real ring runs off-map west of the palace, so this closes it inside the map and makes **one drivable loop**. It runs at grade along the west edge of Hyde Park, then as a **12 m viaduct riding above existing Chelsea boulevards/avenues** (control points snapped to them, climbs ≤ 6 %), and joins R1 south near Mayfair.
+  * 33 PLATEAU and 27 new buildings under it were removed.
+* **Riverside Expressway** (2.0 km, `d_riverside`). A curving waterfront viaduct (9 m deck) that follows the east bank of the river along Docklands and Marina, linked at its north end to E6 by `d_riverside_link`.
+* **Docklands Cloverleaf** (`ix_clover`, Godot (1191, 18)). A full cloverleaf where the Riverside Expressway crosses the Docklands boulevard: 4 loop ramps (R 38 m) + 4 outer ramps, deck 9 m over the boulevard. 31 new lots were cleared.
+* **Hyde Park drives:** Lakeside Drive, Stadium Loop and Palace Garden Way, 4.4 km of curvy splines. Control points are nudged out of the moats; short 3 m bridges where they cross water.
+
+**Interchanges (`interchanges`, 15):**
+* **5 real stacked junctions (JCT)** from OSM:
+  * ix6, Soho (665, −584): R1/E1/E6 over the river
+  * ix8, Soho (801, −389): R1/E1
+  * ix5, north edge (−656, −1305): R1/E5
+  * ix13, Hyde Park NW (−1410, −1253): R1/E5
+  * ix2, Mayfair (119, 1049)
+* **9 merge/diverge points.**
+* **The designed cloverleaf.**
+* **9 ramp terminals** where ramps meet streets; all signalised.
+
+### 3.3 Junctions and roundabouts
+
+1,457 junctions: **514 signalised**, 277 stop-on-minor, 649 give-way, **17 roundabouts**.
+
+**5 new central roundabouts** on major boulevard junctions, one per central district. Ring radius 26 m, with a fountain or monument island. Everything within 40 m was removed: **10 buildings (7 PLATEAU + 3 new)**, listed in `buildings.json → road_changes`.
+
+| junction | district | Godot (x, z) |
+|---|---|---|
+| j859 | Midtown | (197.6, −501.6) |
+| j1183 | Manhattan | (−642.7, −904.3) |
+| j733 | Soho | (727.2, −900.1) |
+| j305 | Mayfair | (530.4, 1021.7) |
+| j754 | Montmartre | (438.1, 67.0) |
+
+**12 roundabouts at the edges** (Hyde Park ×4, Brooklyn ×5, Docklands ×3), at junctions with ≥ 30 m clear of buildings.
+
+### 3.4 Around the hospital (fixed site, new east and back streets)
+
+See `hospital_area.png`; data in `roads.json → hospital_site`.
+
+**The site stays intact.** Hospital site = local x −38…38, y −39…39 around HOSP_POS (28, 8.45, −150) → **Godot x −10…66, z −189…−111**. No public road or building is inside it; only the hospital's own grounds (drop-off loop, visitor parking, garden, ER road, staff ramp).
+* **Removed:** 14 OSM avenue pieces of the real Yaesu street layout that crossed the site (r1843, r1861, r1891, r2085, r2125, r2126, r2157, r2189, r2284, r2285, r2314, r2390, r2391, r2394) and their two junctions.
+* **Rerouted:** the north avenue (r2285) is kept but now starts behind the site at (44.1, −205).
+
+**New streets** (`source: design`, ids `h_*`):
+
+| id | name | class / width | path (Godot) | role |
+|---|---|---|---|---|
+| `h_front` | Hospital Avenue (front) | avenue 19 m, 2+2, parking on the south side | (82,−104) → (72,−99) → (−14,−99) → (−30,−94) | Main street in front (south). The **drop-off loop entry (x 10), exit (x 34) and ER road (x 58)** connect here as `site_access` stubs, so visitor parking and drop-off stay connected. The ER junction is signalised with ambulance priority. |
+| `h_sw`, `h_j715` | Hospital Avenue SW, Plaza link | avenue 19 m | to (−44,−32) and to junction j715 (−6,−73) | Replace the diagonal avenues that crossed the site; they connect the front avenue to the plaza/spawn and the south-west. |
+| `h_east` | Hospital East Street | street 12.5 m, 1+1 | (72,−99) → (74,−108) → (74,−197) | Runs along the east (ER) side. Needs the **48 m PLATEAU office tower east of the hospital deleted** (`53394611:tbfd0891`, plus `tbfd0914` at the north-east corner). Sidewalk on the east side, 2 m green strip along the hospital wall. |
+| `h_east_link` | East Street link | street | (74,−130) → (84,−125) | Connects to the blocks east of the hospital. |
+| `h_back` | Hospital Back Street | street 12.5 m | (44.1,−205) → (56,−198.5) → (74,−197) | Behind (north of) the site, outside its wall; links the east street to the north avenue. |
+| `h_east_north` | East Street (north) | street | (74,−197) → (70,−221) | Joins junction j744 and the network to the north. |
+| `h_staff` | **Staff garage access (private)** | private_access 6 m, gated, staff only, 15 km/h | (74,−183) → **gate (66,−183)** | Private access point at the **north-east corner** (local x 38, y 33). |
+
+New junctions:
+* jh_front_west (signals)
+* jh_site10 / jh_site34 (give way)
+* jh_site58 (signals, ambulance pre-emption)
+* jh_front_east (stop on the east street)
+* jh_east_er
+* jh_staff (private gate)
+* jh_back
+* jh_back_west
+
+**Staff garage ramp moved to the back (hospital model change for the main assistant):**
+* **Remove:** fill in the old **west ramp trench** (local x −37.5…−30.5, y −39…−10) and turn it into visitor parking or lawn.
+* **New ramp:** 6 m wide, inside the site between the north wing (y ≤ 26) and the site wall (y = 39).
+  * Starts at the east gate (local 38, 33).
+  * Flat for ~8 m behind the barrier, with a **bend at the north-east corner**.
+  * Then ~16 % down over ~28 m to the garage level −4.6 m at local x ≈ 8, y 31.
+  * Path: local [[38,33],[33,33],[30,32],[24,31],[8,31]] = Godot [[66,−183],[61,−183],[58,−182],[52,−181],[36,−181]].
+* **Code:** the existing barrier / roll-door code (`barrier_update`, `Roll` door) moves to the new gate.
+* **Result:** staff traffic now exits on the ER side, out of sight of the public front.
 
 ---
 
-## 4. The new map (minimap + full map)
+## 4. The map (minimap + full map)
 
-Mock-ups: `map_mock_full.png` (overview), `map_mock_full_zoom.png` (street level), `map_mock_mini.png`, `map_mock_mini_soho.png`. They are drawn only from `roads.json`, `buildings.json` and OSM water, exactly what the game will have.
+Look taken from the owner's references, with no copied UI:
+* very dark charcoal land, navy water with a soft edge
+* **no building shapes**
+* grey centre-line roads scaled by class
+* **expressways as gold double lines with visible ramps, drawn above the streets**
+* small flat icons exactly on each building
+* text only for district names (Latin)
+* **legend in Arabic**
 
-**Style taken from the owner's references:** very dark charcoal land, darker navy water with a soft edge, **no building shapes**, roads as clean grey centre-line strokes whose width and brightness follow the class, main routes in muted gold, small flat icons sitting on each place, almost no text. Nothing is copied from the other game's UI: the panels, search box and icon art are all our own.
-
-### 4.1 Exact drawing spec
-
-**Colours**
+### 4.1 Colours
 
 | element | hex |
 |---|---|
-| land (inside the playable rectangle) | `#1C1D20` |
-| outside the playable area | `#111214` |
+| land | `#1C1D20` |
+| outside the map | `#111214` |
 | water | `#10233A` |
-| water soft edge (Gaussian blur ~3 px drawn under the water, 2× alpha) | `#18304A` |
-| parks / Station Gardens / pocket parks | `#1E2721` |
+| water soft edge (Gaussian ~3 px under the water) | `#18304A` |
+| parks / gardens | `#1E2721` |
 | pedestrian | `#33363A` |
 | local | `#41444A` |
+| park road | `#4E5E50` |
 | street | `#5A5E64` |
-| avenue + roundabout rings | `#7A7E85` |
-| **boulevard (main routes)** | **`#B8974A` muted gold** |
+| avenue + edge roundabout rings | `#7A7E85` |
+| boulevard + central roundabout rings | `#A19E96` (light warm grey; gold is reserved for highways) |
+| **expressway** | **`#D9AE4F`**, drawn as a double line (gold stroke + a land-coloured centre gap) |
+| ramp | `#C9A24E`, single line |
+| tunnel | `#8C7440`, dashed 6 on / 5 off |
+| elevated casing | `#0B0C0E` (dark stroke under every elevated deck/ramp so it reads as passing over) |
 | district names | `#A3A8B0` at 60 % alpha |
-| player arrow | `#FFD11A`, 1 px black outline (unchanged) |
+| player arrow | `#FFD11A`, black outline |
 
-**Stroke widths (px on screen) by zoom band**, where k = pixels per metre:
+### 4.2 Stroke widths
 
-| class | overview (k < 0.5) | city (0.5 ≤ k < 1.5, also the minimap at k = 0.55) | street (k ≥ 1.5) |
+Pixels on screen; k = pixels per metre. The minimap (k = 0.55) uses the city column.
+
+| class | overview (k < 0.5) | city (0.5–1.5) | street (k ≥ 1.5) |
 |---|---|---|---|
 | pedestrian | hidden | 1.0 | 1.5 |
 | local | 0.8 | 1.2 | 2.5 |
+| park road | 0.9 | 1.4 | 2.6 |
 | street | 1.0 | 1.8 | 3.5 |
 | avenue | 1.6 | 2.6 | 5.0 |
-| boulevard | 2.2 | 3.4 | 6.0 (dual carriageways show as two gold lines) |
+| boulevard | 2.2 | 3.4 | 6.0 |
+| **expressway** (outer / gap) | 3.8 / 1.4 | 5.6 / 2.2 | 9.0 / 3.6 |
+| ramp | 1.3 | 2.0 | 3.2 |
+| elevated casing (extra width) | +1.6 | +2.4 | +3.0 |
 
-Round joints and caps, anti-aliased.
+### 4.3 Draw order
 
-**Icons**
-
-* **Look:** our flat rounded square (corner radius 0.45·s), 1 px white border, soft shadow, white glyph.
-* **Size:** half-size **s = 11 px** on the full map, **8 px** on the minimap. Tier-3 icons are drawn at 0.75·s.
-* **Atlas:** `map_icons_atlas.png`, 64 px cells, glyph drawn at s = 26. Scale it with `draw_texture_rect_region`.
-* **Glyph and colour both carry the meaning,** so the map stays readable without colour vision.
-* **Tiers by zoom band:**
-
-  | where | tiers shown |
-  |---|---|
-  | full map, overview | 1 + 2 |
-  | full map, city | 1 + 2 |
-  | full map, street | 1 + 2 + 3 (every building has its icon) |
-  | minimap | 1 + 2 |
-
-* **Tier-1 icons near the minimap edge:** hospital, Police HQ, City Hall and a selected waypoint stick to the minimap edge when they are off-screen (this is the existing behaviour).
-
-**Text:** only district names. Latin uppercase, letter-spaced (one space between letters, tracking ≈ 0.25 em), Plex Sans Bold.
-* Size: 20 px on the overview, 26 px at city and street zoom, 15 px on the minimap (only when the district's label point is in view).
-* Placed at fixed label points (`label` in `districts.py`).
-* **No building labels and no road names** (owner's rule).
-* Optional, recommended by UX: tapping an icon on the full map opens a small Arabic card with the name and a "set waypoint" button. That is progressive disclosure, not a map label.
-
-**Declutter (no overlaps at low zoom):**
-1. Sort the candidate icons by (tier ascending, footprint area descending).
-2. Divide the screen into cells of 2.2·s (2.0·s on the minimap).
-3. Reserve the cells under the district labels.
-4. Place icons in order; skip any icon whose cell is already taken.
-5. Draw the placed icons tier 3 first, then tier 2, then tier 1 (most important on top).
-
-At overview zoom this shows about 190 icons over the whole city (see the mock-up). Zooming in reveals more because the cells get smaller in world terms.
-
-**Draw order:**
 1. outside fill
-2. land rectangle
-3. parks
+2. land
+3. parks + gardens
 4. water edge, then water
-5. roads: pedestrian → local → street → avenue → boulevard
-6. roundabout rings
-7. outside mask (clips roads at the map border)
-8. district labels
-9. icons (tier 3 → 1)
-10. parked-car marker
-11. player arrow
-12. scale bar, close button, small "© OpenStreetMap contributors" in a corner of the full map
+5. **tunnels** (dashed, under everything)
+6. surface roads: pedestrian → local → park road → street → avenue → boulevard
+7. roundabout rings
+8. **ground-level expressways and ramps**
+9. **elevated expressways and ramps, sorted by deck height ascending.** Each is drawn as casing → gold → gap, so a higher deck visibly crosses over a lower one.
+10. outside mask (clips at the map border)
+11. district labels
+12. icons (tier 3 → 1)
+13. parked car
+14. player arrow
+15. scale bar, close button, "© OpenStreetMap contributors"
 
-### 4.2 Implementation notes for `main.gd`
+### 4.4 Icons
 
-* **Remove** `map.png` (the baked roof image, 18.5 MB VRAM) and `hosp_foot_draw()`. Building shapes are no longer drawn.
-* **Road layer:** at load, draw `roads.json` once into **baked textures** with a `SubViewport` (`render_target_update_mode = ONCE`) using `draw_polyline`:
-  * overview texture: 2048 × 1664 (1.66 m/px)
-  * street-level tiles: 4 × 2048² (≈ 0.83 m/px)
+* **Look:** flat rounded square (radius 0.45·s), 1 px white border, soft shadow, white glyph.
+* **Atlas:** `map_icons_atlas.png`, 64 px cells, glyph at s = 26.
+* **Size:** s = 11 px on the full map, 8 px on the minimap. Tier 3 is drawn at 0.75·s.
+* **Final set:** 34 types, see `icons_all.png`.
+* **Tiers:** 1 = always; 2 = city zoom and minimap; 3 (homes, offices, barbers, real estate) = full map at street zoom **and on the minimap**. Now that the city has 2,029 buildings, the minimap can show them with declutter.
+* **Optional toggle:** "إظهار المباني" in the map settings hides tier 3 for a cleaner minimap.
+* **Declutter:**
+  1. Sort by tier, then by footprint area.
+  2. Use a screen grid of 2.2·s (2.0·s on the minimap).
+  3. Reserve the cells under the district labels.
+  4. Place icons in order, one per cell.
+  5. Draw them tier 3 first, tier 1 last.
+* **Accessibility:** every type has a distinct glyph, so colour is never the only cue.
 
-  Use them for the full map and the minimap. Redraw live vectors only above k = 2.5, with a 100 m spatial grid to cull. That keeps the per-frame cost at one or a few textured quads plus about 50 icons. The texture could also be made offline (a PIL script like `map_mock.py`) and shipped as an ETC2 PNG of ~1–2 MB.
-* **POI data:** `buildings.json` → a trimmed `pois.json` (id, type, x, z, tier). Load it into a dictionary of 100 m buckets for the minimap query.
-* **Icon atlas:** one texture plus a rect dictionary (`map_icons_atlas.json`). This replaces the per-icon primitive drawing of `poi_icon()`, which would be too slow for 3,900 icons.
+### 4.5 Text
+
+* Only the district names: Latin uppercase, letter-spaced, Plex Sans Bold.
+  * 20 px overview, 26 px city/street, 15 px minimap.
+* No building labels, no road names.
+* Tapping an icon may open a small Arabic card (name + "set waypoint"). That is not a map label.
+
+### 4.6 Arabic legend: accordion side panel
+
+Mock-ups:
+* `map_mock_full_legend.png`: panel with every category collapsed.
+* `map_legend_open.png`: "الوظائف" expanded, "ميكانيك" tapped. The map centres on it with a highlight ring and an info card.
+* `map_legend_ar.png`: full printable list of road styles and types.
+
+The panel is our own design: a dark rounded card (`#101114` at 92 %, radius 16, 1 px white at 14 % border), our icons, IBM Plex Sans Arabic. It is right-aligned and RTL, 362 × 630 px at 1280 × 720, docked on the right; the map stays pannable on the left.
+
+**Layout, top to bottom:**
+1. **Title:** دليل الخريطة.
+2. **Search box (optional):** بحث عن مكان. It filters item rows by Arabic name or type and opens the matching category.
+3. **Category rows** (46 px, radius 10). From right to left:
+   * the category icon
+   * the Arabic name
+   * the count of places
+   * a **show/hide switch** in the category colour (off = grey and the name dimmed). It hides that category's icons on the full map and minimap. In the mock-up, المكاتب is off.
+   * a **chevron**: points left (‹) when closed and down (⌄) when open.
+   * Tapping the row (or the chevron) **expands or collapses it (accordion)**. Opening one category closes the others.
+4. **Item rows** (36 px) under an open category. From right to left:
+   * the icon
+   * the Arabic type name
+   * **"× N · أقرب 1.2 كم"** (count + distance to the nearest from the player); single places show only the distance
+   * a small ‹ "go" arrow
+5. **Scrolling:** when the list overflows it scrolls vertically, with a fade at the bottom and a thin scrollbar on the left edge.
+
+**Tapping an item:**
+* The map pans and zooms (k ≈ 0.9) to the nearest instance.
+* Three gold rings pulse around it, and its icon is enlarged ×1.4.
+* A small card shows the Arabic name, "وظيفة / على بعد …" and a **"طريق GPS"** button. The button is a placeholder for later route guidance on roads.json.
+* A second tap cycles to the next nearest instance of the same type.
+
+**Categories (owner's list) and the types in each:**
+
+| category | types |
+|---|---|
+| **الوظائف** | مستشفى، مقر الشرطة، مركز الحماية المدنية، مكتب البريد، ميكانيك، سيارات الأجرة، مستودع الشاحنات، مستودع، مصنع، الميناء، سوق السمك |
+| **المتاجر** | متجر، متجر ملابس، حلاق |
+| **السيارات** | محطة وقود، موقف سيارات، حظيرة متعددة الطوابق، معرض سيارات |
+| **المال** | البنك، صراف آلي، وكالة عقارية |
+| **الخدمات العامة** | دار المدينة، المحطة المركزية، محطة الحافلات، مدرسة، مسجد |
+| **الترفيه** | قاعة رياضة، سينما، الملعب |
+| **السكن** | فيلا، قصر، عمارة صغيرة |
+| **المكاتب** | مكاتب، برج مكاتب |
+
+**Road key:** the road styles (طريق سريع، منحدر، نفق، شارع رئيسي، جادة، شارع، زقاق، طريق الحديقة، دوار، ماء، حديقة) live in an info sheet behind an "ⓘ" button in the panel header, so the panel itself stays a list of places.
+
+**Data and state:**
+* Counts and nearest distances are computed from `pois.json` at open time (and every 2 s while open).
+* The switch states are saved in `user://settings.cfg`.
+
+**Accessibility:**
+* Rows are at least 36 px tall (finger-sized).
+* The switch shows its state by position as well as colour.
+* All text is ≥ 13 px.
+* Only the category names, item names and numbers are text; the map itself keeps no labels except district names.
+
+### 4.7 Implementation in `main.gd`
+
+* **Remove** `map.png` and `hosp_foot_draw()`.
+* **Road layer:**
+  * Bake roads.json once into textures with a `SubViewport` (update ONCE): overview 2048 × 1664 + 4 street tiles of 2048².
+  * Live vectors only above k = 2.5, using 100 m buckets.
+  * The elevated / tunnel order above must be preserved in the bake.
+* **POI data:** `pois.json` (id, type, x, z, tier) built from buildings.json, in 100 m buckets.
+* **Icons:** drawn from the atlas with `draw_texture_rect_region`.
+* **Legend:** a `Control` side panel with a `ScrollContainer`. Category rows are `Button`s with a chevron + `CheckButton` switch; item rows are `Button`s that call `focus_poi(type)`. RTL text in IBM Plex Sans Arabic (already in the project). The accordion keeps at most one category open.
 
 ---
 
-## 5. How this was decided (the four roles)
+## 5. Design rationale (the four roles)
 
-* **Level design:** we kept the real street network (believable flow, no dead-end layout bugs). Spawn sits in an open plaza with two landmarks in view. Every district has a landmark and a distinct silhouette:
-  * Manhattan: towers
-  * Soho/Mayfair: dense low-mid shopping streets
-  * Brooklyn: uniform 6–9-floor blocks
-  * Docklands: low sheds and cranes
-  * Hyde Park: open greenery
-
-  The deleted station tracks become a park, which opens a sightline from Midtown to the Station façade.
+* **Level design:**
+  * real network, with an expressway ring + spurs for fast cross-town flow
+  * signature set pieces: a stacked junction over the river, a cloverleaf, a riverside viaduct, park drives
+  * a roundabout as the focal point of each central district
+  * open gardens and villa compounds give breathing space and sightlines
 * **Art direction:**
-  * Each district gets one façade family and one accent colour (the district colours in the map image), used on awnings, signs and street furniture.
-  * The map is a calm, low-saturation palette where only the gold routes and the icons pop. That is the visual hierarchy: route → places → names.
+  * the map is calm and low-saturation; only the gold highways and the icons pop (route → places → names)
+  * districts read through their building mix: towers in Manhattan, walled villas in Chelsea and Brooklyn, low-rise rows in Montmartre, yards and cranes in Docklands
 * **Game design:**
-  * Common needs (fuel, parking, ATM, food) are local everywhere, which supports autonomy.
-  * Rare and unique services pull players across the map, which creates encounters and relatedness.
-  * Robbery targets (banks, jewellers, fuel) are spread out so police roleplay has variety.
+  * single jobs sites create destinations and roleplay: post office deliveries, mechanic, taxi, trucks, 5 Docklands job sites
+  * shops are few but spread out, so everyday loops stay local
+  * unique services create meeting points
 * **UX:**
-  * No text clutter.
-  * Icons tell meaning by glyph + colour.
-  * Progressive disclosure: tiers by zoom, and tap for details.
-  * Minimum icon size of 16 px on the minimap.
-  * The minimap only shows what you can reach soon (tiers 1–2).
+  * no text clutter
+  * glyph + colour icons
+  * progressive disclosure by zoom tier
+  * Arabic legend
+  * minimum icon size 16 px on the minimap
 
 ---
 
-## 6. Phased build plan (small steps, images before every APK)
+## 6. Phased build plan (images before every APK)
 
-Rhythm for every step: **1) top-view image from the data → 2) Blender render(s) → 3) in-game build → 4) screenshots → 5) APK**. One district or system per APK.
+Rhythm for every step: data image → Blender renders → in-game build → screenshots → APK.
 
-Packs follow the perf agent's design (`/home/claude/agents/perf/REPORT.md` §4):
-* ZIP packs mounted with `load_resource_pack()`, hosted on the public GitHub releases repo, resumable download with SHA-256 check.
-* **Base APK target: 50–80 MB.**
-* One pack per district (~8–15 MB each after geometry simplification and ETC2) plus interior-template packs.
+Packs follow `/home/claude/agents/perf/REPORT.md` §4: ZIP packs, resumable download, **base APK target 50–80 MB**, one pack per district plus interior packs. Effort is in working days for one agent on this 2-core machine.
 
-Estimates are honest working days for one agent on this 2-core machine, including image reviews.
+| # | Step | Effort |
+|---|---|---|
+| **1** | **New map UI**: road layer from roads.json (incl. expressway styling), district labels, icon atlas, declutter, **Arabic legend panel**, remove map.png. The world is unchanged. | 3–4 d |
+| **2** | **Size hygiene + pack system** (perf report) | 2–3 d |
+| **3** | **Road builder prototype on Midtown**: carriageways, kerbs, sidewalks, markings, signal junctions, the Midtown central roundabout; delete station platforms + tile-11 deletions; Station Gardens + Central Plaza | 6–8 d |
+| 4 | **Expressway builder**: decks on piers from `[x, z, h]`, barriers, ramps, the Soho stacked junction; the R1 open cut in Mayfair | 8–12 d |
+| 5 | Building generator: low-rise, villa + garden wall, mansion, office facades, shop ground floors; box colliders, LOD | 6–8 d |
+| 6 | Midtown + Manhattan complete (City Hall, Police HQ, bank, post office exteriors) | 4–5 d |
+| 7 | First interior templates: Police HQ, City Hall, bank, post office, shop, clothes, fuel kiosk (~2–3 d each) | ~15 d |
+| 8 | Soho + Mayfair (pack) | 4 d |
+| 9 | Montmartre + Chelsea + Marina incl. the West Ring viaduct (packs) | 6 d |
+| 10 | Brooklyn (pack) | 4 d |
+| 11 | Docklands: Riverside Expressway, cloverleaf, port, job sites, mechanic/dealer interiors (pack) | 7 d |
+| 12 | Hyde Park: drives, water plane, stadium | 3–4 d |
+| 13 | Home templates (villa, mansion, flat), traffic-signal logic, polish | ongoing |
 
-| # | Step | What | Images before the APK | Effort |
-|---|---|---|---|---|
-| **1** | **New map UI** | Data-only change: bake roads.json into the road layer, district labels, icon atlas + declutter, pois.json, remove map.png + footprint drawing. The world is unchanged. | the mock-ups here, then in-game screenshots | 2–3 d |
-| **2** | **Size hygiene + pack system** | Perf report steps: orphan textures out, ETC2, hospital → pack, loader | APK size table | 2–3 d |
-| **3** | **Road builder prototype (Midtown)** | Blender script reading roads.json: carriageway, kerbs, sidewalks, markings, signal-junction polygons, crossings, one roundabout. Delete the station platforms + small buildings in tile 11 only, ground cut, Station Gardens + Central Plaza | top view + 3 eye-level renders | 6–8 d (junction geometry is the hard part) |
-| 4 | Building generator | footprint → extruded building with type-based façade/roof/ground-floor shops; LOD + box colliders; Midtown infill | renders of 10 types | 6–8 d |
-| 5 | Midtown + Manhattan complete | roads + generated infill + kept shells, all icons live; City Hall, Police HQ, Central Station exteriors | district renders | 4–5 d |
-| 6 | First interior templates | police HQ, City Hall, bank, supermarket, clothes, café, fuel kiosk (+ hospital done) | each interior render | 2–3 d each (~15 d) |
-| 7 | Soho + Mayfair (pack) | apply deletions/infill, roads | renders | 4 d |
-| 8 | Montmartre + Chelsea + Marina (packs) | same | renders | 5 d |
-| 9 | Brooklyn (pack) | all-new blocks + roads on empty land | renders | 4 d |
-| 10 | Docklands (pack) | warehouses, port, car trade + car-dealer/mechanic interiors | renders | 6 d |
-| 11 | Hyde Park | park landscaping, water plane, stadium shell | renders | 3–4 d |
-| 12 | Polish | traffic signals logic, more templates, shared apartment | – | ongoing |
-
-**Total to a complete city: about 65–80 working days.** The first three steps give a visible "wow" (new map plus one finished district) in about 2–3 weeks.
+**Total: about 75–90 working days.** Steps 1–3 give a visible "wow" (new map plus one finished district) in about 2.5–3 weeks.
 
 ## 7. Risks
 
 * **Performance:**
-  * 3,900 buildings + 240 km of road on phones. Mitigation: merge static meshes per 250 m cell and district, LOD and `visibility_range` (generated buildings 600 m, details 120 m), **box colliders, never trimesh** (perf P4: today's trimesh city is 1.1 M tris of collision), one shared façade atlas, district packs not loaded far away.
-  * Generated road meshes: build them offline in Blender into per-tile glb, not at runtime.
-* **APK size:** the base keeps only Midtown/Manhattan + roads + shared textures; everything else is packs. Every APK records its size, and a step that grows the base by more than 8 MB is rejected.
-* **Junction geometry:** dual carriageways, complex Tokyo intersections and 5–6-arm junctions make automatic junction meshes hard. Mitigation: simple flat junction polygons (convex hull of the arm ends + kerb fillets), hand-fix the worst 20, test on Midtown first.
-* **Data alignment:** OSM and PLATEAU align within ~1–2 m (checked in `ref_osm_overlay.png`). Some kept buildings intrude on target widths, so those roads stay flagged `narrow`.
-* **Generated footprints are approximate** (convex hulls of k-means lots). The building generator must clip and inset them; expect manual fixes in dense blocks.
+  * About 2,000 buildings + ~30 km of elevated structure. Mitigation: merged static meshes per 250 m cell, LOD/visibility ranges, **box colliders only**, piers as instanced meshes (MultiMesh), one shared façade atlas, district packs not loaded when far.
+  * Elevated decks double the road triangles locally; budget them per tile.
+* **Expressway geometry** is the hardest part: stacked decks, merges and the cloverleaf. Build in Blender offline, start with the Soho JCT, and hand-fix as needed.
+* **Drivability:**
+  * Tunnels are skipped at first, which leaves gaps. Bridge them at grade, or mark them closed, until tunnels exist.
+  * Check ramp grades (≤ 7 %) when building.
+* **Data limits:**
+  * New-lot footprints are approximate convex hulls; the generator must clip and inset them.
+  * OSM/PLATEAU alignment is ~1–2 m.
+  * Part of the cloverleaf sits close to the canal edge, so its loops may need short piers or a 20–30 m shift.
+* **APK size:** the base keeps only Midtown/Manhattan + the road layer + shared textures. Any step that grows the base by more than 8 MB is rejected.
 * **Legal:**
-  * OSM ODbL attribution and share-alike for roads.json.
-  * PLATEAU CC BY 4.0 attribution stays.
-  * No real brands, no real political or institution names. City Hall, Police HQ etc. are generic; districts use foreign city/district names (which are place names, not brands).
-* **Scope:** the full city is a multi-month effort. The phase order puts a playable, impressive core first, so the project is never stuck half-finished.
+  * OSM ODbL (attribution + share-alike of roads.json)
+  * PLATEAU CC BY 4.0
+  * no real brands, political or institutional names; expressway names are fictional
+* **Empty feel:** fewer buildings plus gardens is the owner's wish. The gardens need trees and street furniture (cards / MultiMesh) so the city doesn't look bare.
+
+## Owner correction (map UI, 2026-12-22)
+- Selected-place card shows ONLY the place name and one button "تحديد المسار" (set route). No type, no distance, no other details.
+- Item rows in the accordion show a cycler "‹ n/N ›" instead of distance: each press centres the map on the next/previous place of that type.
+- The map itself never shows building shapes or building details: roads + district names + icons only.
