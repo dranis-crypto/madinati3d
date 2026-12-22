@@ -190,7 +190,37 @@ func tokyo() -> void:
 				(mi as MeshInstance3D).layers = CITY_LAYER     # city tiles: not lit by the hospital lamps (the Mobile renderer darkens big meshes touched by many lights)
 				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+	city_roads()
 	hospital()
+
+# ------------------------------------------------------------------ new roads (procedural, from the city plan; OpenStreetMap geometry): one glb per district
+const ROAD_DISTRICTS := ["midtown"]
+func city_roads() -> void:
+	for d in ROAD_DISTRICTS:
+		var path := "res://world/tokyo/roads/%s_roads.glb" % d
+		if not ResourceLoader.exists(path): continue
+		var n := load_model(path); add_child(n)                     # already in world space
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			m.visibility_range_end = 1600.0; m.layers = CITY_LAYER
+			for i in m.mesh.get_surface_count():
+				var src := m.mesh.surface_get_material(i) as BaseMaterial3D
+				if src == null: continue
+				var mt := src.duplicate() as BaseMaterial3D
+				mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+				var nm := src.resource_name
+				mt.roughness = 0.88 if nm == "RG_Asphalt" else (0.95 if nm == "RG_Grass" else 0.75)
+				mt.metallic = 0.0
+				if nm == "RG_Concrete": mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.set_surface_override_material(i, mt)
+		var cpath := "res://world/tokyo/roads/%s_roads_col.glb" % d
+		if ResourceLoader.exists(cpath):
+			var c := load_model(cpath)
+			var holder := Node3D.new(); holder.name = "Ground_roads_" + d; add_child(holder)  # "Ground": the spawn search accepts it
+			for cm in c.find_children("*", "MeshInstance3D", true, false):
+				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = (cm as MeshInstance3D).mesh.create_trimesh_shape()
+				sb.add_child(cs); holder.add_child(sb)
+			c.free()
 
 # ------------------------------------------------------------------ City Hospital (zone 2, east of Tokyo station): our own model
 const HOSP_POS := Vector3(28.0, 8.45, -150.0)
@@ -1489,6 +1519,14 @@ func _shot_tick() -> void:
 		if a == "--walk": joy_vec = Vector2(0, -1)
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	if "--rayline" in args and _frames == 30:          # test hook: ground height along x=8, z 80..100
+		var sp3 := get_world_3d().direct_space_state
+		for zz in range(160, 201):
+			var p1 := Vector3(-80.0 + (zz - 160) * 2.0, 60, 230.0)
+			var h1 := sp3.intersect_ray(PhysicsRayQueryParameters3D.create(p1, p1 - Vector3(0, 100, 0)))
+			if h1: print("RAY ", zz * 0.5, " ", snappedf(h1.position.y, 0.01), " ", (h1.collider.get_parent() as Node).name)
+		get_tree().quit()
+	if "--rayline" in args: _frames += 1; return
 	if "--probe" in args and _frames == 30:          # test hook: find holes in ground collision around the hospital
 		var sp2 := get_world_3d().direct_space_state
 		var holes := 0
