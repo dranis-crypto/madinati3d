@@ -515,3 +515,5 @@ Packs follow `/home/claude/agents/perf/REPORT.md` §4: ZIP packs, resumable down
 - Selected-place card shows ONLY the place name and one button "تحديد المسار" (set route). No type, no distance, no other details.
 - Item rows in the accordion show a cycler "‹ n/N ›" instead of distance: each press centres the map on the next/previous place of that type.
 - The map itself never shows building shapes or building details: roads + district names + icons only.
+- Legend shows only places that exist AND are useful in gameplay. Offices (decor only) are removed from the legend and from the map icons entirely.
+- Legend categories (owner): الفصائل (factions: police HQ, hospital, fire station, ... one entry each, collapsible), الوظائف الرئيسية (main jobs: mechanic, trucks/truck depot, taxi, post delivery, ...), وظائف أخرى (side jobs: farming, mining, logging, ... each with its own selling depot/warehouse where the player sells what he gathered). Side-job areas (farms, mine, forest) do not exist in the dense city: to be planned on the city edge or a new outer zone.

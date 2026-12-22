@@ -321,6 +321,12 @@ func hospital() -> void:
 	for d in ["Door_L", "Door_R"]:
 		var dn := n.find_child(d, true, false) as Node3D
 		if dn: hosp_doors.append([dn, dn.position.x, -1.0 if d == "Door_L" else 1.0])
+	for d in ["ERDoor_L", "ERDoor_R"]:
+		var dn2 := n.find_child(d, true, false) as Node3D
+		if dn2: er_doors.append([dn2, dn2.position.x, -1.0 if d == "ERDoor_L" else 1.0])
+	for pc in [[-25.25, -33.2, 0.0, Color(0.55, 0.57, 0.6)], [-20.25, -33.2, 0.0, Color(0.18, 0.2, 0.26)], [-12.75, -6.2, PI, Color(1, 1, 1)],
+			[3.25, -33.2, 0.0, Color(0.12, 0.12, 0.13)], [10.75, -6.2, PI, Color(0.7, 0.72, 0.74)], [-30.25, -22.2, 0.0, Color(0.35, 0.12, 0.1)]]:
+		parked_car(HOSP_POS + Vector3(pc[0], -4.6 + 0.02, -pc[1]), pc[2], pc[3])      # staff cars in the garage (model local x, y)
 
 # lifts: two doors on each level - garage (-1, staff only), ground (0), first floor (1, staff)
 const LIFT_X := [2.6, 5.4]
@@ -362,9 +368,9 @@ func barrier_update(dt: float) -> void:
 	if hosp_barrier == null: return
 	var bp := hosp_barrier.global_position
 	var who: Vector3 = car.global_position if in_car and car else player.global_position
-	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(-2.7, 0, 0)) < 9.0) else 0.0
+	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(0, 0, -3.2)) < 11.0) else 0.0
 	hosp_bar_t = move_toward(hosp_bar_t, want, dt / 1.2)
-	hosp_barrier.rotation.z = -deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
+	hosp_barrier.rotation.x = deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
 
 # ---- real props (Sketchfab models): swing doors SD_<id>_<A|B|S>_<n|p>, garage roll door Roll_1, the rest get box collision
 var swing_doors: Array = []      # [node, base_rot_y, sign, centre(global), t]
@@ -411,7 +417,35 @@ func props_update(dt: float) -> void:
 		roll_door.scale.y = roll_base * (1.0 - 0.93 * roll_t)
 		if roll_body: roll_body.disabled = roll_t > 0.7
 
+var er_doors: Array = []
+var er_door_t := 0.0
+func parked_car(pos: Vector3, ry: float, tint: Color) -> void:
+	# a parked (static) copy of the car for decoration, with a simple box collision
+	var sb := StaticBody3D.new(); sb.position = pos; sb.rotation.y = ry
+	var m := load_model("res://models/car_logan.glb"); sb.add_child(m)
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		(mi as MeshInstance3D).visibility_range_end = 80.0
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i) as BaseMaterial3D
+			if mat == null: continue
+			mat = mat.duplicate(); var nm := mat.resource_name.to_lower()
+			if nm.begins_with("windowmask"): mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			elif nm.begins_with("textlogos") or nm.begins_with("taillightbump") or nm.begins_with("headlights"): mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; mat.alpha_scissor_threshold = 0.4
+			else: mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			if nm.begins_with("gimap"): mat.albedo_color = tint
+			(mi as MeshInstance3D).set_surface_override_material(i, mat)
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.66, 1.4, 4.2); cs.shape = bx; cs.position = Vector3(0, 0.75, 0); sb.add_child(cs)
+	add_child(sb)
+
 func hosp_door_update(dt: float) -> void:
+	if not er_doors.is_empty() and player != null:
+		var ce := HOSP_POS + Vector3(29.0, 1.0, 17.85)                       # ER doorway (local x 29, y -17.85)
+		var who: Vector3 = car.global_position if in_car and car else player.global_position
+		var want2 := 1.0 if who.distance_to(ce) < (9.0 if in_car else 4.5) else 0.0
+		er_door_t = move_toward(er_door_t, want2, dt / 0.9)
+		var e2 := er_door_t * er_door_t * (3.0 - 2.0 * er_door_t)
+		for d in er_doors: (d[0] as Node3D).position.x = d[1] + d[2] * 2.45 * e2
 	# automatic sliding doors (like a lift): each leaf slides sideways behind the fixed glass
 	if hosp_doors.is_empty() or player == null: return
 	var c := HOSP_POS + Vector3(-6.0, 1.0, 10.0)               # centre of the doorway (local x -6, y -10)
@@ -1159,7 +1193,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e) · Furniture, plants, photos: Poly Haven (CC0)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr)
 
 func _input(e: InputEvent) -> void:

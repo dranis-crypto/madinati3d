@@ -39,6 +39,7 @@ plate3(8, 7.67, 0.6, 2.45, -math.pi / 2, 1.6)                                   
 plate3(10, 10.1, 4.585, 2.45, 0.0); plate3(11, 14.0, 4.585, 2.45, 0.0); plate3(12, 17.9, 4.585, 2.45, 0.0)   # facing the corridor (south side of the wall)
 plate3(8, 10.4, 2.615, 2.45, math.pi); plate3(9, 16.0, 2.615, 2.45, math.pi)
 box((3.0, 0.4, 0.45), (16.0, -0.6, 0.225), WOOD)                                              # changing room bench
+box((11.6, 0.15, 3.5), (14.0, -3.7, 1.75), WALLI); box((0.15, 6.2, 3.5), (19.77, -0.7, 1.75), WALLI)      # privacy: solid inner walls behind the street glass (pickup store + changing room)
 box((1.6, 0.03, 1.2), (14.0, 2.38, 1.6), MIRROR)                                              # mirror (corridor wall, room side)
 for (x, i) in ((10.1, 3), (14.0, 4)): photo(x, 13.65, 1.75, 0.0, i)                          # treatment rooms
 GRP = 'Hospital'

@@ -85,6 +85,19 @@ make('P_DumbRack', load('dumbbell_rack.glb'), scale=1.0, keep=lambda o: 'Box001'
 make('P_SquatRack', load('squat_rack.glb'), 2.1, 2)
 # --- lockers (one closed locker column)
 lk = load('lockers.glb'); make('P_Locker', [o for o in lk if alive(o) and o.name.startswith('02')], scale=1.0, decimate=0.4)
+
+# --- modern hospital room kit (UgurYksk, CC BY): tiny scale -> x5
+hr = load('hospital_room.glb')
+def hpart(*names): return [o for o in hr if alive(o) and any(o.name.startswith(n) for n in names)]
+make('P_HBed', hpart('Bed-material'), scale=5.0)
+make('P_HIV', hpart('IvPole-material', 'Serum-material'), scale=5.0, decimate=0.4)
+make('P_HMachine', hpart('Machine-material', 'Machine_O-material'), scale=5.0, decimate=0.5)
+make('P_HOxygen', hpart('OxygenTube-material'), scale=5.0, decimate=0.4)
+make('P_HCabinet', hpart('Cabinet1-material', 'Cabinet1DoorGlass-material', 'Cabinet1Door-material'), scale=5.0)
+make('P_HTable', hpart('FoodTable-material'), scale=5.0, decimate=0.5)
+make('P_HCurtain', hpart('Curtain-material'), scale=5.0)
+make('P_HChair', hpart('Chair-material'), scale=5.0, decimate=0.5)
+make('P_HTv', hpart('TvSystm-material', 'Tv-material'), scale=5.0)
 for im in bpy.data.images:
     if im.size[0] > 512: im.scale(512, int(512 * im.size[1] / im.size[0]))
 for o in list(bpy.data.objects):

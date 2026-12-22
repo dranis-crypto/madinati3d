@@ -158,7 +158,9 @@ def gz(x, y):                                   # map ground height under local 
     return (h[0].z - BASE) if h[0] else -1.0
 mx = max(gz(x, y) for x in range(-38, 39, 2) for y in range(-39, 40, 2)); print('GROUND MAX in site', mx)
 RX0, RX1, RY0, RY1 = -37.5, -30.5, -39.0, -10.0                  # open ramp trench to the underground garage
-box((0.5, 78, 0.4), (-37.75, 0, -0.2), GRASS); box((38 - RX1, 78, 0.4), ((38 + RX1) / 2, 0, -0.2), GRASS); box((RX1 - RX0, 39 - RY1, 0.4), ((RX0 + RX1) / 2, (RY1 + 39) / 2, -0.2), GRASS)
+box((76, 68, 0.4), (0, -5, -0.2), GRASS)                                         # site lawn y -39..29 (old front ramp trench filled in, v0.36)
+box((28.7, 6, 0.4), (-23.65, 32, -0.2), GRASS)                                     # beside the back-ramp pit (x -38..-9.3)
+box((76, 3.7, 0.4), (0, 37.15, -0.2), GRASS)                                       # behind the pit (y 35.3..39)
 ring = []
 for i in range(76): ring.append((-38 + i, -39, (0, -1)))
 for i in range(39): ring.append((38, -39 + i * 2, (1, 0)))
@@ -167,8 +169,9 @@ for i in range(39): ring.append((-38, 39 - i * 2, (-1, 0)))
 for k, (x, y, n) in enumerate(ring):            # corners: diagonal normal
     if (abs(x) == 38 and abs(y) == 39): ring[k] = (x, y, (math.copysign(0.7071, x), math.copysign(0.7071, y)))
 def paved(x, y):                                # 1 asphalt (lanes, ramp, ER road), 2 paving (footpath), 0 grass; edges match the lanes exactly
+    if x > 37 and 29 <= y < 35: return 1                                    # private staff drive at the north-east gate
     if y > -38: return 0
-    if -37.5 <= x < -30.5 or -21 <= x < -15 or 3 <= x < 9 or 26 <= x < 34: return 1
+    if -21 <= x < -15 or 3 <= x < 9 or 26 <= x < 34: return 1
     if -8 <= x < -4: return 2
     return 0
 rb = bmesh.new(); tops = []; bots = []
@@ -192,6 +195,7 @@ rb.to_mesh(rme); ro = bpy.data.objects.new('ramp', rme); sc.collection.objects.l
 GAP = (-7.5, -4.5); VEST = (-12.0, 0.0)
 HALL = (-13.2, -10.6)                                       # passage lobby -> main corridor
 VINYL_L = mat('H_Vinyl', (0.72, 0.76, 0.78), 0.3)
+STRIPE_W = mat('H_BarR', (0.85, 0.1, 0.1), 0.5)
 LINK = (3.3, 6.0)                                           # glass links main block <-> west wing (both levels), along the corridor line
 H = wing(-20, -4, 28, 18, 10, hollow={0: {'glass': 'SW', 'gaps': {'S': [(GAP[0], GAP[1], 2.8)], 'N': [(HALL[0], HALL[1], 2.6)], 'W': [(LINK[0], LINK[1], 2.8)],
                                                                    'E': [(2.6, 4.6, 2.6), (-0.6, 1.8, 2.1)]}},
@@ -201,8 +205,9 @@ box((0.3, 2.4, 1.0), (7.85, 0.6, 0.5), CLAD)
 box((12, 18, H - 7.6), (14, 5, 7.6 + (H - 7.6) / 2), CURT)  # glass curtain-wall part (levels 2+); levels 0-1 open (below)
 for k in range(2):                                          # levels 0 and 1 of the curtain part: clear glass on S/E/N, spandrel at each slab
     z = k * 3.8
-    for (sz_, lc) in (((12, 0.06, 3.8), (14, -3.97, z + 1.9)), ((0.06, 18, 3.8), (19.97, 5, z + 1.9))):
-        box(sz_, lc, GLASSC)
+    box((12, 0.06, 3.8), (14, -3.97, z + 1.9), GLASSC)
+    if k == 0: box((0.06, 6.4, 3.8), (19.97, -0.8, 1.9), GLASSC); box((0.06, 9.4, 3.8), (19.97, 9.3, 1.9), GLASSC); box((0.06, 2.0, 1.2), (19.97, 3.6, 3.2), GLASSC)
+    else: box((0.06, 18, 3.8), (19.97, 5, z + 1.9), GLASSC)
     box((12, 0.3, 3.8), (14, 13.85, z + 1.9), CLAD)
     box((12.2, 18.2, 0.35), (14, 5, z + 3.8 - 0.2), CLAD)
 box((12.2, 18.2, 0.12), (14, 5, 0.06), CLAD)
@@ -219,7 +224,7 @@ for k in range(2):                                          # glass links across
     else: box((4.4, LINK[1] - LINK[0] + 0.4, 0.3), (-22, (LINK[0] + LINK[1]) / 2, 3.71), CLAD); box((4.4, LINK[1] - LINK[0] + 0.2, 0.02), (-22, (LINK[0] + LINK[1]) / 2, 3.87), VINYL_L)
     for yy in (LINK[0] - 0.1, LINK[1] + 0.1): box((4.0, 0.06, 3.0), (-22, yy, z + 1.6), GLASSC); box((4.0, 0.12, 0.12), (-22, yy, z + 3.05), FRAME)
 box((4.2, LINK[1] - LINK[0] + 0.6, 0.45), (-22, (LINK[0] + LINK[1]) / 2, 7.4), CLAD)
-wing(22, -18, 14, 14, 2)                                   # emergency pavilion
+wing(22, -18, 14, 14, 2, hollow={0: {'glass': '', 'gaps': {'S': [(26.5, 31.5, 3.0)], 'N': [(22.4, 24.8, 2.6)]}}})   # emergency pavilion (ER inside, v0.36)
 box((16, 9, 0.5), (29, -22.5, 5.0), CLAD)                  # ER canopy
 for x in (22, 36): box((0.4, 0.4, 4.8), (x, -26.6, 2.4), FRAME)
 plane(10, 1.4, (29, -27.03, 4.0), (math.radians(90), 0, 0), SIGNER)
@@ -305,6 +310,7 @@ exec(open('/home/claude/hospital/rooms.py').read())
 exec(open('/home/claude/hospital/garage.py').read())
 exec(open('/home/claude/hospital/floor1.py').read())
 exec(open('/home/claude/hospital/gf2.py').read())
+exec(open('/home/claude/hospital/er.py').read())
 exec(open('/home/claude/hospital/props.py').read())
 exec(open('/home/claude/hospital/props2.py').read())
 exec(open('/home/claude/hospital/exterior.py').read())
@@ -344,6 +350,21 @@ def leaf(name, hx):
     bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
     o = bpy.context.object; o.name = name; o.location = (VX + hx, VY - 5.84, 0); return o
 leaf('Door_L', -1.5); leaf('Door_R', 1.5)
+def leaf2(name, hx, cx, cy, w=2.5):                  # ER sliding leaf (glass), pivot at the outer edge like leaf()
+    sgn = 1 if hx < 0 else -1; parts = []
+    for (sz_, lc, mm) in (((w - 0.05, 0.05, 2.9), (sgn * w / 2, 0, 1.5), DG), ((w, 0.09, 0.1), (sgn * w / 2, 0, 0.05), WF), ((w, 0.09, 0.1), (sgn * w / 2, 0, 2.95), WF),
+                          ((0.09, 0.09, 3.0), (sgn * 0.05, 0, 1.5), WF), ((0.09, 0.09, 3.0), (sgn * (w - 0.05), 0, 1.5), WF)):
+        OBJS.clear(); parts.append(box(sz_, lc, mm))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+    o = bpy.context.object; o.name = name; o.location = (cx + hx, cy, 0.02); return o
+leaf2('ERDoor_L', -2.5, 29.0, -17.85); leaf2('ERDoor_R', 2.5, 29.0, -17.85)
+OBJS.clear(); bparts = [box((0.25, 0.25, 1.0), (0, 0, 0.5), FRAME), box((0.1, 6.2, 0.12), (0, 3.2, 1.0), STRIPE_W)]
+bpy.ops.object.select_all(action='DESELECT')
+for o in bparts: o.select_set(True)
+bpy.context.view_layer.objects.active = bparts[0]; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join()
+bo = bpy.context.object; bo.name = 'Barrier'; bo.location = (36.2, 28.75, 0.0); OBJS.clear()       # staff gate arm across the private drive (pivot at the post)
 # ---------------- trees: low-poly trunk + 2 crossed baked cards (no collision)
 S, zmin, tcx, tcy = [float(v) for v in open('/home/claude/hospital/tree/info.txt').read().split()]
 bpy.ops.import_scene.gltf(filepath='/home/claude/hospital/tree/trunk.glb'); TR = bpy.context.selected_objects[0]; TR.name = 'trunk_src'

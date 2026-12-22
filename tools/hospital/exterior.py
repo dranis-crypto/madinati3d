@@ -74,10 +74,11 @@ GX, GYc = 17.5, -19.0
 for (a, b) in ((11.0, 16.1), (18.9, 24.0)):
     hedge(a, -30.0, b, -29.4, 0.8); hedge(a, -8.6, b, -8.0, 0.8)
 for (a, b) in ((-30.0, -20.4), (-17.6, -8.0)):
-    hedge(11.0, a, 11.6, b, 0.8); hedge(23.4, a, 24.0, b, 0.8)
-walk(16.3, -30, 18.7, -8, PAVE2, ''); walk(11, -20.2, 16.3, -17.8, PAVE2, ''); walk(18.7, -20.2, 24, -17.8, PAVE2, '')
+    hedge(11.0, a, 11.6, b, 0.8)
+hedge(23.4, -30.0, 24.0, -27.4, 0.8); hedge(21.4, -17.6, 22.0, -8.0, 0.8); hedge(21.4, -27.4, 22.0, -20.4, 0.8)   # east edge stays out of the ER apron
+walk(16.3, -30, 18.7, -8, PAVE2, ''); walk(11, -20.2, 16.3, -17.8, PAVE2, ''); walk(18.7, -20.2, 21.4, -17.8, PAVE2, '')
 walk(16.3, -8, 18.7, -7, PAVE2, '')
-for (x, y) in ((13.65, -24.1), (21.35, -24.1), (13.65, -13.9), (21.35, -13.9)):
+for (x, y) in ((14.95, -24.1), (20.05, -24.1), (14.95, -13.9), (20.05, -13.9)):
     box((2.4, 2.4, 0.05), (x, y, 0.025), bpy.data.materials['H_Soil'])
 GRP = 'Hospital'
 # ---- trees: rows on purpose (one species per row, same size, aligned with the layout)
@@ -85,24 +86,25 @@ TREE_SPOTS = []
 for x in (-13.0, 1.0): TREE_SPOTS.append((x, -37.6, 'island', 1.35))               # front lawn, symmetric about the entrance axis
 for x in (-18.0, -13.0, 1.0, 6.0): TREE_SPOTS.append((x, -9.5, 'island', 1.15))   # plaza tree grates
 for y in (-34.5, -29.5, -24.5, -19.5): TREE_SPOTS.append((-28.3, y, 'island', 1.3))  # parking buffer row (between bays)
-for (x, y) in ((13.65, -24.1), (21.35, -24.1), (13.65, -13.9), (21.35, -13.9)): TREE_SPOTS.append((x, y, 'jac', 0.32))   # garden
-for y in (-36.0, -30.0): TREE_SPOTS.append((36.6, y, 'island', 1.3))               # east of the ER road
-for x in range(-32, 20, 8): TREE_SPOTS.append((float(x), 32.5, 'island', 1.4))     # north lawn row
+for (x, y) in ((14.95, -24.1), (20.05, -24.1), (14.95, -13.9), (20.05, -13.9)): TREE_SPOTS.append((x, y, 'jac', 0.32))   # garden
+TREE_SPOTS.append((36.6, -37.0, 'island', 1.2))                                   # east of the ER road (clear of the canopy)
+for x in range(-32, -15, 8): TREE_SPOTS.append((float(x), 32.5, 'island', 1.4))    # north lawn row (west of the back-ramp pit)
 for y in (0.0, 8.0): TREE_SPOTS.append((-22.0, y, 'island', 1.2))                   # court between west wing and main block
 for (x, y) in ((27.0, 0.0), (33.0, 0.0), (27.0, 8.0), (33.0, 8.0), (30.0, 19.0), (36.0, 19.0)): TREE_SPOTS.append((x, y, 'island', 1.3))
 for xb in (-12.6, -11.5, -10.4, 0.4, -0.6, -1.6):                                    # island flower beds: shrubs on a grid filling each bed
     for yb in (-27.2, -26.0, -24.8, -23.6, -22.4):
         TREE_SPOTS.append((xb + (0.25 if round(yb * 10) % 24 == 0 else 0.0), yb, 'bush', 0.95))
-for x in (12.2, 15.2, 19.8, 22.8): TREE_SPOTS.append((x, -6.2, 'bush', 1.2))
-for (x, y) in ((13.65, -24.1), (21.35, -24.1), (13.65, -13.9), (21.35, -13.9)):
+for x in (12.2, 15.2, 19.8): TREE_SPOTS.append((x, -6.2, 'bush', 1.2))
+for (x, y) in ((14.95, -24.1), (20.05, -24.1), (14.95, -13.9), (20.05, -13.9)):
     for (dx, dy) in ((-0.75, -0.75), (0.75, -0.75), (-0.75, 0.75), (0.75, 0.75)): TREE_SPOTS.append((x + dx, y + dy, 'bush', 0.75))   # flower beds      # along the front walk by the garden
 # ---- street furniture (real models): lamps on the grid, bollards along the path, benches, bins, planters
-for (x, y, rz) in ((-15.4, -31.6, 0), (2.6, -31.6, 0), (-28.3, -32.0, 0), (-28.3, -22.0, 0), (-28.3, -17.0, 0), (34.6, -36.0, math.pi), (34.6, -30.0, math.pi), (11.3, -8.3, 0), (23.7, -8.3, 0), (11.3, -29.7, 0), (23.7, -29.7, 0)):
+for (x, y, rz) in ((-15.4, -31.6, 0), (2.6, -31.6, 0), (-28.3, -32.0, 0), (-28.3, -22.0, 0), (-28.3, -17.0, 0), (34.6, -36.0, math.pi), (36.8, -32.5, math.pi), (11.3, -8.3, 0), (20.9, -8.4, 0), (11.3, -29.7, 0), (23.0, -29.9, 0)):
     put('P_Lamp', x, y, 0.0, rz)
 for y in (-38.0, -34.5, -31.0, -27.5, -24.0, -20.5):
     put('P_Bollard', -8.45, y, WZ, 0.0); put('P_Bollard', -3.55, y, WZ, math.pi)
 for x in (-17.2, -11.6, -0.4, 5.2): put('P_Bench', x, -10.9, WZ, 0.0)            # backs to the building, facing the road
-for (x, y, rz) in ((17.5, -28.6, 0), (17.5, -9.4, math.pi), (12.4, -19.0, -math.pi / 2), (22.6, -19.0, math.pi / 2)): put('P_Bench', x, y, WZ, rz)
+for (x, y, rz) in ((15.55, -27.8, math.pi / 2), (15.55, -10.2, math.pi / 2), (19.45, -27.8, -math.pi / 2), (19.45, -10.2, -math.pi / 2)):   # garden benches on the lawn beside the path, facing it
+    put('P_Bench', x, y, 0.0, rz)
 for (x, y) in ((-20.4, -11.4), (8.4, -11.4), (15.7, -9.0), (19.3, -29.0)): put('P_Bin', x, y, WZ)
 for x in (-8.7, -3.3): put('P_Planter', x, -11.0, WZ)
 for x in (-21.9, -21.2): pass
