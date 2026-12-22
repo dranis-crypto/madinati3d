@@ -1,0 +1,5 @@
+# Automatic Let's Encrypt certificate for the API domain; HTTPS + WSS -> Nakama 7350
+{$DOMAIN:api.example.dz} {
+	encode gzip
+	reverse_proxy nakama:7350
+}

@@ -1,0 +1,49 @@
+# docker-compose.yml - Nakama + PostgreSQL + Caddy (HTTPS) on one small VPS. DRAFT, not deployed.
+# Usage on the server (done by the AI assistant over SSH):  cp .env.example .env && edit .env && docker compose up -d
+# Pin NAKAMA_TAG / POSTGRES_TAG in .env to the current releases at deploy time (do not use "latest" in production).
+services:
+  postgres:
+    image: postgres:${POSTGRES_TAG}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: nakama
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "nakama"], interval: 5s, timeout: 3s, retries: 10 }
+
+  nakama:
+    image: heroiclabs/nakama:${NAKAMA_TAG}
+    restart: unless-stopped
+    depends_on: { postgres: { condition: service_healthy } }
+    entrypoint:
+      - "/bin/sh"
+      - "-ecx"
+      - >
+        /nakama/nakama migrate up --database.address nakama:${POSTGRES_PASSWORD}@postgres:5432/nakama &&
+        exec /nakama/nakama --config /nakama/data/local.yml
+        --database.address nakama:${POSTGRES_PASSWORD}@postgres:5432/nakama
+        --socket.server_key ${SERVER_KEY}
+        --runtime.http_key ${HTTP_KEY}
+        --session.encryption_key ${SESSION_KEY}
+        --session.refresh_encryption_key ${REFRESH_KEY}
+        --console.username ${CONSOLE_USER} --console.password ${CONSOLE_PASSWORD}
+        --console.signing_key ${CONSOLE_SIGNING_KEY}
+        --runtime.env MAIL_API_KEY=${MAIL_API_KEY} --runtime.env MAIL_FROM=${MAIL_FROM}
+    volumes:
+      - ./nakama/local.yml:/nakama/data/local.yml:ro
+      - ./nakama/build:/nakama/data/modules:ro        # index.js from `npx tsc`
+    ports:
+      - "127.0.0.1:7351:7351"                         # admin console: only through an SSH tunnel, never public
+    expose: ["7350"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [nakama]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes: { pgdata: {}, caddy_data: {} }

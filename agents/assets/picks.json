@@ -1,0 +1,274 @@
+[
+ {
+  "category": "police",
+  "name": "Urban '10 Cop Enforcer",
+  "uid": "745830362bb342128ef6509345606ffe",
+  "author": "DanielZhabotinsky",
+  "license": "CC BY 4.0",
+  "faces": 19580
+ },
+ {
+  "category": "police",
+  "name": "Low rise wall to wall office building (police HQ exterior)",
+  "uid": "dcf171dca9174000a0fa8d44660253d0",
+  "author": "aitortilla01",
+  "license": "CC BY 4.0",
+  "faces": 2708
+ },
+ {
+  "category": "police",
+  "name": "Office - Assets",
+  "uid": "16c1a779bb0a4055a26367741d39e059",
+  "author": "EvanPetrov",
+  "license": "CC BY 4.0",
+  "faces": 30368
+ },
+ {
+  "category": "police",
+  "name": "Prison cell door",
+  "uid": "f8148fab4dc44903b9644170edf0e58c",
+  "author": "Rivaldragon",
+  "license": "CC BY 4.0",
+  "faces": 1544
+ },
+ {
+  "category": "police",
+  "name": "Barrier & Traffic Cone Pack",
+  "uid": "23c4dfca76a24bf0b21894847867af2a",
+  "author": "sabriayes",
+  "license": "CC BY 4.0",
+  "faces": 5138
+ },
+ {
+  "category": "townhall",
+  "name": "Palazzo Cita",
+  "uid": "c66e34d04dde428c8f26ad672716d1d3",
+  "author": "Karpulya",
+  "license": "CC BY 4.0",
+  "faces": 727
+ },
+ {
+  "category": "townhall",
+  "name": "Standard Flagpole",
+  "uid": "9d36e5906d93444eacd4e1664504c29d",
+  "author": "noobozkurt",
+  "license": "CC0",
+  "faces": 29996
+ },
+ {
+  "category": "townhall",
+  "name": "Animated Flag",
+  "uid": "3aa23ffa68cb4cbba1acfe983f8f4b4c",
+  "author": "noears6",
+  "license": "CC BY 4.0",
+  "faces": 3388
+ },
+ {
+  "category": "townhall",
+  "name": "Waiting Room Chairs",
+  "uid": "fd6f2c8d76ef4a1a8b932516284d50b0",
+  "author": "connorwassall",
+  "license": "CC BY 4.0",
+  "faces": 9258
+ },
+ {
+  "category": "shops",
+  "name": "General Supermarket - Furniture",
+  "uid": "281dfe46d8cf495c8c6a9649ba344f8c",
+  "author": "leoskateman",
+  "license": "CC BY 4.0",
+  "faces": 19428
+ },
+ {
+  "category": "shops",
+  "name": "Baked goods",
+  "uid": "d1ae09e3cb8343bc8790b15928452906",
+  "author": "rigsters",
+  "license": "CC BY 4.0",
+  "faces": 10542
+ },
+ {
+  "category": "shops",
+  "name": "Commercial Fridge",
+  "uid": "2174e1e4f1f24f1a95aa110ee060f473",
+  "author": "foon.",
+  "license": "CC BY 4.0",
+  "faces": 2949
+ },
+ {
+  "category": "shops",
+  "name": "Wardrobe Rack",
+  "uid": "6cf5500314b34485b88e72d9a53b4855",
+  "author": "ngdkh",
+  "license": "CC BY 4.0",
+  "faces": 4141
+ },
+ {
+  "category": "shops",
+  "name": "Canarian Cafe - Coffee Machine",
+  "uid": "17042d9af8c5461e98876064fd80385d",
+  "author": "lanzaboy",
+  "license": "CC BY 4.0",
+  "faces": 16544
+ },
+ {
+  "category": "shops",
+  "name": "Metaretail: Mueble Caja Farmacia",
+  "uid": "d6eabe7174bd458486d5e3cba8a8852d",
+  "author": "vmmaniac",
+  "license": "CC BY 4.0",
+  "faces": 1224
+ },
+ {
+  "category": "gas",
+  "name": "Gas station",
+  "uid": "eeb913b90b4344ddbd7852f82a7ef160",
+  "author": "Elbolilloduro",
+  "license": "CC BY 4.0",
+  "faces": 51967
+ },
+ {
+  "category": "gas",
+  "name": "gas pump",
+  "uid": "add0f902b9164718bd0540e88bf9927e",
+  "author": "youoyouyou",
+  "license": "CC BY 4.0",
+  "faces": 13413
+ },
+ {
+  "category": "street",
+  "name": "Street Asset Pack",
+  "uid": "f3eb47d02e2e4ab290e66752fa354b48",
+  "author": "vmatthew",
+  "license": "CC BY 4.0",
+  "faces": 37840
+ },
+ {
+  "category": "street",
+  "name": "Various Low-Poly Street Lights",
+  "uid": "1173b0c4d9b0400bbeaafbee0e94ca59",
+  "author": "kmb_jr",
+  "license": "CC BY 4.0",
+  "faces": 10987
+ },
+ {
+  "category": "street",
+  "name": "Standard Bus Stop",
+  "uid": "32cc4c5f6aa147acabdb173e2d2373fa",
+  "author": "pukkafilms",
+  "license": "CC BY 4.0",
+  "faces": 11616
+ },
+ {
+  "category": "street",
+  "name": "Pedestrian Traffic Light",
+  "uid": "2f720ea69cb2407ba8598c02305ce524",
+  "author": "ASA21",
+  "license": "CC BY 4.0",
+  "faces": 1491
+ },
+ {
+  "category": "street",
+  "name": "Worn street signs",
+  "uid": "e8a1cfe8e0254e4e8b9edaf96c23e259",
+  "author": "nkilstrup",
+  "license": "CC BY 4.0",
+  "faces": 17748
+ },
+ {
+  "category": "street",
+  "name": "Public Bin ( Free )",
+  "uid": "f4440ba1c72f42bb887110ada7dcf3ca",
+  "author": "ChubbyPanda",
+  "license": "CC BY 4.0",
+  "faces": 3952
+ },
+ {
+  "category": "street",
+  "name": "Fire Hydrant",
+  "uid": "d012d05e8bca49928a2944e043d93fb7",
+  "author": "TraianDumbrava",
+  "license": "CC BY 4.0",
+  "faces": 4227
+ },
+ {
+  "category": "vehicles",
+  "name": "City Bus - rigged | RoAZ-5236",
+  "uid": "36646fcf41da498ca24a02f4b6fb1d95",
+  "author": "grox777",
+  "license": "CC BY 4.0",
+  "faces": 5564
+ },
+ {
+  "category": "vehicles",
+  "name": "Shvan '92 Ambulance",
+  "uid": "2856dd3c61f940909dced9a5c0379484",
+  "author": "DanielZhabotinsky",
+  "license": "CC BY 4.0",
+  "faces": 25943
+ },
+ {
+  "category": "vehicles",
+  "name": "Kiri '10 (taxi base)",
+  "uid": "7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+  "author": "DanielZhabotinsky",
+  "license": "CC BY 4.0",
+  "faces": 13035
+ },
+ {
+  "category": "vehicles",
+  "name": "European Delivery Van",
+  "uid": "0b2f1ad95a79419f9a092420024d329c",
+  "author": "evan.hiltz",
+  "license": "CC BY 4.0",
+  "faces": 21317
+ },
+ {
+  "category": "hospital",
+  "name": "CT Scanner",
+  "uid": "cb17c5eed1cd43a2aa2787a8ec4bb612",
+  "author": "junwei0612",
+  "license": "CC BY 4.0",
+  "faces": 22120
+ },
+ {
+  "category": "hospital",
+  "name": "Hospital Room",
+  "uid": "39d5f1555a26402ab1a54ffbaa8afec1",
+  "author": "UgurYksk",
+  "license": "CC BY 4.0",
+  "faces": 25105
+ },
+ {
+  "category": "hospital",
+  "name": "Wheelchair",
+  "uid": "54911b7d81a44991804c87c6fc58c4df",
+  "author": "maxencerouillet",
+  "license": "CC BY 4.0",
+  "faces": 9518
+ },
+ {
+  "category": "hospital",
+  "name": "Bed Curtain and Vital Signs Monitor",
+  "uid": "295ed50eeaa249e8bbeed7b305d3da71",
+  "author": "EDIIIC",
+  "license": "CC BY 4.0",
+  "faces": 8812
+ },
+ {
+  "category": "hospital",
+  "name": "Ambulance Stretcher 2",
+  "uid": "9fe5c15944914774a4ff1fe1193bc0d2",
+  "author": "s.danishshah57",
+  "license": "CC BY 4.0",
+  "faces": 15281
+ },
+ {
+  "category": "hospital",
+  "name": "MRI MACHINE",
+  "uid": "8f1366a4b566463992ebaa32905c52cf",
+  "author": "jeun13",
+  "license": "CC BY 4.0",
+  "faces": 35700
+ }
+]

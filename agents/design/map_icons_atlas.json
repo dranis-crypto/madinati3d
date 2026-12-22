@@ -1,0 +1,506 @@
+{
+"cell": 64,
+"icon_half_size_px": 26,
+"icons": {
+"hospital": {
+"rect": [
+0,
+0,
+64,
+64
+],
+"color": "#D92A2E",
+"tier": 1
+},
+"clinic": {
+"rect": [
+64,
+0,
+64,
+64
+],
+"color": "#E0676A",
+"tier": 2
+},
+"pharmacy": {
+"rect": [
+128,
+0,
+64,
+64
+],
+"color": "#1E9E6A",
+"tier": 2
+},
+"police_hq": {
+"rect": [
+192,
+0,
+64,
+64
+],
+"color": "#1E3F9A",
+"tier": 1
+},
+"police": {
+"rect": [
+256,
+0,
+64,
+64
+],
+"color": "#2556C4",
+"tier": 1
+},
+"fire_station": {
+"rect": [
+320,
+0,
+64,
+64
+],
+"color": "#E0482A",
+"tier": 1
+},
+"city_hall": {
+"rect": [
+384,
+0,
+64,
+64
+],
+"color": "#7354B3",
+"tier": 1
+},
+"post_office": {
+"rect": [
+448,
+0,
+64,
+64
+],
+"color": "#C99A1C",
+"tier": 2
+},
+"central_station": {
+"rect": [
+0,
+64,
+64,
+64
+],
+"color": "#1F7FA8",
+"tier": 1
+},
+"bus_terminal": {
+"rect": [
+64,
+64,
+64,
+64
+],
+"color": "#1F7FA8",
+"tier": 2
+},
+"taxi": {
+"rect": [
+128,
+64,
+64,
+64
+],
+"color": "#D8B21E",
+"tier": 3
+},
+"fuel": {
+"rect": [
+192,
+64,
+64,
+64
+],
+"color": "#ED7F14",
+"tier": 1
+},
+"parking": {
+"rect": [
+256,
+64,
+64,
+64
+],
+"color": "#3A6FD0",
+"tier": 2
+},
+"parking_garage": {
+"rect": [
+320,
+64,
+64,
+64
+],
+"color": "#3A6FD0",
+"tier": 2
+},
+"mechanic": {
+"rect": [
+384,
+64,
+64,
+64
+],
+"color": "#5C6678",
+"tier": 1
+},
+"car_dealer": {
+"rect": [
+448,
+64,
+64,
+64
+],
+"color": "#5C6678",
+"tier": 1
+},
+"car_wash": {
+"rect": [
+0,
+128,
+64,
+64
+],
+"color": "#4F8FB0",
+"tier": 2
+},
+"bank": {
+"rect": [
+64,
+128,
+64,
+64
+],
+"color": "#0A7A75",
+"tier": 1
+},
+"atm": {
+"rect": [
+128,
+128,
+64,
+64
+],
+"color": "#13948E",
+"tier": 2
+},
+"real_estate": {
+"rect": [
+192,
+128,
+64,
+64
+],
+"color": "#3F8A86",
+"tier": 3
+},
+"supermarket": {
+"rect": [
+256,
+128,
+64,
+64
+],
+"color": "#29994F",
+"tier": 1
+},
+"convenience": {
+"rect": [
+320,
+128,
+64,
+64
+],
+"color": "#4CAF6A",
+"tier": 2
+},
+"bakery": {
+"rect": [
+384,
+128,
+64,
+64
+],
+"color": "#B07A2A",
+"tier": 2
+},
+"clothes": {
+"rect": [
+448,
+128,
+64,
+64
+],
+"color": "#D13D8A",
+"tier": 2
+},
+"shoes": {
+"rect": [
+0,
+192,
+64,
+64
+],
+"color": "#C2508F",
+"tier": 3
+},
+"jewelry": {
+"rect": [
+64,
+192,
+64,
+64
+],
+"color": "#A23DD1",
+"tier": 2
+},
+"electronics": {
+"rect": [
+128,
+192,
+64,
+64
+],
+"color": "#4A57C8",
+"tier": 2
+},
+"mall": {
+"rect": [
+192,
+192,
+64,
+64
+],
+"color": "#B8337A",
+"tier": 1
+},
+"cafe": {
+"rect": [
+256,
+192,
+64,
+64
+],
+"color": "#85542E",
+"tier": 2
+},
+"restaurant": {
+"rect": [
+320,
+192,
+64,
+64
+],
+"color": "#B5622A",
+"tier": 2
+},
+"fastfood": {
+"rect": [
+384,
+192,
+64,
+64
+],
+"color": "#D9572B",
+"tier": 2
+},
+"barber": {
+"rect": [
+448,
+192,
+64,
+64
+],
+"color": "#6D6D9E",
+"tier": 3
+},
+"gym": {
+"rect": [
+0,
+256,
+64,
+64
+],
+"color": "#2E7D4F",
+"tier": 2
+},
+"hotel": {
+"rect": [
+64,
+256,
+64,
+64
+],
+"color": "#3E5BA8",
+"tier": 2
+},
+"cinema": {
+"rect": [
+128,
+256,
+64,
+64
+],
+"color": "#8A3FB0",
+"tier": 2
+},
+"stadium": {
+"rect": [
+192,
+256,
+64,
+64
+],
+"color": "#3C8F3C",
+"tier": 1
+},
+"school": {
+"rect": [
+256,
+256,
+64,
+64
+],
+"color": "#D9A21C",
+"tier": 2
+},
+"university": {
+"rect": [
+320,
+256,
+64,
+64
+],
+"color": "#C08A12",
+"tier": 2
+},
+"mosque": {
+"rect": [
+384,
+256,
+64,
+64
+],
+"color": "#1F8A6E",
+"tier": 2
+},
+"port": {
+"rect": [
+448,
+256,
+64,
+64
+],
+"color": "#2E6E8E",
+"tier": 1
+},
+"fish_market": {
+"rect": [
+0,
+320,
+64,
+64
+],
+"color": "#2E8EA8",
+"tier": 2
+},
+"truck_depot": {
+"rect": [
+64,
+320,
+64,
+64
+],
+"color": "#8A6A3A",
+"tier": 2
+},
+"warehouse": {
+"rect": [
+128,
+320,
+64,
+64
+],
+"color": "#6E6A62",
+"tier": 3
+},
+"factory": {
+"rect": [
+192,
+320,
+64,
+64
+],
+"color": "#7A6E5A",
+"tier": 3
+},
+"office": {
+"rect": [
+256,
+320,
+64,
+64
+],
+"color": "#55606E",
+"tier": 3
+},
+"office_tower": {
+"rect": [
+320,
+320,
+64,
+64
+],
+"color": "#4A5563",
+"tier": 3
+},
+"apartment": {
+"rect": [
+384,
+320,
+64,
+64
+],
+"color": "#6B5E80",
+"tier": 3
+},
+"apartment_tower": {
+"rect": [
+448,
+320,
+64,
+64
+],
+"color": "#5E5275",
+"tier": 3
+},
+"mixed": {
+"rect": [
+0,
+384,
+64,
+64
+],
+"color": "#7A6656",
+"tier": 3
+},
+"park_kiosk": {
+"rect": [
+64,
+384,
+64,
+64
+],
+"color": "#3C8F3C",
+"tier": 3
+}
+}
+}

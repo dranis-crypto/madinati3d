@@ -1,0 +1,9 @@
+{
+  "name": "madinati-nakama-module",
+  "private": true,
+  "scripts": { "build": "tsc" },
+  "devDependencies": {
+    "nakama-runtime": "git+https://github.com/heroiclabs/nakama-common.git",
+    "typescript": "^5.0.0"
+  }
+}
