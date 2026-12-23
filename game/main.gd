@@ -175,6 +175,7 @@ func tk_mat(name: String) -> StandardMaterial3D:
 func tokyo() -> void:
 	map_tex = load("res://world/tokyo/map2.png")              # road paths + water only (from OpenStreetMap), no buildings
 	map_info = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/map2.json"))
+	load_map_data()
 	for t in TOKYO_TILES:
 		for kind in ["g", "b"]:
 			var path := "res://world/tokyo/%s%s.glb" % [kind, t]
@@ -273,11 +274,33 @@ func city_roads() -> void:
 # ------------------------------------------------------------------ City Hospital (zone 2, east of Tokyo station): our own model
 const HOSP_POS := Vector3(28.0, 8.45, -150.0)
 # map points of interest: every public place we add gets its icon on the minimap and the full map
-const POIS := [{"type": "hospital", "cat": 0, "name": "المستشفى", "pos": Vector3(28.0, 8.45, -155.0)}]
-# map legend: categories in this order; only those with places that exist in the game are shown
-const MAP_CATS := ["الفصائل", "الوظائف الرئيسية", "وظائف أخرى", "المتاجر", "السيارات", "المال", "الخدمات", "الترفيه"]
-const DISTRICTS := [["HYDE PARK", -1250, -250], ["MANHATTAN", -420, -700], ["MIDTOWN", -60, -30], ["SOHO", 480, -850], ["BROOKLYN", 700, -1290],
-	["MONTMARTRE", 620, 120], ["MAYFAIR", 200, 1000], ["CHELSEA", -1000, 1050], ["MARINA", 850, 1100], ["DOCKLANDS", 1380, 350]]
+var POIS: Array = []                 # every place of the city plan (designer's map): {type, cat, name, pos, tier}
+var MAP_CATS: Array = []             # legend categories (Arabic), in order
+var CAT_TYPES: Array = []            # types per category
+var TYPE_AR: Dictionary = {}
+var DISTRICTS: Array = []
+var ICON_RECT: Dictionary = {}
+var icon_tex: Texture2D = null
+var legend_hidden := {}              # category -> hidden on the map
+var legend_scroll := 0.0
+
+func load_map_data() -> void:
+	MAP_CATS.clear(); CAT_TYPES.clear(); POIS.clear()
+	for c in map_info.legend: MAP_CATS.append(c.cat); CAT_TYPES.append(c.types)
+	TYPE_AR = map_info.type_ar; DISTRICTS = map_info.districts
+	var atl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/tokyo/map_icons_atlas.json"))
+	for t in atl.icons: var rr: Array = atl.icons[t].rect; ICON_RECT[t] = Rect2(rr[0], rr[1], rr[2], rr[3])
+	icon_tex = load("res://world/tokyo/map_icons_atlas.png")
+	for ic in map_info.icons:
+		var cat := -1
+		for ci in CAT_TYPES.size(): if ic[0] in CAT_TYPES[ci]: cat = ci
+		if cat < 0: continue
+		var pos := Vector3(ic[1], 8.5, ic[2])
+		if ic[0] == "hospital": pos = Vector3(28.0, 8.45, -155.0)      # our hospital
+		var nm: String = ic[3] if ic[3] != "" else TYPE_AR.get(ic[0], ic[0])
+		if ic[0] == "hospital": nm = "المستشفى"
+		POIS.append({"type": ic[0], "cat": cat, "name": nm, "pos": pos, "tier": int(ic[4])})
+
 var legend_open := true
 var legend_cat_open := {0: true}
 var legend_idx := {}                 # type -> index of the selected place of that type (cycler)
@@ -296,20 +319,27 @@ func pois_of(t: String) -> Array:
 	return out
 
 func legend_layout() -> Array:
-	# rows of the Arabic accordion legend on the full map: [rect, kind, data]
+	# rows of the Arabic accordion legend on the full map: [rect, kind, data]; scrolls when long
 	var vs := get_viewport().get_visible_rect().size
-	var w := 330.0; var x := vs.x - w - 20; var y := 80.0; var rows := []
-	rows.append([Rect2(x, y, w, 46), "head", 0]); y += 50
+	var w := 340.0; var x := vs.x - w - 20; var y := 86.0 - legend_scroll; var rows := []
+	rows.append([Rect2(x, 86.0, w, 46), "head", 0]); y += 50
 	if not legend_open: return rows
 	for c in MAP_CATS.size():
-		var types := []
-		for p in POIS: if p.cat == c and not p.type in types: types.append(p.type)
-		if types.is_empty(): continue
 		rows.append([Rect2(x, y, w, 44), "cat", c]); y += 46
 		if legend_cat_open.get(c, false):
-			for t in types:
-				rows.append([Rect2(x, y, w, 44), "item", t]); y += 46
+			for t in CAT_TYPES[c]:
+				if pois_of(t).is_empty(): continue
+				rows.append([Rect2(x, y, w, 42), "item", t]); y += 44
 	return rows
+
+func legend_panel() -> Rect2:
+	var vs := get_viewport().get_visible_rect().size
+	return Rect2(vs.x - 370, 76, 360, vs.y - 96)
+
+func cat_count(c: int) -> int:
+	var n := 0
+	for p in POIS: if p.cat == c: n += 1
+	return n
 
 func map_center_on(w: Vector3) -> void:
 	map_zoom = max(map_zoom, 3.0)
@@ -351,10 +381,14 @@ func route_update(dt: float) -> void:
 func map_tap_at(p: Vector2) -> void:
 	for row in legend_layout():
 		var r: Rect2 = row[0]
-		if not r.has_point(p): continue
+		if not r.has_point(p) or (row[1] != "head" and not legend_panel().has_point(p)) or (row[1] != "head" and r.position.y < 134): continue
 		match row[1]:
-			"head": legend_open = not legend_open
-			"cat": legend_cat_open[row[2]] = not legend_cat_open.get(row[2], false)
+			"head": legend_open = not legend_open; legend_scroll = 0.0
+			"cat":
+				if p.x < r.position.x + 96: legend_hidden[row[2]] = not legend_hidden.get(row[2], false)   # on/off switch
+				else:
+					var was: bool = legend_cat_open.get(row[2], false)
+					legend_cat_open.clear(); legend_cat_open[row[2]] = not was
 			"item":
 				var list := pois_of(row[2]); var n := list.size(); var k: int = legend_idx.get(row[2], 0)
 				if p.x < r.position.x + 40: k = (k - 1 + n) % n          # "<" previous
@@ -368,9 +402,13 @@ func map_tap_at(p: Vector2) -> void:
 		return
 	var vs := get_viewport().get_visible_rect().size
 	var ts: Vector2 = map_tex.get_size(); var k2: float = map_fit() * map_zoom
-	var o: Vector2 = vs / 2 + Vector2(0, 15) - (ts / 2 + map_pan) * k2
+	var o: Vector2 = vs / 2 - (ts / 2 + map_pan) * k2
+	var best := -1; var bd := 30.0
 	for i in POIS.size():
-		if (o + ui.map_px(POIS[i].pos) * k2).distance_to(p) < 30.0: map_sel = i; return
+		if legend_hidden.get(POIS[i].cat, false): continue
+		var dd: float = (o + ui.map_px(POIS[i].pos) * k2).distance_to(p)
+		if dd < bd: bd = dd; best = i
+	if best >= 0: map_sel = best; return
 	map_sel = -1
 const HOSP_FOOT := [Rect2(-20, -4, 40, 18), Rect2(-38, 14, 60, 12), Rect2(-38, -4, 14, 18), Rect2(22, -18, 14, 14)]   # local x, y (north) rectangles
 var hosp_doors: Array = []          # [node, closed_rotation_y, open_sign]
@@ -901,6 +939,8 @@ func make_player() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--char="): char_i = int(a.substr(7))
 		if a == "--fullmap": map_full = true; map_zoom = 3.0
+		if a == "--mapwide": map_zoom = 1.0
+		if a == "--legendcat": legend_cat_open[1] = true
 		if a == "--route": route_dest = 0; map_sel = 0
 	set_model(CHARS[char_i])
 	player.floor_max_angle = deg_to_rad(52); player.floor_snap_length = 0.45; player.floor_constant_speed = true
@@ -1245,17 +1285,9 @@ class Hud extends Control:
 
 	var poi_box: StyleBoxFlat = null
 	func poi_icon(c: Vector2, kind: String, s: float) -> void:
-		# flat map pin like real map apps: rounded square + white glyph, soft shadow
-		if poi_box == null:
-			poi_box = StyleBoxFlat.new(); poi_box.set_corner_radius_all(4); poi_box.anti_aliasing = true
-			poi_box.shadow_color = Color(0, 0, 0, 0.35); poi_box.shadow_size = 3; poi_box.shadow_offset = Vector2(0, 1)
-			poi_box.border_color = Color(1, 1, 1, 0.95); poi_box.set_border_width_all(1)
-		match kind:
-			"hospital":
-				poi_box.bg_color = Color(0.85, 0.16, 0.18)
-				draw_style_box(poi_box, Rect2(c - Vector2(s, s), Vector2(s, s) * 2))
-				var f := ThemeDB.fallback_font
-				draw_string(f, c + Vector2(-s * 0.42, s * 0.5), "H", HORIZONTAL_ALIGNMENT_LEFT, -1, int(s * 1.45), Color.WHITE)
+		var m = main
+		if m.icon_tex == null or not m.ICON_RECT.has(kind): draw_circle(c, s * 0.6, Color(0.6, 0.6, 0.65)); return
+		draw_texture_rect_region(m.icon_tex, Rect2(c - Vector2(s, s) * 1.15, Vector2(s, s) * 2.3), m.ICON_RECT[kind])
 	func hosp_foot_draw(to_screen: Callable, clip := Rect2()) -> void:      # our buildings are not in the baked map image: draw their roofs
 		for r in main.HOSP_FOOT:
 			var pts := PackedVector2Array()
@@ -1286,9 +1318,12 @@ class Hud extends Control:
 		if m.car and not m.in_car:
 			var cp: Vector2 = to_mini.call(m.car.global_position)
 			if r.has_point(cp): draw_rect(Rect2(cp - Vector2(5, 5), Vector2(10, 10)), Color(0.25, 0.6, 1.0))
-		for poi in m.POIS:                                              # icons; far ones stick to the minimap edge
+		for pi in m.POIS.size():                                        # icons in view; the route target sticks to the edge
+			var poi: Dictionary = m.POIS[pi]
+			if m.legend_hidden.get(poi.cat, false) and pi != m.route_dest: continue
 			var pc: Vector2 = to_mini.call(poi.pos)
-			poi_icon(pc.clamp(r.position + Vector2(12, 12), r.end - Vector2(12, 12)), poi.type, 9.0)
+			if pi == m.route_dest: poi_icon(pc.clamp(r.position + Vector2(12, 12), r.end - Vector2(12, 12)), poi.type, 9.0)
+			elif r.grow(-8).has_point(pc) and (poi.tier <= 2 or m.map_full): poi_icon(pc, poi.type, 8.0)
 		arrow(r.get_center(), heading(), 11)
 		draw_rect(r, Color(1, 1, 1, 0.5), false, 2)
 		draw_string(f, Vector2(r.get_center().x - 6, r.position.y + 18), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
@@ -1311,10 +1346,18 @@ class Hud extends Control:
 			var tw := f.get_string_size(dd[0], HORIZONTAL_ALIGNMENT_LEFT, -1, dfs).x
 			draw_string(f, dp - Vector2(tw / 2, 0), dd[0], HORIZONTAL_ALIGNMENT_LEFT, -1, dfs, Color(0.75, 0.78, 0.83, 0.75))
 		route_draw(func(w: Vector2) -> Vector2: return o + map_px(Vector3(w.x, 0, w.y)) * k, 6.0)
-		for i in m.POIS.size():
-			var pc: Vector2 = o + map_px(m.POIS[i].pos) * k
-			if i == m.map_sel: draw_circle(pc, 21, Color(1, 1, 1, 0.35))
-			poi_icon(pc, m.POIS[i].type, 12.0)
+		var taken := {}
+		for tier in [1, 2, 3]:
+			for i in m.POIS.size():
+				var pp: Dictionary = m.POIS[i]
+				if pp.tier != tier or m.legend_hidden.get(pp.cat, false): continue
+				var pc: Vector2 = o + map_px(pp.pos) * k
+				if pc.x < -20 or pc.y < -20 or pc.x > vs.x + 20 or pc.y > vs.y + 20: continue
+				var cell := Vector2i(floori(pc.x / 22.0), floori(pc.y / 22.0))
+				if taken.has(cell) and i != m.map_sel: continue
+				taken[cell] = true
+				if i == m.map_sel: draw_circle(pc, 21, Color(1, 1, 1, 0.35))
+				poi_icon(pc, pp.type, 12.0)
 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
 		arrow(o + map_px(me) * k, heading(), 14)
 		var bar := 1000.0 if k < 0.35 else (500.0 if k < 0.7 else (200.0 if k < 1.8 else 100.0))
@@ -1331,6 +1374,11 @@ class Hud extends Control:
 		legend_draw(); card_draw()
 
 	var poi_box2: StyleBoxFlat = null
+	var _pills := {}
+	func _pill(col: Color) -> StyleBoxFlat:
+		if not _pills.has(col):
+			var b := StyleBoxFlat.new(); b.set_corner_radius_all(11); b.anti_aliasing = true; b.bg_color = col; _pills[col] = b
+		return _pills[col]
 	var panel_box: StyleBoxFlat = null
 	func route_draw(to_s: Callable, w: float, clip := Rect2()) -> void:
 		if main.route_pts.size() < 2: return
@@ -1348,7 +1396,7 @@ class Hud extends Control:
 		var m = main
 		var rows: Array = m.legend_layout()
 		if panel_box == null: panel_box = StyleBoxFlat.new(); panel_box.set_corner_radius_all(14); panel_box.anti_aliasing = true; panel_box.bg_color = Color(0.05, 0.05, 0.06, 0.78)
-		var last: Rect2 = rows[-1][0]
+		var last: Rect2 = rows[-1][0] if not m.legend_open else Rect2(m.legend_panel().position + Vector2(10, 0), Vector2(0, m.legend_panel().size.y - 10))
 		draw_style_box(panel_box, Rect2(rows[0][0].position - Vector2(10, 10), Vector2(rows[0][0].size.x + 20, last.end.y - rows[0][0].position.y + 20)))
 		for row in rows:
 			var r: Rect2 = row[0]
@@ -1358,14 +1406,23 @@ class Hud extends Control:
 					draw_string(ar_font, r.position + Vector2(0, 31), "دليل الخريطة", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 22, Color.WHITE)
 					chevron(r.position + Vector2(26, 23), m.legend_open)
 				"cat":
+					if r.position.y < 134 or r.end.y > m.legend_panel().end.y: continue
 					draw_line(r.position + Vector2(8, 0), r.position + Vector2(r.size.x - 8, 0), Color(1, 1, 1, 0.08), 1)
-					draw_string(ar_font, r.position + Vector2(0, 30), m.MAP_CATS[row[2]], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 16, 20, Color(1, 0.84, 0.35))
-					chevron(r.position + Vector2(26, 22), m.legend_cat_open.get(row[2], false))
+					var c: int = row[2]; var t0: String = m.CAT_TYPES[c][0]
+					poi_icon(r.position + Vector2(r.size.x - 26, 22), t0, 10.0)
+					draw_string(ar_font, r.position + Vector2(0, 30), m.MAP_CATS[c], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 50, 19, Color(1, 0.84, 0.35))
+					chevron(r.position + Vector2(18, 22), m.legend_cat_open.get(c, false))
+					var on: bool = not m.legend_hidden.get(c, false)                # on/off switch
+					var sw := Rect2(r.position + Vector2(36, 12), Vector2(40, 22))
+					draw_style_box(_pill(Color(0.3, 0.75, 0.45) if on else Color(0.35, 0.36, 0.4)), sw)
+					draw_circle(sw.position + Vector2(29 if on else 11, 11), 8, Color.WHITE)
+					draw_string(ThemeDB.fallback_font, r.position + Vector2(80, 29), str(m.cat_count(c)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
 				"item":
+					if r.position.y < 134 or r.end.y > m.legend_panel().end.y: continue
 					draw_rect(r, Color(1, 1, 1, 0.04))
 					var list: Array = m.pois_of(row[2]); var kk: int = m.legend_idx.get(row[2], 0)
 					poi_icon(r.position + Vector2(r.size.x - 28, 22), row[2], 11.0)
-					draw_string(ar_font, r.position + Vector2(0, 29), m.POIS[list[0]].name, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 54, 19, Color.WHITE)
+					draw_string(ar_font, r.position + Vector2(0, 29), m.TYPE_AR.get(row[2], row[2]).split(" (")[0], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 54, 18, Color.WHITE)
 					var fnt := ThemeDB.fallback_font
 					var cx := r.position + Vector2(18, 22)
 					draw_colored_polygon(PackedVector2Array([cx + Vector2(-6, 0), cx + Vector2(5, -8), cx + Vector2(5, 8)]), Color(1, 1, 1, 0.85))
@@ -1553,6 +1610,10 @@ func _input(e: InputEvent) -> void:
 				var other: Vector2 = map_touch[map_touch.keys().filter(func(k): return k != e.index)[0]]
 				var d0 := prev.distance_to(other); var d1 := (e.position as Vector2).distance_to(other)
 				if d0 > 10.0: map_zoom = clamp(map_zoom * d1 / d0, 1.0, 9.0)
+			elif map_tap.has(e.index) and legend_open and legend_panel().has_point(map_tap[e.index][0]):
+				var rows := legend_layout(); var last: Rect2 = rows[-1][0]
+				var content: float = last.end.y + legend_scroll - 140.0
+				legend_scroll = clamp(legend_scroll - (e.position - prev).y, 0.0, max(0.0, content - (legend_panel().size.y - 70.0)))
 			else:
 				map_pan -= (e.position - prev) / (map_fit() * map_zoom)
 			map_touch[e.index] = e.position
