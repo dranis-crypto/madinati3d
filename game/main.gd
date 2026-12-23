@@ -991,8 +991,11 @@ func set_door(open_amount: float) -> void:
 func car_pose(local: Vector3) -> void:
 	model.global_transform = car.global_transform * Transform3D(Basis(), local)
 
+const LOGAN_FORCE := 1630.0     # calibrated by the vehicle agent (engine_force is applied per driven wheel)
+const LOGAN_TOP_KMH := 160.0
 func make_car(pos: Vector3, ry: float) -> VehicleBody3D:
 	var vb := VehicleBody3D.new(); vb.mass = 1100.0; vb.position = pos; vb.rotation.y = ry
+	vb.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE; vb.linear_damp = 0.053          # realistic Logan (owner: every car like the real one)
 	vb.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM; vb.center_of_mass = Vector3(0, 0.28, 0)
 	var m := load_model("res://models/car_logan.glb"); vb.add_child(m)
 	for mi in m.find_children("*", "MeshInstance3D", true, false):
@@ -1097,7 +1100,7 @@ func drive(input: Vector2, dt: float) -> void:
 	var thr := -input.y
 	car.brake = 0.0
 	if thr > 0.05:
-		car.engine_force = 3200.0 * thr if v > -0.5 else 0.0
+		car.engine_force = (LOGAN_FORCE * thr if v * 3.6 < LOGAN_TOP_KMH else 0.0) if v > -0.5 else 0.0   # real Logan: 0-100 ~13 s, 160 km/h
 		if v < -0.5: car.brake = 45.0
 	elif thr < -0.05:
 		if v > 0.8: car.engine_force = 0.0; car.brake = 55.0 * -thr          # brake first
