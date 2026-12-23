@@ -659,7 +659,7 @@ func hospital_props() -> void:
 			var ab0 := m.mesh.get_aabb(); bbx.size = (ab0.size * m.scale.abs()).max(Vector3(0.15, 0.15, 0.15))
 			bcs.shape = bbx; bcs.disabled = true; blk.add_child(bcs); m.add_child(blk); blk.position = ab0.get_center()
 			blk.scale = Vector3.ONE / m.scale.abs().max(Vector3(0.001, 0.001, 0.001))
-			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0, int(parts[1]), bcs])
+			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0, int(parts[1]), bcs, false, 0.0])   # .. open?, time far
 		elif nm.begins_with("Roll"):
 			roll_door = m; roll_base = m.scale.y
 			var sb := StaticBody3D.new(); roll_body = CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -700,8 +700,38 @@ func nearest_seat(max_d := 1.6) -> SitPoint:
 	if player == null: return null
 	for s in sit_points:
 		var dd := s.global_position.distance_to(player.global_position)
-		if dd < bd and abs(s.global_position.y - player.global_position.y) < 0.6 and s.is_free(): best = s; bd = dd
+		if dd < bd and abs(s.global_position.y - player.global_position.y) < 0.6 and s.is_free() and seat_reachable(s): best = s; bd = dd
 	return best
+
+func seat_reachable(s: SitPoint) -> bool:
+	# the player must be in front of the seat, and the straight line to the spot in front of it must be clear
+	var fwd := s.global_basis.z; fwd.y = 0; fwd = fwd.normalized()
+	var to_p := player.global_position - s.global_position; to_p.y = 0
+	if to_p.length() > 0.05 and to_p.normalized().dot(fwd) < 0.2: return false
+	var spot := s.global_position + fwd * 0.55 + Vector3(0, 0.5, 0)
+	var q := PhysicsRayQueryParameters3D.create(player.global_position + Vector3(0, 0.5, 0), spot)
+	q.exclude = [player.get_rid()]
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty(): return false
+	var sh := PhysicsShapeQueryParameters3D.new(); var cy := CylinderShape3D.new(); cy.radius = 0.22; cy.height = 1.0
+	sh.shape = cy; sh.transform = Transform3D(Basis(), spot + Vector3(0, 0.15, 0)); sh.exclude = [player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(sh, 1).is_empty()
+
+func near_door() -> int:                    # index of the closest swing door within reach (-1: none)
+	if player == null or in_car: return -1
+	var best := -1; var bd := 1.9
+	for i in swing_doors.size():
+		var dd: float = swing_doors[i][3].distance_to(player.global_position)
+		if dd < bd and abs(swing_doors[i][3].y - player.global_position.y) < 2.5: bd = dd; best = i
+	return best
+
+func door_toggle() -> void:
+	var i := near_door()
+	if i < 0: return
+	var d: Array = swing_doors[i]
+	if jobs_bridge and not jobs_bridge.door_allowed(d[5]):
+		if ui_host: ui_host.toast("الباب مقفل - خاص بالطاقم")
+		return
+	d[7] = not d[7]; d[8] = 0.0
 
 func can_sit_toggle() -> bool:
 	if model == null or in_car or near_car() or near_lift() != 0: return false
@@ -713,15 +743,20 @@ func sit_toggle() -> void:
 	if model.state == CharacterRig.S.SIT: model.stand()
 	else:
 		var s := nearest_seat()
-		if s: auto_run = false; model.sit(s)
+		if s: auto_run = false; model.sit(s, 2.0)
 
 func props_update(dt: float) -> void:
 	if player == null: return
 	var pp: Vector3 = player.global_position
 	for d in swing_doors:
 		var ok: bool = jobs_bridge == null or jobs_bridge.door_allowed(d[5])
-		(d[6] as CollisionShape3D).disabled = ok
-		var want := 1.0 if (ok and not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
+		if not ok: d[7] = false
+		if d[7] and pp.distance_to(d[3]) > 6.0:                          # an open door closes by itself 12 s after you leave it
+			d[8] += dt
+			if d[8] > 12.0: d[7] = false
+		else: d[8] = 0.0
+		(d[6] as CollisionShape3D).disabled = d[4] > 0.5                  # a closed (or closing) door blocks the way
+		var want := 1.0 if d[7] else 0.0
 		d[4] = move_toward(d[4], want, dt / 0.55)
 		var e: float = d[4] * d[4] * (3.0 - 2.0 * d[4])
 		(d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(95.0) * e
@@ -1172,6 +1207,9 @@ func dress(root: Node) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func _physics_process(dt: float) -> void:
+	# safety net: on foot and not in a sit/car sequence, the player always collides (never walks through walls)
+	if player and model and not in_car and car_state == "" and model.state == CharacterRig.S.GROUND and model._seq.is_empty() and player.collision_mask == 0:
+		player.collision_layer = 1; player.collision_mask = 1; model.remove_meta("col") if model.has_meta("col") else null
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
 	hosp_door_update(dt)
 	barrier_update(dt)
@@ -1531,6 +1569,10 @@ class Hud extends Control:
 			var lb: Vector2 = main.btn_pos("enter"); circle_btn(lb, 40)
 			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, -5), lb + Vector2(0, -19), lb + Vector2(11, -5)]), Color.WHITE)
 			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, 5), lb + Vector2(0, 19), lb + Vector2(11, 5)]), Color.WHITE)
+		if main.near_door() >= 0 and not main.near_car() and main.near_lift() == 0 and not main.can_sit_toggle():   # door button
+			var dbp: Vector2 = main.btn_pos("enter"); circle_btn(dbp, 40, main.swing_doors[main.near_door()][7])
+			draw_rect(Rect2(dbp + Vector2(-10, -17), Vector2(20, 34)), Color.WHITE, false, 3.5)
+			draw_circle(dbp + Vector2(5, 2), 2.8, Color.WHITE)
 		if main.can_sit_toggle():                                           # sit / stand button: a seat within 1.6 m, no car or lift near
 			var sb: Vector2 = main.btn_pos("enter"); circle_btn(sb, 40, main.model.state == CharacterRig.S.SIT)
 			draw_line(sb + Vector2(-9, -16), sb + Vector2(-9, 4), Color.WHITE, 4.0)          # chair: back
@@ -1639,6 +1681,7 @@ func _input(e: InputEvent) -> void:
 			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
 			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
 			if can_sit_toggle() and e.position.distance_to(btn_pos("enter")) < 44: sit_toggle(); return
+			if near_door() >= 0 and e.position.distance_to(btn_pos("enter")) < 44: door_toggle(); return
 			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
 				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock
 				joy_id = e.index; joy_origin = e.position; auto_run = false; _joy_update(e.position)
@@ -1709,6 +1752,10 @@ func _shot_tick() -> void:
 			print("SIT ", model.sit(nearest_seat(2.0)), " seats=", sit_points.size())
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	if "--nohud" in args and ui:                              # test hook: clean frames (no HUD)
+		ui.visible = false
+		if fps_label: fps_label.visible = false
+		if credits_label: credits_label.visible = false
 	if "--licence" in args and _frames == 30: open_licence_office()     # test hook: show the licence office screen
 	if "--rayline" in args and _frames == 30:          # test hook: ground height along x=8, z 80..100
 		var sp3 := get_world_3d().direct_space_state
@@ -1732,7 +1779,7 @@ func _shot_tick() -> void:
 	if "--trace" in args:
 		_frames += 1
 		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " car=", car.global_position if car else Vector3.ZERO, " in=", in_car, " st=", car_state, " floor=", player.is_on_floor(), " model_y=", model.position.y)
-		if _frames >= (1500 if "--drive" in args else 400): get_tree().quit()
+		if _frames >= (1500 if ("--drive" in args or "--walk" in args) else 400): get_tree().quit()
 		return
 	if shot == "": return
 	_frames += 1
