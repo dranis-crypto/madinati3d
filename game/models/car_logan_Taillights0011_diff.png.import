@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bswu7qi3orytl"
-path="res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.ctex"
+path.s3tc="res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.s3tc.ctex"
+path.etc2="res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6c48ab7aa852ca1788b9dbd0f388469a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/car_logan_Taillights0011_diff.png"
-dest_files=["res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.ctex"]
+dest_files=["res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.s3tc.ctex", "res://.godot/imported/car_logan_Taillights0011_diff.png-9c90f0f73d5e875f9e6d25cb4aa0cc27.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

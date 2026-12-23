@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce2lyhgqkfe7e"
-path="res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.ctex"
+path.s3tc="res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5014ec8277668280a343d9ffea1538d8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_coffee_table_round_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.ctex"]
+dest_files=["res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.s3tc.ctex", "res://.godot/imported/hospital_props_coffee_table_round_01_nor_gl_1k.jpg-c8bffb19862bc9816771d5d6e37102eb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

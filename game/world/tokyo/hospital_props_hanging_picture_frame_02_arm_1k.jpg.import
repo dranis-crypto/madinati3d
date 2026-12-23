@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwifcbs20wjj7"
-path="res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.ctex"
+path.s3tc="res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7a59b17dc9b2080997811d28eebccf3a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_hanging_picture_frame_02_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.ctex"]
+dest_files=["res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.s3tc.ctex", "res://.godot/imported/hospital_props_hanging_picture_frame_02_arm_1k.jpg-99b01ffa69b4f02b320c613bfc478b3c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4lia3gsilkny"
-path="res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.ctex"
+path.s3tc="res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f1e9960c85ac770c9b7acd263deebfab"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_planter_box_02_diff_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.ctex"]
+dest_files=["res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.s3tc.ctex", "res://.godot/imported/hospital_props_planter_box_02_diff_1k.jpg-1732fde775a0f5ef3a90fa746b3332bd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

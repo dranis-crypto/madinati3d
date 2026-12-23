@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mm3d8qhey4wv"
-path="res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.ctex"
+path.s3tc="res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fe9b87c4c63f0e632c8ecf6e078d41c7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_mid_century_lounge_chair_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.ctex"]
+dest_files=["res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.s3tc.ctex", "res://.godot/imported/hospital_props_mid_century_lounge_chair_arm_1k.jpg-e9c38992ca831371441a7345f5e7178a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

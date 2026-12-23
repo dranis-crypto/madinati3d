@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://catxcomhb2k75"
-path="res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.ctex"
+path.s3tc="res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.s3tc.ctex"
+path.etc2="res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "578d09e4697a055cab3acdd4777726b7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/car_logan_Textlogos1_diff.png"
-dest_files=["res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.ctex"]
+dest_files=["res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.s3tc.ctex", "res://.godot/imported/car_logan_Textlogos1_diff.png-bed5aab08284cbcefe47f1fc1d2e7730.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

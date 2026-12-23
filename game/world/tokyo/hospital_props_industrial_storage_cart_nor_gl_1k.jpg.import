@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1n7eu3k1x1oc"
-path="res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.ctex"
+path.s3tc="res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0611b5bd2bf203e3be87414ad0b25bc0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_industrial_storage_cart_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.ctex"]
+dest_files=["res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.s3tc.ctex", "res://.godot/imported/hospital_props_industrial_storage_cart_nor_gl_1k.jpg-99b8ca14a4b1897ed53be56fb54d15e6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

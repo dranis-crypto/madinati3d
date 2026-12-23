@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0c1r8p8s71c6"
-path="res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.ctex"
+path.s3tc="res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "30202e88ff46f2f0008c02baa022c7d1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_potted_plant_01_pot_diff_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.ctex"]
+dest_files=["res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.s3tc.ctex", "res://.godot/imported/hospital_props_potted_plant_01_pot_diff_1k.jpg-4aaee30016eabb9b45279dd6a247b8c7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

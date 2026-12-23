@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c50u3dnemy7t1"
-path="res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.ctex"
+path.s3tc="res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "468e8211969c70faef2af638cca4297c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_industrial_storage_cart_diff_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.ctex"]
+dest_files=["res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.s3tc.ctex", "res://.godot/imported/hospital_props_industrial_storage_cart_diff_1k.jpg-f0cea67c6ca8221e740f91bc5998e59e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

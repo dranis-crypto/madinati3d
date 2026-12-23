@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvgd5of7vou7i"
-path="res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.ctex"
+path.s3tc="res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "585ea33cb9a90fbcdea49ad61e3f906e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_modular_street_seating_supports_diff_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.ctex"]
+dest_files=["res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.s3tc.ctex", "res://.godot/imported/hospital_props_modular_street_seating_supports_diff_1k.jpg-1891e83bb5a185bc98e8a78227468685.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

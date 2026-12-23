@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgqdmpv42cx2b"
-path="res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.ctex"
+path.s3tc="res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fa1cd3328d8cd581095c14452a59a7c2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_wall_clock_glass_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.ctex"]
+dest_files=["res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.s3tc.ctex", "res://.godot/imported/hospital_props_wall_clock_glass_arm_1k.jpg-2914ae52d5fd9a0ab63af603c93e032b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

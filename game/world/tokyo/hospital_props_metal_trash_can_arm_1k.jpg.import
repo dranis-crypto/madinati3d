@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwo8vpr2w5j3t"
-path="res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.ctex"
+path.s3tc="res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "825b64e6869e8ed836180f9214b01eee"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_metal_trash_can_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.ctex"]
+dest_files=["res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.s3tc.ctex", "res://.godot/imported/hospital_props_metal_trash_can_arm_1k.jpg-4fd7c4e031605435f49b96c727fe5897.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

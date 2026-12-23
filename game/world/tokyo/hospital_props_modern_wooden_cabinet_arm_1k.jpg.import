@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cex5pxpous66o"
-path="res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.ctex"
+path.s3tc="res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e08bd288761c9e5d918d8675194d46f7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_modern_wooden_cabinet_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.ctex"]
+dest_files=["res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.s3tc.ctex", "res://.godot/imported/hospital_props_modern_wooden_cabinet_arm_1k.jpg-fdf50a012b24664d820adf90687a5773.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnpydxs0mg6us"
-path="res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.ctex"
+path.s3tc="res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d1a27258f6b2adaa05b8923409fe1329"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_Image_7.jpg"
-dest_files=["res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.ctex"]
+dest_files=["res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.s3tc.ctex", "res://.godot/imported/hospital_props_Image_7.jpg-3e1f32aad2a3b7087d79add278cf716d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

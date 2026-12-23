@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://deuw44lksutll"
-path="res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.ctex"
+path.s3tc="res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1910422ec8269173a68b172638e87b53"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_desk_lamp_arm_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.ctex"]
+dest_files=["res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.s3tc.ctex", "res://.godot/imported/hospital_props_desk_lamp_arm_01_arm_1k.jpg-2edd7a73ec5ab2bd9286b7d43ba92185.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

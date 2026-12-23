@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://glnhctit7xu1"
-path="res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.ctex"
+path.s3tc="res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.s3tc.ctex"
+path.etc2="res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dcc0b48a167af90c857408643a7f8f30"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/roads/midtown_roads_rg_line_white.jpg"
-dest_files=["res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.ctex"]
+dest_files=["res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.s3tc.ctex", "res://.godot/imported/midtown_roads_rg_line_white.jpg-25f2d03031c0a54a71c69f42984f3c76.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

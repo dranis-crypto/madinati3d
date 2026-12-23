@@ -11,8 +11,7 @@ var zS := SW + RW + SW      # facade line of the south side
 
 var tex := {}
 var player: CharacterBody3D
-var model: Node3D
-var anim: AnimationPlayer
+var model: CharacterRig            # the player's character (CharacterRig: Rocketbox avatar + animation)
 var cam_pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
@@ -191,10 +190,59 @@ func tokyo() -> void:
 				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
 	city_roads()
+	street_props()
 	hospital()
 
+# ------------------------------------------------------------------ street furniture on the new roads (own CC0 models): one MultiMesh per mesh, pole collisions
+const PROP_VIS := {"street_light": 260.0, "traffic_light": 200.0, "traffic_light_mast": 220.0, "sign_stop": 120.0, "sign_give_way": 120.0}
+func street_props() -> void:
+	for d in ROAD_DISTRICTS:
+		var jp := "res://world/tokyo/roads/%s_props_game.json" % d
+		if not FileAccess.file_exists(jp): continue
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(jp))
+		var poles := StaticBody3D.new(); poles.name = "Poles_" + d; add_child(poles)
+		for kind in data:
+			var recs: Array = data[kind]
+			if recs.is_empty() or not ResourceLoader.exists("res://models/street/%s.glb" % kind): continue
+			var src := load_model("res://models/street/%s.glb" % kind)
+			for mi in src.find_children("*", "MeshInstance3D", true, false):
+				var m := mi as MeshInstance3D
+				var local: Transform3D = src.global_transform.affine_inverse() * m.global_transform if m.is_inside_tree() else _rel_xform(src, m)
+				var mesh: Mesh = m.mesh
+				for i in mesh.get_surface_count():                     # palette textures: no blending between colour swatches
+					var sm := mesh.surface_get_material(i) as BaseMaterial3D
+					if sm and sm.albedo_texture and sm.albedo_texture.resource_path.contains("palette"):
+						sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+				var cells := {}                                         # 200 m cells: visibility range is measured per cell
+				for k in recs.size():
+					var r: Array = recs[k]
+					var key := Vector2i(floori(float(r[0]) / 200.0), floori(float(r[2]) / 200.0))
+					if not cells.has(key): cells[key] = []
+					cells[key].append(r)
+				for key in cells:
+					var cr: Array = cells[key]
+					var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = cr.size()
+					for k in cr.size():
+						var r: Array = cr[k]
+						var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(r[3]))), Vector3(r[0], r[1], r[2]))
+						mm.set_instance_transform(k, t * local)
+					var mmi := MultiMeshInstance3D.new(); mmi.multimesh = mm; mmi.layers = CITY_LAYER
+					mmi.visibility_range_end = PROP_VIS.get(kind, 150.0) + 150.0; mmi.name = "%s_%s_%d_%d" % [kind, m.name, key.x, key.y]
+					add_child(mmi)
+			src.free()
+			for r2 in recs:                                             # thin pole collision (cars and people stop at poles)
+				var cs := CollisionShape3D.new(); var cy := CylinderShape3D.new(); cy.radius = 0.11; cy.height = 4.0
+				cs.shape = cy; cs.position = Vector3(r2[0], r2[1] + 2.0, r2[2]); poles.add_child(cs)
+
+func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY; var c: Node = n
+	while c != null and c != root:
+		if c is Node3D: t = (c as Node3D).transform * t
+		c = c.get_parent()
+	return t
+
 # ------------------------------------------------------------------ new roads (procedural, from the city plan; OpenStreetMap geometry): one glb per district
-const ROAD_DISTRICTS := ["midtown"]
+const ROAD_DISTRICTS := ["midtown", "soho"]
 func city_roads() -> void:
 	for d in ROAD_DISTRICTS:
 		var path := "res://world/tokyo/roads/%s_roads.glb" % d
@@ -458,9 +506,7 @@ func hospital() -> void:
 	for d in ["ERDoor_L", "ERDoor_R"]:
 		var dn2 := n.find_child(d, true, false) as Node3D
 		if dn2: er_doors.append([dn2, dn2.position.x, -1.0 if d == "ERDoor_L" else 1.0])
-	for pc in [[-25.25, -33.2, 0.0, Color(0.55, 0.57, 0.6)], [-20.25, -33.2, 0.0, Color(0.18, 0.2, 0.26)], [-12.75, -6.2, PI, Color(1, 1, 1)],
-			[3.25, -33.2, 0.0, Color(0.12, 0.12, 0.13)], [10.75, -6.2, PI, Color(0.7, 0.72, 0.74)], [-30.25, -22.2, 0.0, Color(0.35, 0.12, 0.1)]]:
-		parked_car(HOSP_POS + Vector3(pc[0], -4.6 + 0.02, -pc[1]), pc[2], pc[3])      # staff cars in the garage (model local x, y)
+	# (no parked private cars in the staff garage: it is for hospital vehicles, added with the ambulance job)
 
 # tree/bush cards: back faces drawn as real faces with flipped normals (double-sided materials turned black on phones)
 func two_sided_cards(mi: MeshInstance3D) -> void:
@@ -549,6 +595,7 @@ func hospital_props() -> void:
 		var nm := String(m.name)
 		m.visibility_range_end = 70.0
 		var c: Vector3 = m.global_transform * m.mesh.get_aabb().get_center()
+		add_seats(m, nm)
 		if nm.begins_with("SD_"):
 			var parts := nm.split("_")
 			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0])
@@ -564,6 +611,47 @@ func hospital_props() -> void:
 			var ab2 := m.mesh.get_aabb(); bx.size = ab2.size * m.scale.abs() * 0.92
 			cs.shape = bx; sb2.add_child(cs); m.add_child(sb2); sb2.position = ab2.get_center()
 			sb2.scale = Vector3.ONE / m.scale.abs().max(Vector3(0.001, 0.001, 0.001))
+
+# ------------------------------------------------------------------ seats: SitPoint markers on the hospital furniture
+# measured from hospital_props.glb (mesh-local, front = +Z for all, checked on renders): [seat height, places, pelvis depth behind the front edge]
+const SEAT_TYPES := {"MeetChair": [0.445, 1, 0.20], "OfficeChair": [0.595, 1, 0.22], "LeatherChair": [0.565, 1, 0.24],
+	"Bench": [0.455, 3, 0.20], "Sofa": [0.405, 3, 0.28], "ArmChair": [0.405, 1, 0.28], "Lounge": [0.415, 1, 0.30]}
+var sit_points: Array[SitPoint] = []
+
+func add_seats(m: MeshInstance3D, nm: String) -> void:
+	if not nm.begins_with("PR_"): return
+	var t := nm.substr(3).get_slice("_", 0).get_slice(".", 0).rstrip("0123456789")
+	if not SEAT_TYPES.has(t): return
+	var d: Array = SEAT_TYPES[t]
+	var ab := m.mesh.get_aabb()
+	var n: int = d[1]
+	for i in n:
+		var lx := ab.position.x + ab.size.x * (i + 0.5) / n                   # places spread along the seat width
+		var sp := SitPoint.new(); sp.seat_height = d[0]; sp.seat_depth = d[2]; sp.kind = t
+		add_child(sp)
+		var front := m.global_transform * Vector3(lx, ab.position.y, ab.end.z - 0.04)   # floor, under the front edge
+		var fwd := (m.global_basis * Vector3(0, 0, 1)); fwd.y = 0; fwd = fwd.normalized()
+		sp.global_transform = Transform3D(Basis.looking_at(-fwd, Vector3.UP), front)    # marker +Z = the way the sitter faces
+		sit_points.append(sp)
+
+func nearest_seat(max_d := 1.6) -> SitPoint:
+	var best: SitPoint = null; var bd := max_d
+	if player == null: return null
+	for s in sit_points:
+		var dd := s.global_position.distance_to(player.global_position)
+		if dd < bd and abs(s.global_position.y - player.global_position.y) < 0.6 and s.is_free(): best = s; bd = dd
+	return best
+
+func can_sit_toggle() -> bool:
+	if model == null or in_car or near_car() or near_lift() != 0: return false
+	if model.state == CharacterRig.S.SIT: return true
+	return model.state == CharacterRig.S.GROUND and nearest_seat() != null
+
+func sit_toggle() -> void:
+	if model.state == CharacterRig.S.SIT: model.stand()
+	else:
+		var s := nearest_seat()
+		if s: auto_run = false; model.sit(s)
 
 func props_update(dt: float) -> void:
 	if player == null: return
@@ -794,14 +882,12 @@ const WALK_SPEED := 1.5      # walk = Rocketbox m_walk_fast_01 ground speed (fix
 const SPRINT_SPEED := 5.8    # run = Rocketbox m_run_fast_01 ground speed (no foot sliding)
 const ANIM_WALK := 1.5       # measured ground speed of the walk clip
 const ANIM_RUN := 5.84       # measured ground speed of the run clip
-var tree: AnimationTree
 var sprint := false
 var look_idle := 0.0
 var jump_vel := 0.0
 var cam_far := false
 var jump_delay := 0.0
 const STEP := 0.38
-var feet: FootPlacer
 var drop_f := 0.0
 var auto_run := false
 var sprint_lock_zone := false
@@ -828,40 +914,20 @@ func make_player() -> void:
 
 
 # ------------------------------------------------------------------ the player's character (Microsoft Rocketbox avatars, MIT)
-const CHARS := ["res://models/rb_12.glb", "res://models/rb_16.glb", "res://models/rb_17.glb", "res://models/rb_06.glb", "res://models/rb_04.glb"]
+const LIB_M := "res://models/anims/anims_m.res"     # shared animation libraries (Rocketbox MIT, CMU mocap, Quaternius UAL CC0)
+const LIB_F := "res://models/anims/anims_f.res"
+const CHARS := [["res://models/chars/m12.glb", LIB_M], ["res://models/chars/m16.glb", LIB_M], ["res://models/chars/m17.glb", LIB_M],
+	["res://models/chars/m06.glb", LIB_M], ["res://models/chars/m04.glb", LIB_M], ["res://models/chars/m20.glb", LIB_M],
+	["res://models/chars/m14.glb", LIB_M], ["res://models/chars/f09.glb", LIB_F], ["res://models/chars/f06.glb", LIB_F]]
 var char_i := 0
-var feet_markers: Array = []
 
-func set_model(path: String) -> void:
+func set_model(entry: Array) -> void:
+	# CharacterRig: avatar + AnimationTree (phase-synced walk/run, run-stop, turn in place, jump, sit) + foot/hand IK
 	var ry := 0.0
 	if model:
 		ry = model.rotation.y; model.queue_free()
-		for t in feet_markers: t.queue_free()
-		feet_markers.clear(); tree = null; anim = null; feet = null
-	model = load_model(path); player.add_child(model); model.rotation.y = ry
-	dress(model)
-	var aps := model.find_children("*", "AnimationPlayer", true, false)
-	if aps.size() > 0:
-		anim = aps[0]
-		for n in ["walk", "run", "idle"]:
-			if anim.has_animation(n): anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-		# one continuous blend idle -> walk -> run driven by the real speed, feet synced
-		var bs := AnimationNodeBlendSpace1D.new(); bs.min_space = 0.0; bs.max_space = ANIM_RUN; bs.sync = true
-		for pr in [["idle", 0.0], ["walk", ANIM_WALK], ["run", ANIM_RUN]]:
-			var an := AnimationNodeAnimation.new(); an.animation = pr[0]; bs.add_blend_point(an, pr[1])
-		var bt := AnimationNodeBlendTree.new()
-		bt.add_node("move", bs); var ts := AnimationNodeTimeScale.new(); bt.add_node("ts", ts)
-		bt.connect_node("ts", 0, "move")
-		if anim.has_animation("jump"):
-			anim.get_animation("jump").loop_mode = Animation.LOOP_NONE
-			var jn := AnimationNodeAnimation.new(); jn.animation = "jump"; bt.add_node("jumpanim", jn)
-			var os := AnimationNodeOneShot.new(); os.fadein_time = 0.08; os.fadeout_time = 0.18; bt.add_node("jump", os)
-			bt.connect_node("jump", 0, "ts"); bt.connect_node("jump", 1, "jumpanim"); bt.connect_node("output", 0, "jump")
-		else:
-			bt.connect_node("output", 0, "ts")
-		tree = AnimationTree.new(); anim.get_parent().add_child(tree)
-		tree.anim_player = tree.get_path_to(anim); tree.tree_root = bt; tree.active = true
-	setup_foot_ik()
+	model = CharacterRig.new(); player.add_child(model); model.rotation.y = ry
+	model.setup(entry[0], entry[1])
 
 # ------------------------------------------------------------------ cars (Dacia Logan 2009 by Dave Love, Sketchfab, CC-BY 4.0)
 var car: VehicleBody3D
@@ -878,10 +944,6 @@ var car_door: Node3D
 
 func set_door(open_amount: float) -> void:
 	if car_door: car_door.rotation.y = deg_to_rad(-68.0) * clamp(open_amount, 0.0, 1.0)
-
-func set_ik(on: bool) -> void:
-	for n in model.find_children("*", "SkeletonModifier3D", true, false):
-		if not (n is SpringBoneSimulator3D): (n as SkeletonModifier3D).active = on
 
 func car_pose(local: Vector3) -> void:
 	model.global_transform = car.global_transform * Transform3D(Basis(), local)
@@ -919,7 +981,7 @@ func make_car(pos: Vector3, ry: float) -> VehicleBody3D:
 	return vb
 
 func near_car() -> bool:
-	return car != null and not in_car and car_state == "" and player != null and player.global_position.distance_to(car.global_position) < 4.5
+	return car != null and not in_car and car_state == "" and player != null and not model.is_busy() and player.global_position.distance_to(car.global_position) < 4.5
 
 func toggle_car() -> void:
 	if car == null: return
@@ -927,20 +989,19 @@ func toggle_car() -> void:
 	if in_car:
 		if abs(car.linear_velocity.length()) > 2.0: return                     # stop first
 		car_state = "out"; car_t = 0.0; car.engine_force = 0.0; car.brake = 40.0
-		set_ik(false)
+		model.ext_begin()
 	elif player.global_position.distance_to(car.global_position) < 3.5:
 		in_car = true; auto_run = false; car_state = "in"; car_t = 0.0
 		player.collision_layer = 0; player.collision_mask = 0; player.velocity = Vector3.ZERO
 		car.brake = 40.0; spring.add_excluded_object(car.get_rid())
-		set_ik(false)
+		model.ext_begin()
 
 func finish_exit() -> void:
 	in_car = false; car_state = ""
 	player.global_position = car.global_transform * DOOR + Vector3(0, 0.15, 0)
 	player.velocity = Vector3.ZERO; player.collision_layer = 1; player.collision_mask = 1
+	model.ext_end()
 	model.transform = Transform3D(Basis(Vector3.UP, atan2(car.global_basis.z.x, car.global_basis.z.z)), Vector3.ZERO)
-	set_ik(true)
-	if tree: tree.active = true
 
 var flip_t := 0.0
 func car_stability(dt: float) -> void:
@@ -959,26 +1020,24 @@ func car_stability(dt: float) -> void:
 
 func drive(input: Vector2, dt: float) -> void:
 	car_stability(dt)
+	model.locomotion(Vector2.ZERO, Vector3.ZERO, true, dt)                  # advances the rig's clips / keeps the driver seated
 	if car_state != "":
 		car_stability(dt)
 		car_t += dt
-		var dur: float = anim.get_animation("sit_in" if car_state == "in" else "sit_out").length if anim and anim.has_animation("sit_in") else 0.8
+		var dur: float = model.clip_length("sit_in" if car_state == "in" else "sit_out")
 		player.global_position = car.global_position + Vector3(0, 3, 0)
 		var tin := car_t - DOOR_T                                              # time inside the sit animation
 		if car_state == "in":
 			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
-			if tin >= 0.0 and anim and anim.current_animation != "sit_in" and tin < dur:
-				if tree: tree.active = false
-				anim.play("sit_in")
+			if tin >= 0.0 and model.ext_clip != "sit_in" and tin < dur:
+				model.ext_play("sit_in")
 			car_pose(DOOR.lerp(SEAT, smoothstep(0.0, 1.0, clamp(tin / (dur * 0.8), 0.0, 1.0))))
 			if tin >= dur + DOOR_T:
 				set_door(0.0); car_state = ""; car.brake = 0.0
-				if anim and anim.has_animation("drive"):
-					anim.get_animation("drive").loop_mode = Animation.LOOP_LINEAR; anim.play("drive")
-				set_ik(true)
+				model.ext_drive(car, SEAT)                       # drive loop + hands on the wheel + feet on the pedals
 		else:
 			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
-			if tin >= 0.0 and anim and anim.current_animation != "sit_out" and tin < dur: anim.play("sit_out")
+			if tin >= 0.0 and model.ext_clip != "sit_out" and tin < dur: model.ext_play("sit_out")
 			car_pose(SEAT.lerp(DOOR, smoothstep(0.0, 1.0, clamp((tin - dur * 0.2) / (dur * 0.8), 0.0, 1.0))))
 			if tin >= dur + DOOR_T:
 				set_door(0.0); finish_exit()
@@ -1055,10 +1114,12 @@ func _physics_process(dt: float) -> void:
 	if kb.length() > 0.1: input = kb
 	var want_sprint := sprint or auto_run or Input.is_key_pressed(KEY_SHIFT)
 	if "--drive" in OS.get_cmdline_user_args():          # test hook: get in the car and drive off
-		if not in_car and _frames == 10: player.global_position = car.global_position + Vector3(0, 0, -1.5); toggle_car()
+		if not in_car and car_state == "" and _frames >= 10 and not _drive_started: _drive_started = true; player.global_position = car.global_position + Vector3(0, 0, -1.5); toggle_car()
 		if in_car: input = Vector2(0.25 if (_frames > 120 and not "--straight" in OS.get_cmdline_user_args()) else 0.0, -1)
 	if in_car:
 		drive(input, dt); return
+	if model.is_busy():                                   # sitting / standing up: the rig owns the body
+		model.locomotion(Vector2.ZERO, Vector3.ZERO, true, dt); return
 	var fwd := -Vector3(sin(yaw), 0, cos(yaw))
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var dir := right * input.x + fwd * -input.y
@@ -1068,15 +1129,20 @@ func _physics_process(dt: float) -> void:
 	var hv := Vector2(v.x, v.z)
 	var tv := Vector2(dir.x, dir.z).normalized() * target_speed if amt > 0.08 else Vector2.ZERO
 	var spd := hv.length(); var tspd := tv.length()
-	if tspd > 0.01:
+	model.pre_move(dir * amt, spd, player.is_on_floor())                    # standing + stick behind him -> turn-in-place clip
+	var rig_ctrl := model.has_control()                                     # run-stop / turn: the clip's root motion moves him
+	if rig_ctrl:
+		var cv := model.control_velocity(); hv = Vector2(cv.x, cv.z)
+	elif tspd > 0.01:
 		var cur := atan2(hv.x, hv.y) if spd > 0.3 else atan2(tv.x, tv.y)
 		var d := wrapf(atan2(tv.x, tv.y) - cur, -PI, PI)
 		if abs(d) > 2.5 and spd > 3.0: spd *= 0.7                             # sharp U-turn while running: plant and turn
 		cur += clamp(d, -13.0 * dt, 13.0 * dt)                                # ~90 degrees in 0.12 s
-		spd = move_toward(spd, tspd, (8.0 if tspd > spd else 10.0) * dt)
+		var acc := 8.0 if tspd > 2.0 else 4.0                                 # walk: 4 m/s2 = the first step of the mocap (no skating)
+		spd = move_toward(spd, tspd, (acc if tspd > spd else 10.0) * dt)
 		hv = Vector2(sin(cur), cos(cur)) * spd
 	else:
-		hv = hv.move_toward(Vector2.ZERO, 16.0 * dt)                          # short natural stop
+		hv = hv.move_toward(Vector2.ZERO, 6.0 * dt)                           # 0.25 s walk stop (a run stop plays run_stop)
 	v.x = hv.x; v.z = hv.y
 	if jump_delay > 0.0:
 		jump_delay -= dt
@@ -1085,13 +1151,13 @@ func _physics_process(dt: float) -> void:
 		v.y = 0.0; player.floor_snap_length = 0.45
 	else:
 		v.y -= 20.0 * dt
-	if player.is_on_floor() and amt > 0.08:
+	if player.is_on_floor() and amt > 0.08 and not rig_ctrl:
 		step_up(Vector3(tv.x, 0, tv.y).normalized() * 0.12)
 	player.velocity = v; player.move_and_slide()
 	var hs := hv.length()
 	if hs > 0.15:
 		var want := atan2(hv.x, hv.y)
-		model.rotation.y = lerp_angle(model.rotation.y, want, 1.0 - exp(-20.0 * dt))
+		if not rig_ctrl: model.rotation.y = lerp_angle(model.rotation.y, want, 1.0 - exp(-10.0 * dt))
 		# camera swings back behind the character when the player is not steering it
 		look_idle += dt
 		# only when he moves forward or sideways: walking back towards the camera keeps the view (like GTA / One State),
@@ -1099,12 +1165,8 @@ func _physics_process(dt: float) -> void:
 		var toward_cam := Vector2(dir.x, dir.z).normalized().dot(Vector2(fwd.x, fwd.z)) < -0.35
 		if look_idle > 0.8 and look_id < 0 and not toward_cam:
 			yaw = lerp_angle(yaw, want + PI, 1.0 - exp(-1.6 * dt))
-	if tree:
-		tree.set("parameters/move/blend_position", min(hs, ANIM_RUN))
-		var sc := 1.0
-		if hs < ANIM_WALK: sc = max(0.65, hs / ANIM_WALK) if hs > 0.15 else 1.0
-		elif hs > ANIM_RUN: sc = hs / ANIM_RUN
-		tree.set("parameters/ts/scale", sc)
+	var real := Vector2(player.velocity.x, player.velocity.z) if player.is_on_floor() else hv
+	model.locomotion(real, dir * amt, player.is_on_floor(), dt)            # gait blend, stop/turn/jump states, lean, foot IK
 
 func _process(dt: float) -> void:
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
@@ -1119,8 +1181,9 @@ func _process(dt: float) -> void:
 	cam_pivot.global_position = cam_pivot.global_position.lerp(target, 1.0 - exp(-16.0 * dt))
 	cam_pivot.rotation = Vector3(pitch, yaw, 0)
 	if in_car: pass                     # the driver is placed in the seat by drive()
-	elif feet and player.is_on_floor():   # lower the hips when one foot stands lower (stairs going down / slopes)
-		var drop: float = clamp(min(feet.offs["l"], feet.offs["r"]), -0.22, 0.0)
+	elif model.is_busy(): pass            # sitting / car: the rig sets its own height
+	elif player.is_on_floor():   # lower the hips when one foot stands lower (stairs going down / slopes)
+		var drop: float = model.hip_drop()
 		drop_f = lerp(drop_f, drop, 1.0 - exp(-6.0 * dt))                 # filtered: no shaking on stair edges
 		model.position.y = lerp(model.position.y, drop_f, 1.0 - exp(-8.0 * dt))
 	else:
@@ -1373,14 +1436,18 @@ class Hud extends Control:
 			var lb: Vector2 = main.btn_pos("enter"); circle_btn(lb, 40)
 			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, -5), lb + Vector2(0, -19), lb + Vector2(11, -5)]), Color.WHITE)
 			draw_colored_polygon(PackedVector2Array([lb + Vector2(-11, 5), lb + Vector2(0, 19), lb + Vector2(11, 5)]), Color.WHITE)
+		if main.can_sit_toggle():                                           # sit / stand button: a seat within 1.6 m, no car or lift near
+			var sb: Vector2 = main.btn_pos("enter"); circle_btn(sb, 40, main.model.state == CharacterRig.S.SIT)
+			draw_line(sb + Vector2(-9, -16), sb + Vector2(-9, 4), Color.WHITE, 4.0)          # chair: back
+			draw_line(sb + Vector2(-9, 4), sb + Vector2(11, 4), Color.WHITE, 4.0)            # seat
+			draw_line(sb + Vector2(-9, 4), sb + Vector2(-9, 17), Color.WHITE, 3.5); draw_line(sb + Vector2(11, 4), sb + Vector2(11, 17), Color.WHITE, 3.5)
 		if main.near_car():                                                 # get-in button: only next to the car
 			var en: Vector2 = main.btn_pos("enter"); circle_btn(en, 40)
 			draw_arc(en, 17, 0, TAU, 32, Color.WHITE, 3.5)
 			draw_circle(en, 4.5, Color.WHITE)
 			draw_line(en + Vector2(-17, 0), en + Vector2(-4, 0), Color.WHITE, 3.5); draw_line(en + Vector2(4, 0), en + Vector2(17, 0), Color.WHITE, 3.5)
 			draw_line(en + Vector2(0, 4), en + Vector2(0, 17), Color.WHITE, 3.5)
-		var act: Vector2 = main.btn_pos("act"); circle_btn(act, 58)
-		draw_circle(act + Vector2(0, 4), 17, Color(1, 1, 1, 0.9)); for k in 4: draw_line(act + Vector2(-13 + k * 8.5, -2), act + Vector2(-13 + k * 8.5, -20), Color(1, 1, 1, 0.9), 7, true)
+		# (fist button hidden until fighting exists)
 		var jb: Vector2 = main.btn_pos("jump"); circle_btn(jb, 40)
 		draw_polyline(PackedVector2Array([jb + Vector2(-13, 6), jb + Vector2(0, -8), jb + Vector2(13, 6)]), Color.WHITE, 5, true)
 		draw_line(jb + Vector2(-13, 15), jb + Vector2(13, 15), Color.WHITE, 4, true)
@@ -1425,7 +1492,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: Microsoft Rocketbox (MIT), CMU Graphics Lab mocap, Quaternius UAL (CC0)  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr); credits_label = cr
 
 func _input(e: InputEvent) -> void:
@@ -1451,15 +1518,15 @@ func _input(e: InputEvent) -> void:
 				return
 			if e.position.distance_to(btn_pos("jump")) < 48:
 				if player.is_on_floor() and jump_delay <= 0.0:
-					jump_delay = 0.06                     # UAL jump: take-off right away, landing plays on touch-down
-					if tree: tree.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+					var jd := model.request_jump()       # CMU mocap jump: crouch -> take-off delay; running jump = no crouch
+					if jd >= 0.0: jump_delay = jd
 				return
 			if e.position.distance_to(btn_pos("cam")) < 38: cam_far = not cam_far; return
 			if e.position.distance_to(btn_pos("char")) < 38:
 				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
 			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
 			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
-			if e.position.distance_to(btn_pos("act")) < 64: return              # fist: hit (later)
+			if can_sit_toggle() and e.position.distance_to(btn_pos("enter")) < 44: sit_toggle(); return
 			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
 				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock
 				joy_id = e.index; joy_origin = e.position; auto_run = false; _joy_update(e.position)
@@ -1506,6 +1573,7 @@ func _joy_update(p: Vector2) -> void:
 
 # ------------------------------------------------------------------ test hook: --shot=path [--cam=x,y,z,tx,ty,tz] [--walk]
 var _frames := 0
+var _drive_started := false
 func _shot_tick() -> void:
 	var args := OS.get_cmdline_user_args()
 	var shot := ""
@@ -1517,6 +1585,12 @@ func _shot_tick() -> void:
 			var p := a.substr(6).split_floats(",")
 			player.position = Vector3(p[0], p[1], p[2]); cam_pivot.global_position = player.position + Vector3(0, 1.55, 0)
 		if a == "--walk": joy_vec = Vector2(0, -1)
+		if a.begins_with("--sitat=") and _frames == 30 and sit_points.size() > 0:     # test hook: sit on seat i
+			var sp: SitPoint = sit_points[clamp(int(a.substr(8)), 0, sit_points.size() - 1)]
+			player.global_position = sp.global_position + sp.global_basis.z * 1.2 + Vector3(0, 0.05, 0)
+			cam_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+		if a.begins_with("--sitat=") and _frames == 45 and sit_points.size() > 0:
+			print("SIT ", model.sit(nearest_seat(2.0)), " seats=", sit_points.size())
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
 	if "--rayline" in args and _frames == 30:          # test hook: ground height along x=8, z 80..100
@@ -1540,7 +1614,7 @@ func _shot_tick() -> void:
 	if "--probe" in args: _frames += 1; return
 	if "--trace" in args:
 		_frames += 1
-		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " floor=", player.is_on_floor(), " model_y=", model.position.y)
+		if _frames % 20 == 0: print("TRACE ", _frames, " ", player.global_position, " car=", car.global_position if car else Vector3.ZERO, " in=", in_car, " st=", car_state, " floor=", player.is_on_floor(), " model_y=", model.position.y)
 		if _frames >= (1500 if "--drive" in args else 400): get_tree().quit()
 		return
 	if shot == "": return
@@ -1582,59 +1656,6 @@ func step_up(motion: Vector3) -> void:
 			if h > 0.02:
 				player.global_position.y += h + 0.005
 				model.position.y -= h + 0.005          # the body rises smoothly, not in one jump
-
-# ------------------------------------------------------------------ feet on stairs and slopes (two-bone IK)
-class FootPlacer extends SkeletonModifier3D:
-	var main
-	var targets := {}
-	var offs := {"l": 0.0, "r": 0.0}
-	var gs := {}
-	func _process_modification() -> void:
-		var sk := get_skeleton()
-		if sk == null or main == null or main.player == null: return
-		if main.in_car and main.car:                       # driving: feet on the pedals, knees up (not through the floor)
-			for s2 in ["l", "r"]:
-				(targets[s2] as Node3D).global_position = main.car.global_transform * (main.SEAT + main.PEDAL + Vector3(0.14 if s2 == "l" else -0.14, 0, 0))
-			return
-		var space := sk.get_world_3d().direct_space_state
-		var base_y: float = main.model.global_position.y
-		for s in ["l", "r"]:
-			var bi := sk.find_bone("foot_" + s)
-			if bi < 0: continue
-			var p: Vector3 = sk.global_transform * sk.get_bone_global_pose(bi).origin
-			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p - Vector3(0, 0.9, 0))
-			q.exclude = [main.player.get_rid()]
-			var hit := space.intersect_ray(q)
-			var h: float = p.y - base_y                       # animated ankle height above the model's feet line
-			var g_raw: float = hit.position.y if hit else main.player.global_position.y
-			if not gs.has(s) or abs(g_raw - gs[s]) > 0.6: gs[s] = g_raw
-			gs[s] = lerp(float(gs[s]), g_raw, 0.25)                          # smooth step edges
-			var ground: float = gs[s]
-			offs[s] = ground - main.player.global_position.y
-			var t: Node3D = targets[s]
-			t.global_position = Vector3(p.x, max(p.y, ground + h) if hit else p.y, p.z)
-
-func setup_foot_ik() -> void:
-	var sks := model.find_children("*", "Skeleton3D", true, false)
-	if sks.is_empty(): return
-	var sk: Skeleton3D = sks[0]
-	feet = FootPlacer.new(); feet.main = self; sk.add_child(feet)
-	var ik := TwoBoneIK3D.new(); sk.add_child(ik)
-	# the guitar hangs from its strap and swings with the body (spring bone, after the animation)
-	if sk.find_bone("guitar") >= 0 and not ("--nospring" in OS.get_cmdline_user_args()):
-		var sp := SpringBoneSimulator3D.new(); sk.add_child(sp)
-		sp.set_setting_count(1)
-		sp.set_root_bone_name(0, "guitar"); sp.set_end_bone_name(0, "guitar")
-		sp.set_extend_end_bone(0, true); sp.set_end_bone_direction(0, SkeletonModifier3D.BONE_DIRECTION_PLUS_Y); sp.set_end_bone_length(0, 0.45)
-		sp.set_stiffness(0, 1.6); sp.set_drag(0, 0.35); sp.set_gravity(0, 0.25); sp.set_radius(0, 0.05)
-	ik.set_setting_count(2)
-	var i := 0
-	for s in ["l", "r"]:
-		var tg := Marker3D.new(); add_child(tg); feet.targets[s] = tg; feet_markers.append(tg)
-		var pole := Marker3D.new(); model.add_child(pole); pole.position = Vector3(0.12 if s == "l" else -0.12, 0.5, 1.2)
-		ik.set_root_bone_name(i, "thigh_" + s); ik.set_middle_bone_name(i, "calf_" + s); ik.set_end_bone_name(i, "foot_" + s)
-		ik.set_target_node(i, ik.get_path_to(tg)); ik.set_pole_node(i, ik.get_path_to(pole))
-		i += 1
 
 # ------------------------------------------------------------------ test area: stairs, a raised terrace and a grassy hill
 func test_area() -> void:

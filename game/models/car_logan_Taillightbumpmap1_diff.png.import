@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ksnom7eyk5xh"
-path="res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.ctex"
+path.s3tc="res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.s3tc.ctex"
+path.etc2="res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3715e6bf0db6dbecc9a50d7d9d31665f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/car_logan_Taillightbumpmap1_diff.png"
-dest_files=["res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.ctex"]
+dest_files=["res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.s3tc.ctex", "res://.godot/imported/car_logan_Taillightbumpmap1_diff.png-2849d0e6e52e937e2fafe04caf5d4b62.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

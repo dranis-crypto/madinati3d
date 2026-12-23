@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lmpdyns2qhfa"
-path="res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.ctex"
+path.s3tc="res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9bdd6729c66e2a01da2f35bc79b15572"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_street_lamp_02_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.ctex"]
+dest_files=["res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.s3tc.ctex", "res://.godot/imported/hospital_props_street_lamp_02_nor_gl_1k.jpg-5ee3132df1e5198c8b8198a081b896f4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

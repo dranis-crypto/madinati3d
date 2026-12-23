@@ -1,15 +1,16 @@
 import json, struct, numpy as np, shapely.wkb
 from PIL import Image, ImageDraw
 CT = {5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = {'SCALAR': 1, 'VEC3': 3}
-FP = shapely.wkb.loads(open('/home/claude/roadgen/work/midtown_footprint.wkb', 'rb').read())
-X0, Z0, X1, Z1, S = -380, -980, 300, 730, 1.0
+import glob, shapely
+FP = shapely.unary_union([shapely.wkb.loads(open(f, 'rb').read()) for f in glob.glob('/home/claude/roadgen/work/*_footprint.wkb')])
+X0, Z0, X1, Z1, S = -400, -1150, 900, 750, 1.6
 W, H = int((X1 - X0) / S), int((Z1 - Z0) / S)
 im = Image.new('RGB', (W, H), (25, 25, 28)); d = ImageDraw.Draw(im)
 P2 = lambda x, z: ((x - X0) / S, (z - Z0) / S)
-for g in FP.geoms:
+for g in getattr(FP, 'geoms', [FP]):
     d.polygon([P2(*c) for c in g.exterior.coords], fill=(120, 40, 40))
     for h in g.interiors: d.polygon([P2(*c) for c in h.coords], fill=(25, 25, 28))
-for t in ['01', '11', '21']:
+for t in ['01', '11', '12', '21']:
     b = open('out/b%s.glb' % t, 'rb').read(); jl = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + jl]); BIN = b[20 + jl + 8:]
     def acc(i):
         a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0)

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4qx2embh78mn"
-path="res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.ctex"
+path.s3tc="res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.s3tc.ctex"
+path.etc2="res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "39baf471a2d9f79c1b932793c4ee75b6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/tokyo/hospital_props_classic_laptop_arm_1k.jpg"
-dest_files=["res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.ctex"]
+dest_files=["res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.s3tc.ctex", "res://.godot/imported/hospital_props_classic_laptop_arm_1k.jpg-50878a301c84656199739690a3d53796.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

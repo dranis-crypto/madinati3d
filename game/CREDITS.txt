@@ -37,3 +37,49 @@ Hospital props (Sketchfab, CC BY 4.0):
 
 Poly Haven (CC0): furniture (sofa, armchairs, tables, shelves, cabinet, chairs, stools, projector screen, desk lamp, laptop,
 clock, vase, storage cart, wet floor sign), potted plants, picture frames; landscape photos from Poly Haven HDRIs (CC0)
+
+Madinati3D - CREDITS.txt changes for the character package
+==========================================================
+
+Replace the line
+  Motion: CMU Graphics Lab Motion Capture Database; Quaternius Universal Animation Library (CC0)
+with
+  Characters and motion: Microsoft Rocketbox Avatar Library (MIT License, Copyright (c) 2020 Microsoft)
+    https://github.com/microsoft/Microsoft-Rocketbox
+    avatars, plus mocap clips: idles, walks, runs, start/stop, turns, sit down / stand up, seated idles, phone, door
+  Motion: CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+    (created with funding from NSF EIA-0196217), jump (subject 16, trial 01)
+  Motion: Quaternius Universal Animation Library (CC0 1.0), https://quaternius.com
+    driving loop, door interaction, sitting enter/exit (reference)
+
+In-game credits label (make_ui): replace "Motion: CMU Graphics Lab" with
+  Motion: Microsoft Rocketbox (MIT) · CMU Graphics Lab mocap · Quaternius UAL (CC0)
+
+MIT licence text to ship with the game (e.g. in CREDITS.txt or a licences screen), required by the MIT licence:
+-----------------------------------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-----------------------------------------------------------------------------------------------------------
+
+Not used (licence reasons): Mixamo, any Sketchfab character with NC/ND terms.
+
+Street furniture (traffic lights, street lights, signs): own models, CC0. Road textures: project CC0 textures (ambientCG / Poly Haven). Map roads: (c) OpenStreetMap contributors, ODbL.
