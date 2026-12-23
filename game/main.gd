@@ -33,6 +33,9 @@ var map_zoom := 1.0
 var map_pan := Vector2.ZERO        # map pixels from the map centre
 var map_touch := {}
 const MAP_RECT := Rect2(14, 14, 230, 230)
+# ---- jobs core (res://jobs/, see agents/gameplay/README.md): licences, duty, ranks, pay, EMS calls, staff access
+const JobsBridge := preload("res://jobs/jobs_bridge.gd")
+var jobs_bridge: JobsBridge = null
 
 # ------------------------------------------------------------------ materials
 func T(name: String) -> Texture2D:
@@ -314,6 +317,12 @@ var road_astar: AStar2D = null
 var road_nodes := PackedVector2Array()
 var map_tap := {}
 var credits_label: Label = null                    # touch index -> [start position, moved]
+# ---- UI kit (res://ui/): Control-based screens, dialogs, toasts, prompt bubble
+const UiKit := preload("res://ui/ui_kit.gd")
+const LicenceOfficeUI := preload("res://ui/licence_office_ui.gd")
+const RealEstateUI := preload("res://ui/real_estate_ui.gd")
+var kit: UiKit = null
+var ui_host: UiKit.Host = null
 
 func pois_of(t: String) -> Array:
 	var out := []
@@ -586,7 +595,13 @@ var hosp_barrier: Node3D = null
 var hosp_bar_t := 0.0
 
 func is_staff() -> bool:
-	return true          # TODO: when jobs/login exist, only hospital members (doctors, nurses) return true
+	return jobs_bridge != null and jobs_bridge.is_staff()          # hospital (EMS) licence holder, any rank
+
+func can_lift(level: int) -> bool:                                 # floor 0 public, 1 and -1 staff (jobs_config.json access.lift)
+	return jobs_bridge != null and jobs_bridge.can_lift(level)
+
+func garage_ok() -> bool:                                          # staff garage: on foot any staff; private car paramedic+; ambulance its driver
+	return jobs_bridge != null and jobs_bridge.garage_ok()
 
 func near_lift() -> int:
 	# returns 0 if not at a lift door, otherwise the current level + 10 (so level 0 is not "false")
@@ -602,7 +617,7 @@ func near_lift() -> int:
 func lift_go(level: int) -> void:
 	var cur := near_lift()
 	if cur == 0 or not LIFT_LEVELS.has(level): return
-	if level == -1 and not is_staff(): return
+	if not can_lift(level): return
 	var lp: Vector3 = player.global_position - HOSP_POS
 	var L: Array = LIFT_LEVELS[level]
 	player.global_position = HOSP_POS + Vector3(lp.x, L[0] + 0.1, -(L[1] - 0.2))
@@ -618,12 +633,12 @@ func barrier_update(dt: float) -> void:
 	if hosp_barrier == null: return
 	var bp := hosp_barrier.global_position
 	var who: Vector3 = car.global_position if in_car and car else player.global_position
-	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(0, 0, -3.2)) < 11.0) else 0.0
+	var want := 1.0 if (garage_ok() and who.distance_to(bp + Vector3(0, 0, -3.2)) < 11.0) else 0.0
 	hosp_bar_t = move_toward(hosp_bar_t, want, dt / 1.2)
 	hosp_barrier.rotation.x = deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
 
 # ---- real props (Sketchfab models): swing doors SD_<id>_<A|B|S>_<n|p>, garage roll door Roll_1, the rest get box collision
-var swing_doors: Array = []      # [node, base_rot_y, sign, centre(global), t]
+var swing_doors: Array = []      # [node, base_rot_y, sign, centre(global), t, door id, blocker CollisionShape3D]
 var roll_door: Node3D = null
 var roll_base := 1.0
 var roll_t := 0.0
@@ -639,7 +654,12 @@ func hospital_props() -> void:
 		add_seats(m, nm)
 		if nm.begins_with("SD_"):
 			var parts := nm.split("_")
-			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0])
+			# jobs: invisible blocker, solid only while this door is locked for the player (doors have no collision)
+			var blk := StaticBody3D.new(); var bcs := CollisionShape3D.new(); var bbx := BoxShape3D.new()
+			var ab0 := m.mesh.get_aabb(); bbx.size = (ab0.size * m.scale.abs()).max(Vector3(0.15, 0.15, 0.15))
+			bcs.shape = bbx; bcs.disabled = true; blk.add_child(bcs); m.add_child(blk); blk.position = ab0.get_center()
+			blk.scale = Vector3.ONE / m.scale.abs().max(Vector3(0.001, 0.001, 0.001))
+			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0, int(parts[1]), bcs])
 		elif nm.begins_with("Roll"):
 			roll_door = m; roll_base = m.scale.y
 			var sb := StaticBody3D.new(); roll_body = CollisionShape3D.new(); var bs := BoxShape3D.new()
@@ -686,6 +706,7 @@ func nearest_seat(max_d := 1.6) -> SitPoint:
 func can_sit_toggle() -> bool:
 	if model == null or in_car or near_car() or near_lift() != 0: return false
 	if model.state == CharacterRig.S.SIT: return true
+	if jobs_bridge and jobs_bridge.context_code() != "": return false     # a job action (reception, lockers, MMU, patient) owns the "enter" slot
 	return model.state == CharacterRig.S.GROUND and nearest_seat() != null
 
 func sit_toggle() -> void:
@@ -698,13 +719,15 @@ func props_update(dt: float) -> void:
 	if player == null: return
 	var pp: Vector3 = player.global_position
 	for d in swing_doors:
-		var want := 1.0 if (not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
+		var ok: bool = jobs_bridge == null or jobs_bridge.door_allowed(d[5])
+		(d[6] as CollisionShape3D).disabled = ok
+		var want := 1.0 if (ok and not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
 		d[4] = move_toward(d[4], want, dt / 0.55)
 		var e: float = d[4] * d[4] * (3.0 - 2.0 * d[4])
 		(d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(95.0) * e
 	if roll_door:
 		var who: Vector3 = car.global_position if (in_car and car) else pp
-		var want2 := 1.0 if (is_staff() and who.distance_to(roll_door.global_position) < (14.0 if in_car else 7.0)) else 0.0
+		var want2 := 1.0 if (garage_ok() and who.distance_to(roll_door.global_position) < (14.0 if in_car else 7.0)) else 0.0
 		roll_t = move_toward(roll_t, want2, dt / 2.5)
 		roll_door.scale.y = roll_base * (1.0 - 0.93 * roll_t)
 		if roll_body: roll_body.disabled = roll_t > 0.7
@@ -971,6 +994,7 @@ func set_model(entry: Array) -> void:
 		ry = model.rotation.y; model.queue_free()
 	model = CharacterRig.new(); player.add_child(model); model.rotation.y = ry
 	model.setup(entry[0], entry[1])
+	if jobs_bridge: jobs_bridge.apply_uniform(entry)     # uniform model while on duty (no-op until uniform models exist)
 
 # ------------------------------------------------------------------ cars (Dacia Logan 2009 by Dave Love, Sketchfab, CC-BY 4.0)
 var car: VehicleBody3D
@@ -1330,6 +1354,10 @@ class Hud extends Control:
 			var pc: Vector2 = to_mini.call(poi.pos)
 			if pi == m.route_dest: poi_icon(pc.clamp(r.position + Vector2(12, 12), r.end - Vector2(12, 12)), poi.type, 9.0)
 			elif r.grow(-8).has_point(pc) and (poi.tier <= 2 or m.map_full): poi_icon(pc, poi.type, 8.0)
+		if m.jobs_bridge:                                               # job points, patient, ER, ambulance (stick to the edge)
+			for mk in m.jobs_bridge.markers():
+				var mp: Vector2 = to_mini.call(mk.pos)
+				m.jobs_bridge.hud.draw_marker(self, mp.clamp(r.position + Vector2(10, 10), r.end - Vector2(10, 10)), mk, 6.0)
 		arrow(r.get_center(), heading(), 11)
 		draw_rect(r, Color(1, 1, 1, 0.5), false, 2)
 		draw_string(f, Vector2(r.get_center().x - 6, r.position.y + 18), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
@@ -1364,6 +1392,8 @@ class Hud extends Control:
 				taken[cell] = true
 				if i == m.map_sel: draw_circle(pc, 21, Color(1, 1, 1, 0.35))
 				poi_icon(pc, pp.type, 12.0)
+		if m.jobs_bridge:
+			for mk in m.jobs_bridge.markers(): m.jobs_bridge.hud.draw_marker(self, o + map_px(mk.pos) * k, mk, 9.0)
 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
 		arrow(o + map_px(me) * k, heading(), 14)
 		var bar := 1000.0 if k < 0.35 else (500.0 if k < 0.7 else (200.0 if k < 1.8 else 100.0))
@@ -1466,7 +1496,7 @@ class Hud extends Control:
 			var lv := 1 - i
 			var r: Rect2 = main.lift_btn_rect(i)
 			var here := lv == cur
-			var locked: bool = lv == -1 and not main.is_staff()
+			var locked: bool = not main.can_lift(lv)
 			draw_rect(r, Color(1, 0.78, 0.25, 0.55) if here else (Color(0.3, 0.3, 0.3, 0.5) if locked else Color(0.16, 0.45, 0.55, 0.85)))
 			draw_rect(r, Color(1, 1, 1, 0.35), false, 2.0)
 			draw_string(ar_font, r.position + Vector2(18, 50), labels[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
@@ -1477,6 +1507,7 @@ class Hud extends Control:
 		if main.map_full and main.map_tex:
 			full_map(); return
 		minimap()
+		if main.jobs_bridge: main.jobs_bridge.draw(self)                 # job chip, money, call card, treatment, context button
 		if main.in_car:
 			car_hud(); return
 		var base: Vector2 = main.joy_base()
@@ -1558,8 +1589,25 @@ func make_ui() -> void:
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
 	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: Microsoft Rocketbox (MIT), CMU Graphics Lab mocap, Quaternius UAL (CC0)  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr); credits_label = cr
+	kit = UiKit.new()                                   # loads res://fonts/IBMPlexSansArabic-Bold.ttf
+	var kit_layer := CanvasLayer.new(); kit_layer.layer = 5; add_child(kit_layer)     # above the Hud layer (1)
+	ui_host = kit.make_host(); kit_layer.add_child(ui_host)
+	ui_host.modal_changed.connect(func(is_open: bool) -> void:     # drop held sticks / buttons when a screen opens
+		if is_open: joy_id = -1; joy_vec = Vector2.ZERO; look_id = -1; sprint = false; auto_run = false; car_held.clear())
+	get_tree().set_quit_on_go_back(false)               # Android back closes the top screen instead of quitting
+	# ---- jobs (res://jobs/): licences, duty, ranks, pay, EMS calls, staff access
+	jobs_bridge = JobsBridge.new(); jobs_bridge.name = "Jobs"
+	jobs_bridge.setup(self)                             # loads res://jobs/data/*.json and user://saves/local.json
+	add_child(jobs_bridge)
+	jobs_bridge.set_toast_sink(func(t: String, k: StringName) -> void: ui_host.toast(t, k))   # one toast system: the UI kit's
+
+func _notification(what: int) -> void:
+	if jobs_bridge and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST):
+		jobs_bridge.on_app_paused()                     # save the profile when Android sends the app to background
 
 func _input(e: InputEvent) -> void:
+	if ui_host and ui_host.captures(e): return          # touches on an open screen / dialog / bubble belong to the UI
+	if jobs_bridge and not map_full and not lift_menu and jobs_bridge.touch(e): return   # call card, treatment, job context button
 	var vs := get_viewport().get_visible_rect().size
 	if e is InputEventScreenTouch:
 		if e.pressed:
@@ -1661,6 +1709,7 @@ func _shot_tick() -> void:
 			print("SIT ", model.sit(nearest_seat(2.0)), " seats=", sit_points.size())
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	if "--licence" in args and _frames == 30: open_licence_office()     # test hook: show the licence office screen
 	if "--rayline" in args and _frames == 30:          # test hook: ground height along x=8, z 80..100
 		var sp3 := get_world_3d().direct_space_state
 		for zz in range(160, 201):
@@ -1746,3 +1795,28 @@ func test_area() -> void:
 	ramp.position = Vector3(x0 - 1.6, th / 2 - 0.05, SW + 9.4); ramp.rotation.z = -atan2(th, 4.2); add_child(ramp)
 	var rbody := StaticBody3D.new(); var rcs := CollisionShape3D.new(); var rsh := BoxShape3D.new(); rsh.size = rb.size; rcs.shape = rsh
 	rbody.add_child(rcs); rbody.position = ramp.position; rbody.rotation = ramp.rotation; add_child(rbody)
+
+# ------------------------------------------------------------------ UI kit screens
+func open_licence_office() -> void:                  # hospital reception desk (opened by the jobs context button)
+	var scr := LicenceOfficeUI.new(kit, ui_host)
+	scr.set_jobs(jobs_bridge.licence_office_jobs())
+	scr.licence_requested.connect(func(job_id: String) -> void:
+		var err: String = jobs_bridge.request_licence(job_id)
+		if err == "": scr.set_jobs(jobs_bridge.licence_office_jobs())
+		else: scr.fail(err))
+	scr.duty_requested.connect(func(job_id: String, on: bool) -> void:
+		var err: String = jobs_bridge.request_duty(job_id, on)
+		if err == "": scr.set_jobs(jobs_bridge.licence_office_jobs())
+		else: scr.fail(err))
+	ui_host.open(scr)
+
+func open_real_estate() -> void:                     # example wiring (not opened anywhere yet)
+	var scr := RealEstateUI.new(kit, ui_host)
+	scr.set_data(0, [], [])                             # TODO: money, listings (buildings.json homes), owned
+	scr.buy_requested.connect(func(id: String) -> void:
+		pass)                                           # TODO: buy -> scr.set_data(...) + ui_host.toast(...), or scr.fail(...)
+	scr.preview_requested.connect(func(id: String) -> void:
+		pass)                                           # TODO: close the screen, open the full map centred on the property
+	scr.route_requested.connect(func(id: String) -> void:
+		pass)                                           # TODO: route_dest / route_build() to the property, ui_host.close(scr)
+	ui_host.open(scr)

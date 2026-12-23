@@ -1,0 +1,227 @@
+{
+  "_doc": "EMS / paramedic (مسعف) street-call activity. Positions are Godot WORLD coordinates. Source: agents/jobs/DESIGN.md 3.6 / 3.7 B. Every number here is tunable without code changes.",
+  "version": 1,
+  "job": "ems",
+  "vehicle_id": "ambulance",
+  "mmu_point": {
+    "label_ar": "الوحدة الطبية المتنقلة",
+    "pos": [
+      19.0,
+      3.85,
+      -154.2
+    ],
+    "r": 3.0
+  },
+  "ambulance_spawn": {
+    "pos": [
+      23.8,
+      4.55,
+      -154.2
+    ],
+    "ry": 0.0
+  },
+  "ambulance_return_r": 12.0,
+  "first_call_delay_s": [
+    20.0,
+    40.0
+  ],
+  "call_cooldown_s": [
+    90.0,
+    200.0
+  ],
+  "offer_timeout_s": 30.0,
+  "call_time_s": 420.0,
+  "spawn_dist_m": [
+    150.0,
+    550.0
+  ],
+  "arrive_radius_m": 25.0,
+  "treat_radius_m": 3.0,
+  "load_radius_m": 9.0,
+  "y_tolerance_m": 8.0,
+  "deliver_max_speed_mps": 2.0,
+  "er_points": [
+    {
+      "label_ar": "باب الاستعجالات",
+      "pos": [
+        57.0,
+        9.45,
+        -132.15
+      ],
+      "r": 12.0
+    }
+  ],
+  "treatment": {
+    "step_hold_s": 1.1,
+    "decoys": [
+      1,
+      2
+    ],
+    "wrong_step_penalty": 0.2,
+    "min_reward_mult": 0.2
+  },
+  "rewards": {
+    "speed_bonus_max": 0.5,
+    "late_pay_mult": 0.5,
+    "late_xp_mult": 1.0,
+    "xp_uses_penalty": false
+  },
+  "steps": {
+    "check": "فحص العلامات الحيوية",
+    "clean": "تعقيم الجرح",
+    "bandage": "وضع ضماد",
+    "meds": "إعطاء الدواء",
+    "splint": "تثبيت بجبيرة",
+    "oxygen": "قناع الأكسجين",
+    "cpr": "إنعاش قلبي رئوي",
+    "collar": "طوق الرقبة"
+  },
+  "cases": [
+    {
+      "id": "car_crash",
+      "name_ar": "حادث سير",
+      "steps": [
+        "check",
+        "collar",
+        "bandage",
+        "splint"
+      ],
+      "pay": 600,
+      "xp": 25,
+      "weight": 3
+    },
+    {
+      "id": "faint",
+      "name_ar": "شخص فاقد للوعي",
+      "steps": [
+        "check",
+        "oxygen"
+      ],
+      "pay": 450,
+      "xp": 20,
+      "weight": 3
+    },
+    {
+      "id": "cardiac",
+      "name_ar": "توقف القلب",
+      "steps": [
+        "check",
+        "cpr",
+        "oxygen"
+      ],
+      "pay": 900,
+      "xp": 35,
+      "weight": 1
+    }
+  ],
+  "incident_points": [
+    {
+      "id": "r2278",
+      "pos": [
+        10.85,
+        0.0,
+        -546.0
+      ],
+      "area_ar": "شمال المستشفى"
+    },
+    {
+      "id": "r2184",
+      "pos": [
+        166.45,
+        0.0,
+        -447.2
+      ],
+      "area_ar": "شمال شرق المستشفى"
+    },
+    {
+      "id": "r1888",
+      "pos": [
+        261.55,
+        0.0,
+        -171.15
+      ],
+      "area_ar": "شرق المستشفى"
+    },
+    {
+      "id": "r2342",
+      "pos": [
+        222.35,
+        0.0,
+        -33.6
+      ],
+      "area_ar": "جنوب شرق المستشفى"
+    },
+    {
+      "id": "r2338",
+      "pos": [
+        117.3,
+        0.0,
+        112.2
+      ],
+      "area_ar": "جنوب المستشفى"
+    },
+    {
+      "id": "r1720",
+      "pos": [
+        12.95,
+        0.0,
+        181.8
+      ],
+      "area_ar": "جنوب المستشفى (بعيد)"
+    },
+    {
+      "id": "r1812",
+      "pos": [
+        -265.6,
+        0.0,
+        185.75
+      ],
+      "area_ar": "جنوب غرب المستشفى"
+    }
+  ],
+  "_notes": {
+    "incident_points": "Midpoints of real Midtown road segments from design/roads.json, 190-420 m from the ER. y = 0 is a placeholder: the bridge ray-casts down to the ground when it spawns the patient (snap_to_ground).",
+    "calibrate": "mmu_point = hospital-local (-9,-4.6,-4.2), ambulance_spawn = (-4.2,-3.9,-4.2) on the garage Road_ER marking. er_points[0] = ER doorway from main.gd hosp_door_update (local 29, -17.85).",
+    "late": "If call_time_s runs out BEFORE the patient is loaded, the call fails (no pay). If it runs out AFTER loading, delivery still pays late_pay_mult and no speed bonus. Open design question, see README."
+  },
+  "placeholders": {
+    "rewards": "PLACEHOLDER: cases[].pay / xp until economy.json exists (merge key economy.activities.ems.<case_id>.pay|xp)."
+  },
+  "ambulance_livery": {
+    "placeholder": true,
+    "_why": "PLACEHOLDER: the ambulance is the Dacia Logan (main.gd make_car) with this tint + light bar + stripes + map marker. The real model agents/vehicles/out/ambulance.glb needs per-vehicle SEAT/DOOR/wheel/engine values in main.gd (DESIGN Phase 2 vehicles array) and a --carside seat calibration.",
+    "node_name": "Ambulance_PLACEHOLDER_Logan",
+    "body_color": [
+      0.96,
+      0.96,
+      0.94
+    ],
+    "light_bar_color": [
+      0.15,
+      0.35,
+      1.0
+    ],
+    "light_bar_size": [
+      1.1,
+      0.12,
+      0.28
+    ],
+    "light_bar_pos": [
+      0.0,
+      1.52,
+      -0.1
+    ],
+    "stripe_color": [
+      0.1,
+      0.6,
+      0.3
+    ],
+    "stripe_size": [
+      0.02,
+      0.16,
+      2.6
+    ],
+    "stripe_x": 0.84,
+    "stripe_y": 0.95
+  }
+}
