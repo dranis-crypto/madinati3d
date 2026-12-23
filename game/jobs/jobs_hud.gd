@@ -21,6 +21,7 @@ var toasts: Array = []               # [[text, seconds_left]]
 var hold: Dictionary = {}            # {"touch": idx, "step": id, "t": 0.0, "rect": Rect2}
 var _rects: Dictionary = {}          # action name -> Rect2 (rebuilt every draw, used by touch)
 var _vs := Vector2(1280, 720)
+var v2 := false                      # HUD v2 (res://ui/hud_v2.gd) draws money, job status and the context chip itself
 
 func _init(bridge) -> void:
 	b = bridge
@@ -104,9 +105,9 @@ func draw(c: CanvasItem, cx) -> void:
 	if main.map_full: return
 	var js = b.jobs; var pid: String = b.PID; var job: String = b.JOB
 	# money
-	_text(c, Rect2(vs.x - 330, 12, 230, 34), "%s %s" % [money_text(js.money(pid)), js._d("currency_ar", "دج")], 24, Color(0.9, 1, 0.9))
+	if not v2: _text(c, Rect2(vs.x - 330, 12, 230, 34), "%s %s" % [money_text(js.money(pid)), js._d("currency_ar", "دج")], 24, Color(0.9, 1, 0.9))
 	# job chip
-	if js.has_licence(pid, job):
+	if js.has_licence(pid, job) and not v2:
 		var rn: String = js.rank_name(job, js.rank(pid, job), js.is_female(pid))
 		var t := rn + " · خارج المناوبة"; var dot := Color(0.6, 0.6, 0.6)
 		if js.is_on_duty(pid, job):
@@ -156,7 +157,7 @@ func draw(c: CanvasItem, cx) -> void:
 	# context button in main's "enter" slot (car and lift keep priority there)
 	var label: String = b.context_label(cx)
 	var slot_free: bool = not main.near_car() and main.near_lift() == 0
-	if label != "" and slot_free and st != EmsJob.S.TREATING:
+	if label != "" and slot_free and st != EmsJob.S.TREATING and not v2:
 		var p: Vector2 = main.btn_pos("enter")
 		c.draw_circle(p, 40, C_GOLD); c.draw_arc(p, 40, 0, TAU, 48, C_RING, 2.0, true)
 		c.draw_rect(Rect2(p - Vector2(16, 5), Vector2(32, 10)), Color.WHITE); c.draw_rect(Rect2(p - Vector2(5, 16), Vector2(10, 32)), Color.WHITE)

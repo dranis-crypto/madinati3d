@@ -321,6 +321,12 @@ var credits_label: Label = null                    # touch index -> [start posit
 const UiKit := preload("res://ui/ui_kit.gd")
 const LicenceOfficeUI := preload("res://ui/licence_office_ui.gd")
 const RealEstateUI := preload("res://ui/real_estate_ui.gd")
+# ---- HUD v2 (UX v2) BEGIN
+const HudV2 := preload("res://ui/hud_v2.gd")
+var hud2: HudV2 = null                # null = old HUD (run with --hudv1)
+func hit(n: String, p: Vector2, r: float) -> bool:      # button hit test: v2 geometry, else the old round buttons
+	return hud2.hit(n, p) if hud2 else p.distance_to(btn_pos(n)) < r
+# ---- HUD v2 END
 var kit: UiKit = null
 var ui_host: UiKit.Host = null
 
@@ -1036,6 +1042,46 @@ var car: VehicleBody3D
 var in_car := false
 var car_steer := 0.0
 var car_held := {}          # touch index -> held car button
+# ---- fly mode (free camera to look at places): the character stays where he is
+var fly := false
+var fly_pos := Vector3.ZERO
+var fly_fast := false
+var fly_held := {}           # touch index -> "fly_up" / "fly_dn"
+
+func can_fly() -> bool:
+	return not in_car and car_state == "" and model != null and not model.is_busy()
+
+func fly_toggle() -> void:
+	if fly:
+		fly = false; fly_held.clear(); return
+	if not can_fly(): return
+	fly = true; fly_fast = false; fly_held.clear(); auto_run = false; sprint = false
+	fly_pos = cam_pivot.global_position + Vector3(0, 3, 0)
+
+## lands the character on the ground under the flying camera (first surface hit straight down)
+func fly_land() -> void:
+	var q := PhysicsRayQueryParameters3D.create(fly_pos, fly_pos + Vector3(0, -1500, 0), 1)
+	q.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty(): toast_fly(); return
+	player.global_position = hit.position + Vector3(0, 0.15, 0); player.velocity = Vector3.ZERO
+	model.global_position = player.global_position
+	cam_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+	fly = false; fly_held.clear()
+
+func toast_fly() -> void:
+	if ui_host: ui_host.toast("ما كاين حتى أرض تحتك")
+
+func fly_step(input: Vector2, dt: float) -> void:
+	var fwd := -Vector3(sin(yaw), 0, cos(yaw)); var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var dir := right * input.x + fwd * -input.y
+	var up := 0.0
+	for k in fly_held: up += 1.0 if fly_held[k] == "fly_up" else -1.0
+	if Input.is_key_pressed(KEY_E): up += 1.0
+	if Input.is_key_pressed(KEY_Q): up -= 1.0
+	var spd := 55.0 if fly_fast else 14.0
+	fly_pos += (dir * clamp(input.length(), 0.0, 1.0) + Vector3(0, clamp(up, -1.0, 1.0), 0)) * spd * dt
+	fly_pos.y = clamp(fly_pos.y, -10.0, 700.0)
 var car_state := ""         # "in" = getting in, "out" = getting out (Quaternius UAL sitting clips, CC0)
 var car_t := 0.0
 const SEAT := Vector3(0.37, -0.03, -0.12)      # driver seat in the Logan (left-hand drive)
@@ -1226,6 +1272,15 @@ func _physics_process(dt: float) -> void:
 		if in_car: input = Vector2(0.25 if (_frames > 120 and not "--straight" in OS.get_cmdline_user_args()) else 0.0, -1)
 	if in_car:
 		drive(input, dt); return
+	if "--fly" in OS.get_cmdline_user_args():           # test hook: fly up and forward
+		if not fly and _frames == 30: fly_toggle()
+		if fly and _frames < 400: fly_held = {99: "fly_up"} if _frames < 200 else {}; input = Vector2(0, -1)
+	if fly:
+		fly_step(input, dt)
+		var fv := player.velocity; fv.x = 0.0; fv.z = 0.0
+		fv.y = 0.0 if player.is_on_floor() else fv.y - 20.0 * dt
+		player.velocity = fv; player.move_and_slide()
+		model.locomotion(Vector2.ZERO, Vector3.ZERO, player.is_on_floor(), dt); return
 	if model.is_busy():                                   # sitting / standing up: the rig owns the body
 		model.locomotion(Vector2.ZERO, Vector3.ZERO, true, dt); return
 	var fwd := -Vector3(sin(yaw), 0, cos(yaw))
@@ -1285,6 +1340,7 @@ func _process(dt: float) -> void:
 	_shot_tick()
 	# over-the-shoulder follow camera: just above head height, a little to the right
 	var target := (car.global_position + Vector3(0, 1.6, 0)) if in_car else model.global_position + Vector3(0, 1.5, 0)   # follows the smoothed body, not the capsule
+	if fly: target = fly_pos
 	if cam_pivot.global_position.length() < 0.1: cam_pivot.global_position = target
 	cam_pivot.global_position = cam_pivot.global_position.lerp(target, 1.0 - exp(-16.0 * dt))
 	cam_pivot.rotation = Vector3(pitch, yaw, 0)
@@ -1296,9 +1352,9 @@ func _process(dt: float) -> void:
 		model.position.y = lerp(model.position.y, drop_f, 1.0 - exp(-8.0 * dt))
 	else:
 		model.position.y = lerp(model.position.y, 0.0, 1.0 - exp(-12.0 * dt))
-	spring.spring_length = lerp(spring.spring_length, (7.5 if cam_far else 5.5) if in_car else (4.0 if cam_far else 2.5), 1.0 - exp(-6.0 * dt))
+	spring.spring_length = lerp(spring.spring_length, 0.0 if fly else ((7.5 if cam_far else 5.5) if in_car else (4.0 if cam_far else 2.5)), 1.0 - exp(-6.0 * dt))
 	spring.position = Vector3(0.0, 0, 0)
-	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full
+	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full and (hud2 == null or "--fps" in OS.get_cmdline_user_args())
 	if credits_label: credits_label.visible = not map_full
 	if ui: ui.queue_redraw()
 
@@ -1540,6 +1596,7 @@ class Hud extends Control:
 			draw_string(ar_font, r.position + Vector2(18, 50), labels[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
 			draw_string(ar_font, r.position + Vector2(70, 48), labels[i][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 80, 22, Color.WHITE)
 	func _draw() -> void:
+		if main.hud2: main.hud2.draw(self); return      # HUD v2
 		lift_menu_draw()
 		var vs := size
 		if main.map_full and main.map_tex:
@@ -1564,6 +1621,25 @@ class Hud extends Control:
 			for k in 2:
 				var y := base.y - JR - 14 - k * 11
 				draw_polyline(PackedVector2Array([Vector2(base.x - 11, y + 6), Vector2(base.x, y), Vector2(base.x + 11, y + 6)]), Color(1, 0.8, 0.2, 0.95 if on else 0.55), 3.5, true)
+		# fly mode button (plane) under the character button; while flying only the fly controls show
+		var fb: Vector2 = main.btn_pos("fly"); circle_btn(fb, 30, main.fly)
+		draw_colored_polygon(PackedVector2Array([fb + Vector2(0, -16), fb + Vector2(3, -6), fb + Vector2(16, 2), fb + Vector2(16, 6), fb + Vector2(3, 2), fb + Vector2(2, 10), fb + Vector2(7, 14), fb + Vector2(7, 17), fb + Vector2(0, 14), fb + Vector2(-7, 17), fb + Vector2(-7, 14), fb + Vector2(-2, 10), fb + Vector2(-3, 2), fb + Vector2(-16, 6), fb + Vector2(-16, 2), fb + Vector2(-3, -6)]), Color.WHITE)
+		if main.fly:
+			if ar_font == null: ar_font = load("res://fonts/IBMPlexSansArabic-Bold.ttf")
+			var held: Array = main.fly_held.values()
+			var ub: Vector2 = main.btn_pos("fly_up"); circle_btn(ub, 46, "fly_up" in held)
+			draw_colored_polygon(PackedVector2Array([ub + Vector2(-16, 8), ub + Vector2(0, -12), ub + Vector2(16, 8)]), Color.WHITE)
+			var db: Vector2 = main.btn_pos("fly_dn"); circle_btn(db, 46, "fly_dn" in held)
+			draw_colored_polygon(PackedVector2Array([db + Vector2(-16, -8), db + Vector2(0, 12), db + Vector2(16, -8)]), Color.WHITE)
+			var fs: Vector2 = main.btn_pos("fly_fast"); circle_btn(fs, 40, main.fly_fast)
+			for k in 2: draw_polyline(PackedVector2Array([fs + Vector2(-12 + k * 11, -10), fs + Vector2(-2 + k * 11, 0), fs + Vector2(-12 + k * 11, 10)]), Color.WHITE, 4.0, true)
+			var lp: Vector2 = main.btn_pos("fly_land"); circle_btn(lp, 40)
+			draw_line(lp + Vector2(0, -14), lp + Vector2(0, 6), Color.WHITE, 4.0); draw_colored_polygon(PackedVector2Array([lp + Vector2(-9, 2), lp + Vector2(0, 12), lp + Vector2(9, 2)]), Color.WHITE)
+			draw_line(lp + Vector2(-14, 16), lp + Vector2(14, 16), Color.WHITE, 3.0)
+			draw_string(ar_font, lp + Vector2(-60, 66), "انزل هنا", HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color.WHITE)
+			draw_string(ar_font, fs + Vector2(-60, 66), "سريع", HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color.WHITE)
+			draw_string(ar_font, fb + Vector2(-140, 8), "وضع الطيران", HORIZONTAL_ALIGNMENT_RIGHT, 100, 20, Color.WHITE)
+			return
 		# right side buttons: big action (hand), jump, sprint toggle, camera distance
 		if main.near_lift() != 0 and not main.near_car():                    # lift button: up/down arrows
 			var lb: Vector2 = main.btn_pos("enter"); circle_btn(lb, 40)
@@ -1600,6 +1676,7 @@ func map_fit() -> float:
 
 func joy_base() -> Vector2:
 	if joy_id >= 0: return joy_origin
+	if hud2: return hud2.joy_rest()                    # HUD v2
 	var vs := get_viewport().get_visible_rect().size
 	return Vector2(190, vs.y - 165)
 
@@ -1607,6 +1684,7 @@ func sprint_icon() -> Vector2:
 	return joy_base() + Vector2(0, -JR - 62)
 
 func btn_pos(n: String) -> Vector2:
+	if hud2: return hud2.btn_pos(n)                    # HUD v2
 	var vs := get_viewport().get_visible_rect().size
 	match n:
 		"act": return Vector2(vs.x - 150, vs.y - 230)
@@ -1615,6 +1693,11 @@ func btn_pos(n: String) -> Vector2:
 		"run": return Vector2(vs.x - 75, vs.y - 105)
 		"cam": return Vector2(vs.x - 45, 170)
 		"char": return Vector2(vs.x - 45, 245)
+		"fly": return Vector2(vs.x - 45, 320)
+		"fly_up": return Vector2(vs.x - 80, vs.y - 300)
+		"fly_dn": return Vector2(vs.x - 80, vs.y - 150)
+		"fly_land": return Vector2(vs.x - 240, vs.y - 300)
+		"fly_fast": return Vector2(vs.x - 240, vs.y - 150)
 		"c_left": return Vector2(120, vs.y - 120)
 		"c_right": return Vector2(290, vs.y - 120)
 		"c_gas": return Vector2(vs.x - 120, vs.y - 150)
@@ -1642,6 +1725,9 @@ func make_ui() -> void:
 	jobs_bridge.setup(self)                             # loads res://jobs/data/*.json and user://saves/local.json
 	add_child(jobs_bridge)
 	jobs_bridge.set_toast_sink(func(t: String, k: StringName) -> void: ui_host.toast(t, k))   # one toast system: the UI kit's
+	if not "--hudv1" in OS.get_cmdline_user_args():     # HUD v2: money, job status and the context chip are drawn by hud_v2
+		hud2 = HudV2.new(self); jobs_bridge.hud.v2 = true
+		fps_label.visible = false
 
 func _notification(what: int) -> void:
 	if jobs_bridge and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST):
@@ -1660,28 +1746,36 @@ func _input(e: InputEvent) -> void:
 				for i in 3:
 					if lift_btn_rect(i).has_point(e.position): lift_go(1 - i); return
 				lift_menu = false; return
-			if map_tex and MAP_RECT.has_point(e.position):
+			if map_tex and (hud2.minimap_hit(e.position) if hud2 else MAP_RECT.has_point(e.position)):
 				map_full = true; map_zoom = 3.0; map_sel = -1
 				var me0: Vector3 = car.global_position if (in_car and car) else player.global_position
 				map_pan = ui.map_px(me0) - map_tex.get_size() / 2; return
+			if hud2 and hud2.hit("phone", e.position): hud2.phone_tap(); return     # HUD v2
 			if in_car:
 				for b in ["c_left", "c_right", "c_gas", "c_brake"]:
-					if e.position.distance_to(btn_pos(b)) < 75: car_held[e.index] = b; return
-				if e.position.distance_to(btn_pos("c_exit")) < 50: car_held.clear(); toggle_car(); return
+					if hit(b, e.position, 75): car_held[e.index] = b; return
+				if hit("c_exit", e.position, 50): car_held.clear(); toggle_car(); return
 				if look_id < 0: look_id = e.index; look_last = e.position; look_idle = 0.0
 				return
-			if e.position.distance_to(btn_pos("jump")) < 48:
+			if hit("fly", e.position, 38) and (fly or can_fly()): fly_toggle(); return
+			if fly:
+				for b in ["fly_up", "fly_dn"]:
+					if hit(b, e.position, 55): fly_held[e.index] = b; return
+				if hit("fly_fast", e.position, 50): fly_fast = not fly_fast; return
+				if hit("fly_land", e.position, 50): fly_land(); return
+			if not fly and hit("jump", e.position, 48):
 				if player.is_on_floor() and jump_delay <= 0.0:
 					var jd := model.request_jump()       # CMU mocap jump: crouch -> take-off delay; running jump = no crouch
 					if jd >= 0.0: jump_delay = jd
 				return
-			if e.position.distance_to(btn_pos("cam")) < 38: cam_far = not cam_far; return
-			if e.position.distance_to(btn_pos("char")) < 38:
+			if not fly and hit("cam", e.position, 38): cam_far = not cam_far; return
+			if not fly and hit("char", e.position, 38):
 				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
-			if near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
-			if near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
-			if can_sit_toggle() and e.position.distance_to(btn_pos("enter")) < 44: sit_toggle(); return
-			if near_door() >= 0 and e.position.distance_to(btn_pos("enter")) < 44: door_toggle(); return
+			if not fly and hud2 and hud2.hit("enter", e.position): hud2.do_action(); return     # HUD v2: the one action chip (car > lift > job > sit > door)
+			if not fly and near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
+			if not fly and near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
+			if not fly and can_sit_toggle() and e.position.distance_to(btn_pos("enter")) < 44: sit_toggle(); return
+			if not fly and near_door() >= 0 and e.position.distance_to(btn_pos("enter")) < 44: door_toggle(); return
 			if e.position.x < vs.x * 0.45 and e.position.y > vs.y * 0.3 and joy_id < 0:
 				# floating joystick: it appears where the thumb lands; touching it again cancels the sprint lock
 				joy_id = e.index; joy_origin = e.position; auto_run = false; _joy_update(e.position)
@@ -1698,7 +1792,7 @@ func _input(e: InputEvent) -> void:
 			if map_full and map_tap.has(e.index):
 				if not map_tap[e.index][1] and map_touch.size() == 1: map_tap_at(e.position)
 				map_tap.erase(e.index)
-			car_held.erase(e.index); map_touch.erase(e.index)
+			car_held.erase(e.index); map_touch.erase(e.index); fly_held.erase(e.index)
 	elif e is InputEventScreenDrag:
 		if map_full and map_touch.has(e.index):
 			var prev: Vector2 = map_touch[e.index]
@@ -1720,7 +1814,7 @@ func _input(e: InputEvent) -> void:
 			_joy_update(e.position)
 		elif e.index == look_id:
 			var d2: Vector2 = e.position - look_last; look_last = e.position; look_idle = 0.0
-			yaw -= d2.x * 0.006; pitch = clamp(pitch - d2.y * 0.004, -1.0, 0.3)
+			yaw -= d2.x * 0.006; pitch = clamp(pitch - d2.y * 0.004, -1.45 if fly else -1.0, 0.6 if fly else 0.3)
 
 func _joy_update(p: Vector2) -> void:
 	var d := (p - joy_base()) / JR

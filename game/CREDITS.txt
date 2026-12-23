@@ -5,7 +5,10 @@ Characters: Microsoft Rocketbox (MIT)
 Motion: CMU Graphics Lab Motion Capture Database; Quaternius Universal Animation Library (CC0)
 Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0
 Textures: ambientCG (CC0); Trees, shrubs, potted plant, street lamps, benches, bins, planters, road barrier: Poly Haven (CC0)
-Font: IBM Plex Sans Arabic (SIL OFL 1.1)
+Font: IBM Plex Sans Arabic - Regular, Medium, SemiBold, Bold (res://fonts/IBMPlexSansArabic-*.ttf)
+  Copyright IBM Corp. 2017-2023, with Reserved Font Name "Plex". Licensed under the SIL Open Font License 1.1
+  (https://openfontlicense.org). Used unmodified; the font files are not sold separately.
+HUD v2 icons: own line drawings (res://ui/hud_v2.gd), project licence.
 
 Hospital props (Sketchfab, CC BY 4.0):
 - "Hospital Bed" by loxfear
