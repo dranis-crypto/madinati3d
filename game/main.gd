@@ -281,6 +281,7 @@ var TYPE_AR: Dictionary = {}
 var DISTRICTS: Array = []
 var ICON_RECT: Dictionary = {}
 var icon_tex: Texture2D = null
+const BUILT_TYPES := ["hospital"]   # add a type here when its place is built in the game
 var legend_hidden := {}              # category -> hidden on the map
 var legend_scroll := 0.0
 
@@ -292,6 +293,7 @@ func load_map_data() -> void:
 	for t in atl.icons: var rr: Array = atl.icons[t].rect; ICON_RECT[t] = Rect2(rr[0], rr[1], rr[2], rr[3])
 	icon_tex = load("res://world/tokyo/map_icons_atlas.png")
 	for ic in map_info.icons:
+		if not ic[0] in BUILT_TYPES: continue                          # icons only for places that are built in the game
 		var cat := -1
 		for ci in CAT_TYPES.size(): if ic[0] in CAT_TYPES[ci]: cat = ci
 		if cat < 0: continue
@@ -325,6 +327,7 @@ func legend_layout() -> Array:
 	rows.append([Rect2(x, 86.0, w, 46), "head", 0]); y += 50
 	if not legend_open: return rows
 	for c in MAP_CATS.size():
+		if cat_count(c) == 0: continue                                  # only categories with built places
 		rows.append([Rect2(x, y, w, 44), "cat", c]); y += 46
 		if legend_cat_open.get(c, false):
 			for t in CAT_TYPES[c]:
@@ -1396,7 +1399,8 @@ class Hud extends Control:
 		var m = main
 		var rows: Array = m.legend_layout()
 		if panel_box == null: panel_box = StyleBoxFlat.new(); panel_box.set_corner_radius_all(14); panel_box.anti_aliasing = true; panel_box.bg_color = Color(0.05, 0.05, 0.06, 0.78)
-		var last: Rect2 = rows[-1][0] if not m.legend_open else Rect2(m.legend_panel().position + Vector2(10, 0), Vector2(0, m.legend_panel().size.y - 10))
+		var last: Rect2 = rows[-1][0]
+		if m.legend_open and last.end.y > m.legend_panel().end.y: last = Rect2(m.legend_panel().position + Vector2(10, 0), Vector2(0, m.legend_panel().size.y - 10))
 		draw_style_box(panel_box, Rect2(rows[0][0].position - Vector2(10, 10), Vector2(rows[0][0].size.x + 20, last.end.y - rows[0][0].position.y + 20)))
 		for row in rows:
 			var r: Rect2 = row[0]
