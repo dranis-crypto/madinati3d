@@ -1,0 +1,324 @@
+{
+ "canopy_depth_m": 3.0,
+ "entrance": {
+  "door_center": [
+   1432.769,
+   8.18,
+   215.966
+  ],
+  "outside": [
+   1434.677,
+   7.473,
+   213.152
+  ],
+  "facing_out": -34.1,
+  "width_m": 5.0,
+  "note": "glass double doors, open passage (no door leaf), canopy above"
+ },
+ "docks": [
+  {
+   "id": "dock_1",
+   "door_inside": [
+    1440.196,
+    8.18,
+    241.542
+   ],
+   "truck_bay_outside": [
+    1448.887,
+    7.06,
+    247.434
+   ],
+   "truck_facing": 55.9
+  },
+  {
+   "id": "dock_2",
+   "door_inside": [
+    1435.987,
+    8.18,
+    247.749
+   ],
+   "truck_bay_outside": [
+    1444.678,
+    6.892,
+    253.642
+   ],
+   "truck_facing": 55.9
+  },
+  {
+   "id": "dock_3",
+   "door_inside": [
+    1431.778,
+    8.18,
+    253.957
+   ],
+   "truck_bay_outside": [
+    1440.469,
+    6.746,
+    259.849
+   ],
+   "truck_facing": 55.9
+  }
+ ],
+ "licence_desk": {
+  "npc_desk": [
+   1430.524,
+   8.18,
+   219.277
+  ],
+  "npc_stand": [
+   1430.075,
+   8.18,
+   219.939
+  ],
+  "npc_facing": -34.1,
+  "player_spot": [
+   1431.198,
+   8.18,
+   218.284
+  ],
+  "player_facing": 145.9,
+  "job_id": "factory_worker",
+  "note": "work licence (رخصة العمل) is issued here"
+ },
+ "worker_spawn": {
+  "pos": [
+   1428.841,
+   8.18,
+   221.76
+  ],
+  "facing": 145.9
+ },
+ "hall_door": {
+  "center": [
+   1427.718,
+   8.18,
+   223.416
+  ],
+  "width_m": 4.0
+ },
+ "forklift_spawn": {
+  "pos": [
+   1423.887,
+   8.18,
+   252.231
+  ],
+  "facing": -34.1,
+  "note": "marked forklift bay (hazard stripes); docks are at the east wall"
+ },
+ "racking": {
+  "pick_points": [
+   [
+    1398.743,
+    8.18,
+    234.699
+   ],
+   [
+    1400.978,
+    8.18,
+    236.214
+   ],
+   [
+    1403.212,
+    8.18,
+    237.729
+   ],
+   [
+    1405.447,
+    8.18,
+    239.245
+   ],
+   [
+    1407.682,
+    8.18,
+    240.76
+   ],
+   [
+    1409.917,
+    8.18,
+    242.275
+   ]
+  ],
+  "facing": 145.9
+ },
+ "foreman": {
+  "npc_stand": [
+   1431.731,
+   8.18,
+   231.574
+  ],
+  "npc_facing": 145.9,
+  "player_spot": [
+   1431.002,
+   8.18,
+   232.65
+  ],
+  "player_facing": -34.1,
+  "booth_desk": [
+   1431.959,
+   8.18,
+   227.318
+  ],
+  "note": "foreman stands at the booth door facing the hall; gives the shift tasks"
+ },
+ "workstations": [
+  {
+   "id": "cnc_1",
+   "type": "cnc_machining_centre",
+   "operate": [
+    1409.961,
+    8.18,
+    218.866
+   ],
+   "facing": -34.1
+  },
+  {
+   "id": "cnc_2",
+   "type": "cnc_machining_centre",
+   "operate": [
+    1414.513,
+    8.18,
+    221.953
+   ],
+   "facing": -34.1
+  },
+  {
+   "id": "cnc_3",
+   "type": "cnc_machining_centre",
+   "operate": [
+    1419.066,
+    8.18,
+    225.04
+   ],
+   "facing": -34.1
+  },
+  {
+   "id": "press_1",
+   "type": "hydraulic_press",
+   "operate": [
+    1434.002,
+    8.18,
+    235.53
+   ],
+   "facing": -34.1
+  },
+  {
+   "id": "press_2",
+   "type": "hydraulic_press",
+   "operate": [
+    1438.969,
+    8.18,
+    238.897
+   ],
+   "facing": -34.1
+  },
+  {
+   "id": "assembly_1",
+   "type": "conveyor_station",
+   "operate": [
+    1405.65,
+    8.18,
+    229.234
+   ],
+   "facing": 145.9
+  },
+  {
+   "id": "assembly_2",
+   "type": "conveyor_station",
+   "operate": [
+    1410.616,
+    8.18,
+    232.601
+   ],
+   "facing": 145.9
+  },
+  {
+   "id": "conveyor_load",
+   "type": "conveyor_start",
+   "operate": [
+    1400.892,
+    8.18,
+    227.699
+   ],
+   "facing": -124.1
+  },
+  {
+   "id": "conveyor_unload",
+   "type": "conveyor_end",
+   "operate": [
+    1414.631,
+    8.18,
+    237.015
+   ],
+   "facing": 55.9
+  },
+  {
+   "id": "bench_1",
+   "type": "workbench",
+   "operate": [
+    1422.975,
+    8.18,
+    241.102
+   ],
+   "facing": 145.9
+  },
+  {
+   "id": "bench_2",
+   "type": "workbench",
+   "operate": [
+    1425.872,
+    8.18,
+    243.066
+   ],
+   "facing": 145.9
+  },
+  {
+   "id": "bench_3",
+   "type": "workbench",
+   "operate": [
+    1428.769,
+    8.18,
+    245.03
+   ],
+   "facing": 145.9
+  },
+  {
+   "id": "bench_4",
+   "type": "workbench",
+   "operate": [
+    1431.666,
+    8.18,
+    246.994
+   ],
+   "facing": 145.9
+  }
+ ],
+ "yard_gate": {
+  "center": [
+   1434.604,
+   6.718,
+   263.598
+  ],
+  "width_m": 6.5,
+  "facing_in": -34.1,
+  "note": "truck gate from the south street into the dock yard"
+ },
+ "meta": {
+  "building": "b00788 Factory Docklands 1 (THE factory, job factory_worker)",
+  "generated_id": "DK069",
+  "coords": "Godot world metres [x, y, z]; y = floor/ground height at that point",
+  "yaw": "degrees about +Y, 0 = facing -Z (Godot forward)",
+  "floor_y": 8.18,
+  "hall_extent": {
+   "corner_a": [
+    1409.509,
+    8.18,
+    211.069
+   ],
+   "corner_b": [
+    1429.094,
+    8.18,
+    260.587
+   ]
+  }
+ }
+}

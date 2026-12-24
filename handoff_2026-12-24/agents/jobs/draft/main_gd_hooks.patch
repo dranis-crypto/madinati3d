@@ -1,0 +1,162 @@
+--- a/main.gd	2026-12-22 19:18:15.659342238 +0100
++++ b/main.gd	2026-12-22 19:18:29.580568028 +0100
+@@ -34,6 +34,11 @@
+ var map_pan := Vector2.ZERO        # map pixels from the map centre
+ var map_touch := {}
+ const MAP_RECT := Rect2(14, 14, 230, 230)
++# ---- jobs (res://jobs/*): permissions, duty, paycheck, hospital activities. null = old behaviour.
++const JobsScript := preload("res://jobs/jobs.gd")
++const JobsHudScript := preload("res://jobs/jobs_hud.gd")
++var jobs = null
++var jobs_hud = null
+ 
+ # ------------------------------------------------------------------ materials
+ func T(name: String) -> Texture2D:
+@@ -134,6 +139,7 @@
+ 	if WORLD == "tokyo":
+ 		tokyo()
+ 		make_player()
++		jobs = JobsScript.new(); jobs.main = self; add_child(jobs)
+ 		player.global_position = Vector3(0, 300, 0); player.set_physics_process(false)
+ 		make_ui()
+ 		await get_tree().physics_frame; await get_tree().physics_frame
+@@ -330,7 +336,14 @@
+ var hosp_bar_t := 0.0
+ 
+ func is_staff() -> bool:
+-	return true          # TODO: when jobs/login exist, only hospital members (doctors, nurses) return true
++	return jobs != null and jobs.is_staff()          # hospital employee of any rank (jobs.gd / jobs_data.gd)
++
++func can_lift(level: int) -> bool:
++	return level == 0 or (jobs != null and jobs.can_lift(level))
++
++func garage_ok() -> bool:
++	# vehicles need the "garage" rank permission, on foot any staff member
++	return jobs != null and jobs.has_perm("garage" if in_car else "staff")
+ 
+ func near_lift() -> int:
+ 	# returns 0 if not at a lift door, otherwise the current level + 10 (so level 0 is not "false")
+@@ -346,7 +359,9 @@
+ func lift_go(level: int) -> void:
+ 	var cur := near_lift()
+ 	if cur == 0 or not LIFT_LEVELS.has(level): return
+-	if level == -1 and not is_staff(): return
++	if not can_lift(level):
++		if jobs: jobs.toast.emit("هذا الطابق خاص بطاقم المستشفى")
++		return
+ 	var lp: Vector3 = player.global_position - HOSP_POS
+ 	var L: Array = LIFT_LEVELS[level]
+ 	player.global_position = HOSP_POS + Vector3(lp.x, L[0] + 0.1, -(L[1] - 0.2))
+@@ -362,7 +377,7 @@
+ 	if hosp_barrier == null: return
+ 	var bp := hosp_barrier.global_position
+ 	var who: Vector3 = car.global_position if in_car and car else player.global_position
+-	var want := 1.0 if (is_staff() and who.distance_to(bp + Vector3(-2.7, 0, 0)) < 9.0) else 0.0
++	var want := 1.0 if (garage_ok() and who.distance_to(bp + Vector3(-2.7, 0, 0)) < 9.0) else 0.0
+ 	hosp_bar_t = move_toward(hosp_bar_t, want, dt / 1.2)
+ 	hosp_barrier.rotation.z = -deg_to_rad(82.0) * hosp_bar_t * hosp_bar_t * (3.0 - 2.0 * hosp_bar_t)
+ 
+@@ -382,7 +397,7 @@
+ 		var c: Vector3 = m.global_transform * m.mesh.get_aabb().get_center()
+ 		if nm.begins_with("SD_"):
+ 			var parts := nm.split("_")
+-			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0])
++			swing_doors.append([m, m.rotation.y, -1.0 if parts[3].begins_with("n") else 1.0, c, 0.0, int(parts[1]), door_blocker(m, c)])
+ 		elif nm.begins_with("Roll"):
+ 			roll_door = m; roll_base = m.scale.y
+ 			var sb := StaticBody3D.new(); roll_body = CollisionShape3D.new(); var bs := BoxShape3D.new()
+@@ -396,17 +411,27 @@
+ 			cs.shape = bx; sb2.add_child(cs); m.add_child(sb2); sb2.position = ab2.get_center()
+ 			sb2.scale = Vector3.ONE / m.scale.abs().max(Vector3(0.001, 0.001, 0.001))
+ 
++func door_blocker(m: MeshInstance3D, c: Vector3) -> CollisionShape3D:
++	# swing doors have no collision of their own: a thin box that is solid only while the door is locked for the player
++	var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
++	var s := m.mesh.get_aabb().size * m.scale.abs()
++	bx.size = Vector3(max(s.x, 0.12), s.y, max(s.z, 0.12)); cs.shape = bx; cs.disabled = true
++	sb.add_child(cs); add_child(sb); sb.global_position = c; sb.global_rotation = m.global_rotation
++	return cs
++
+ func props_update(dt: float) -> void:
+ 	if player == null: return
+ 	var pp: Vector3 = player.global_position
+ 	for d in swing_doors:
+-		var want := 1.0 if (not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
++		var ok: bool = jobs == null or jobs.door_allowed(d[5])
++		(d[6] as CollisionShape3D).disabled = ok
++		var want := 1.0 if (ok and not in_car and pp.distance_to(d[3]) < 2.3) else 0.0
+ 		d[4] = move_toward(d[4], want, dt / 0.55)
+ 		var e: float = d[4] * d[4] * (3.0 - 2.0 * d[4])
+ 		(d[0] as Node3D).rotation.y = d[1] + d[2] * deg_to_rad(95.0) * e
+ 	if roll_door:
+ 		var who: Vector3 = car.global_position if (in_car and car) else pp
+-		var want2 := 1.0 if (is_staff() and who.distance_to(roll_door.global_position) < (14.0 if in_car else 7.0)) else 0.0
++		var want2 := 1.0 if (garage_ok() and who.distance_to(roll_door.global_position) < (14.0 if in_car else 7.0)) else 0.0
+ 		roll_t = move_toward(roll_t, want2, dt / 2.5)
+ 		roll_door.scale.y = roll_base * (1.0 - 0.93 * roll_t)
+ 		if roll_body: roll_body.disabled = roll_t > 0.7
+@@ -664,6 +689,7 @@
+ 		tree = AnimationTree.new(); anim.get_parent().add_child(tree)
+ 		tree.anim_player = tree.get_path_to(anim); tree.tree_root = bt; tree.active = true
+ 	setup_foot_ik()
++	if jobs: jobs.apply_uniform()                     # keep the duty uniform when the avatar changes
+ 
+ # ------------------------------------------------------------------ cars (Dacia Logan 2009 by Dave Love, Sketchfab, CC-BY 4.0)
+ var car: VehicleBody3D
+@@ -914,6 +940,7 @@
+ 	props_update(dt)
+ 	if lift_menu and near_lift() == 0 and not "--liftmenu" in OS.get_cmdline_user_args(): lift_menu = false
+ 	_shot_tick()
++	if jobs: jobs.tick(dt)                            # once per frame (only here, not in _physics_process)
+ 	# over-the-shoulder follow camera: just above head height, a little to the right
+ 	var target := (car.global_position + Vector3(0, 1.6, 0)) if in_car else model.global_position + Vector3(0, 1.5, 0)   # follows the smoothed body, not the capsule
+ 	if cam_pivot.global_position.length() < 0.1: cam_pivot.global_position = target
+@@ -1029,6 +1056,7 @@
+ 		for poi in m.POIS:                                              # icons; far ones stick to the minimap edge
+ 			var pc: Vector2 = to_mini.call(poi.pos)
+ 			poi_icon(pc.clamp(r.position + Vector2(12, 12), r.end - Vector2(12, 12)), poi.type, 9.0)
++		if m.jobs_hud: m.jobs_hud.draw_markers(self, to_mini, r)       # patients, calls, job points
+ 		arrow(r.get_center(), heading(), 11)
+ 		draw_rect(r, Color(1, 1, 1, 0.5), false, 2)
+ 		draw_string(f, Vector2(r.get_center().x - 6, r.position.y + 18), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+@@ -1049,6 +1077,7 @@
+ 			var pc: Vector2 = o + map_px(poi.pos) * k
+ 			poi_icon(pc, poi.type, 12.0)
+ 			if m.map_zoom > 1.6: draw_string(ar_font, pc + Vector2(-46, 34), poi.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
++		if m.jobs_hud: m.jobs_hud.draw_markers(self, func(w: Vector3) -> Vector2: return o + map_px(w) * k, Rect2(), true)
+ 		if m.car and not m.in_car: draw_rect(Rect2(o + map_px(m.car.global_position) * k - Vector2(6, 6), Vector2(12, 12)), Color(0.25, 0.6, 1.0))
+ 		arrow(o + map_px(me) * k, heading(), 14)
+ 		var bar := 1000.0 if m.map_zoom < 2.5 else (250.0 if m.map_zoom < 6.0 else 100.0)
+@@ -1073,12 +1102,15 @@
+ 			var lv := 1 - i
+ 			var r: Rect2 = main.lift_btn_rect(i)
+ 			var here := lv == cur
+-			var locked: bool = lv == -1 and not main.is_staff()
++			var locked: bool = not main.can_lift(lv)
+ 			draw_rect(r, Color(1, 0.78, 0.25, 0.55) if here else (Color(0.3, 0.3, 0.3, 0.5) if locked else Color(0.16, 0.45, 0.55, 0.85)))
+ 			draw_rect(r, Color(1, 1, 1, 0.35), false, 2.0)
+ 			draw_string(ar_font, r.position + Vector2(18, 50), labels[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
+ 			draw_string(ar_font, r.position + Vector2(70, 48), labels[i][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 80, 22, Color.WHITE)
+ 	func _draw() -> void:
++		_draw_main()
++		if main.jobs_hud and not main.map_full: main.jobs_hud.draw(self)   # job chip, menus, treatment, toasts on top
++	func _draw_main() -> void:
+ 		lift_menu_draw()
+ 		var vs := size
+ 		if main.map_full and main.map_tex:
+@@ -1156,6 +1188,7 @@
+ 	var layer := CanvasLayer.new(); add_child(layer)
+ 	ui = Hud.new(); ui.main = self; ui.set_anchors_preset(Control.PRESET_FULL_RECT); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	layer.add_child(ui)
++	if jobs: jobs_hud = JobsHudScript.new(self, jobs)
+ 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
+ 	layer.add_child(fps_label)
+ 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
+@@ -1165,6 +1198,7 @@
+ func _input(e: InputEvent) -> void:
+ 	var vs := get_viewport().get_visible_rect().size
+ 	if e is InputEventScreenTouch:
++		if not map_full and jobs_hud and jobs_hud.touch(e): return      # job menus / treatment buttons / job context button
+ 		if e.pressed:
+ 			if map_full:
+ 				if e.position.distance_to(Vector2(vs.x - 40, 40)) < 34: map_full = false; map_touch.clear(); return

@@ -1,0 +1,248 @@
+{
+  "_doc": "Mechanic (ميكانيكي) main job: workshop repairs on NPC cars, roadside repairs, towing, player repairs with a server-clamped invoice, NPC self-service counter. Godot WORLD coords [x, y, z]; y = 0.0 means snap to ground (ray) and every point is marked calibrate. Module: mechanic_job.gd (pattern of ems_job.gd). Spec: systems/JOBS_SPEC.md section 3.",
+  "version": 1,
+  "job": "mechanic",
+  "module": "mechanic_job.gd",
+  "depends_on": ["jobs_common.json", "vehicle_condition (new, JOBS_SPEC 2.7)", "vehicles array refactor (DESIGN phase 2)"],
+  "job_def": {
+    "name_ar": "ميكانيكي",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["mechanic_docklands"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.mechanic",
+      "label_ar": "مكتب ورشة الميكانيك",
+      "pos": [1025.5, 0.0, -8.7],
+      "r": 3.0,
+      "requirements": []
+    },
+    "duty_point": {"label_ar": "لوحة الورشة - المناوبة", "pos": [1025.5, 0.0, -8.7], "r": 3.0, "duty_here": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "apprentice", "name_ar": "متربص ميكانيك", "name_f_ar": "متربصة ميكانيك", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["المناوبة في الورشة", "تغيير العجلات", "شحن وتغيير البطارية"], "uniform": {"model": ""}},
+      {"id": "helper", "name_ar": "مساعد ميكانيكي", "name_f_ar": "مساعدة ميكانيكية", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["تغيير الزيت والفلتر", "شباك قطع الغيار"], "uniform": {"model": ""}},
+      {"id": "mechanic", "name_ar": "ميكانيكي", "name_f_ar": "ميكانيكية", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["إصلاح الفرامل", "إصلاح الصدمات الخفيفة", "إصلاح سيارات اللاعبين بفاتورة"], "uniform": {"model": ""}},
+      {"id": "mobile_mechanic", "name_ar": "ميكانيكي متنقل", "name_f_ar": "ميكانيكية متنقلة", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"repairs": 15},
+       "unlocks_ar": ["شاحنة القطر", "نداءات القطر", "الإصلاح في الطريق"], "uniform": {"model": ""}},
+      {"id": "senior_mechanic", "name_ar": "ميكانيكي أول", "name_f_ar": "ميكانيكية أولى", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["ارتفاع حرارة المحرك", "شاحنة الإصلاح المتنقل"], "uniform": {"model": ""}},
+      {"id": "diagnostician", "name_ar": "تقني تشخيص", "name_f_ar": "تقنية تشخيص", "salary": 480, "xp": 790, "auto": true,
+       "req_stats": {"repairs": 60},
+       "unlocks_ar": ["جهاز التشخيص", "أعطال المحرك"], "uniform": {"model": ""}},
+      {"id": "body_specialist", "name_ar": "مختص هياكل وطلاء", "name_f_ar": "مختصة هياكل وطلاء", "salary": 520, "xp": 1055, "auto": true,
+       "unlocks_ar": ["الطلاء الكامل", "إصلاح الهيكل الثقيل"], "uniform": {"model": ""}},
+      {"id": "master_mechanic", "name_ar": "معلّم ميكانيك", "name_f_ar": "معلّمة ميكانيك", "salary": 570, "xp": 1350, "auto": true,
+       "req_stats": {"repairs": 150},
+       "unlocks_ar": ["تدريب المتربصين (مكافأة مرافقة)", "مكافأة جودة +10%"], "uniform": {"model": ""}},
+      {"id": "workshop_foreman", "name_ar": "رئيس الورشة", "name_f_ar": "رئيسة الورشة", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["توزيع السيارات على العمال", "رؤية فواتير الورشة"], "uniform": {"model": ""}},
+      {"id": "garage_manager", "name_ar": "مدير الورشة", "name_f_ar": "مديرة الورشة", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["تحديد هامش الفواتير داخل الحدود", "التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "workshop_bays": "apprentice",
+      "parts_counter": "helper",
+      "player_invoice": "mechanic",
+      "tow_truck": "mobile_mechanic",
+      "roadside_repair": "mobile_mechanic",
+      "service_van": "senior_mechanic",
+      "diag_tool": "diagnostician",
+      "body_paint": "body_specialist",
+      "mentor": "master_mechanic",
+      "assign_jobs": "workshop_foreman",
+      "price_band": "garage_manager",
+      "hire": "garage_manager",
+      "fire": "garage_manager"
+    },
+    "duty_perms": ["workshop_bays", "player_invoice", "tow_truck", "roadside_repair", "service_van"],
+    "vehicles": {
+      "tow_truck": {"name_ar": "شاحنة القطر (مسطحة)", "min_rank": "mobile_mechanic", "duty": true, "deposit_key": "fees.deposit.tow_truck", "cargo": "flatbed_1_car"},
+      "service_van": {"name_ar": "شاحنة الإصلاح المتنقل", "min_rank": "senior_mechanic", "duty": true, "deposit_key": "fees.deposit.service_van"}
+    },
+    "uniform_direction": "dark blue overalls, grey for apprentice, name patch only (no brand)"
+  },
+  "npc": {
+    "id": "npc_mechanic_boss",
+    "name_ar": "المعلّم رابح",
+    "role_ar": "صاحب الورشة",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مكتب ورشة الميكانيك", "map_icon": "mechanic", "building": "design/buildings.json b00823"},
+    "pos": [1027.0, 0.0, -7.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "The licence (LicenceOfficeUI) and duty on/off are opened from this NPC's menu; job_def.licence/duty_point positions = the NPC.",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "مرحبا بيك في الورشة. تحب تتعلم الميكانيك؟",
+      "licence_given": "مبروك، راك متربص عندي. الشغل يبدا من العجلات والبطاريات.",
+      "greet_off_duty": "البس البدلة وابدأ المناوبة.",
+      "greet_on_duty": "السيارات راهي تستنى. واش تحب تخدم؟",
+      "mission_accept": "روح للمكان المحدد، وخدم بالنظافة.",
+      "mission_none": "ما كاش خدمة لرتبتك دروك، ارجع بعد شوية.",
+      "busy": "كمّل الخدمة اللي عندك قبل.",
+      "radio_call": "نداء قطر: سيارة معطلة في %s.",
+      "report_ok": "خدمة نقية يا معلّم! هذي مكافأتك.",
+      "report_late": "الزبائن استناو بزاف. المكافأة ناقصة.",
+      "report_fail": "ما كمّلتش الخدمة، ما كاش مكافأة.",
+      "refuse_rank": "هذي الخدمة تحتاج رتبة أعلى.",
+      "promotion": "ولّيت %s، يعطيك الصحة."
+    },
+    "missions": [
+      {"id": "shift_bays", "title_ar": "وردية الورشة", "desc_ar": "إصلاح 5 سيارات في الورشة", "min_rank": "apprentice", "tasks": 5, "activity": "npc_cars"},
+      {"id": "shift_bays_long", "title_ar": "وردية الورشة الطويلة", "desc_ar": "إصلاح 10 سيارات (أعطال أصعب)", "min_rank": "mechanic", "tasks": 10, "activity": "npc_cars"},
+      {"id": "tow_shift", "title_ar": "مناوبة القطر", "desc_ar": "استقبال نداءات القطر والإصلاح في الطريق بالراديو لمدة 15 دقيقة", "min_rank": "mobile_mechanic", "activity": "tow_calls", "window_s": 900.0},
+      {"id": "engine_job", "title_ar": "أعطال المحرك", "desc_ar": "3 سيارات بأعطال محرك (جهاز التشخيص)", "min_rank": "diagnostician", "tasks": 3, "activity": "npc_cars", "fault_pool": ["engine_fault", "overheating"]},
+      {"id": "paint_job", "title_ar": "طلاء وهياكل", "desc_ar": "سيارتان للطلاء والهيكل", "min_rank": "body_specialist", "tasks": 2, "activity": "npc_cars", "fault_pool": ["paint_job", "body_dent"]},
+      {"id": "player_service", "title_ar": "خدمة الزبائن اللاعبين", "desc_ar": "تفعيل فواتير الإصلاح للاعبين لمدة 20 دقيقة", "min_rank": "mechanic", "activity": "player_repair", "window_s": 1200.0}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each repair/tow pays when finished. The mission bonus (activities.mechanic.mission_bonus) needs the mission done and a report at the NPC within report_window_s; company vehicles must be parked back in the yard.", "report_window_s": 600.0}
+  },
+  "activity": {
+    "bays": [
+      {"id": "bay_1", "pos": [1012.0, 0.0, -10.0], "r": 3.5},
+      {"id": "bay_2", "pos": [1019.0, 0.0, -6.0], "r": 3.5},
+      {"id": "bay_3", "pos": [1026.0, 0.0, -2.0], "r": 3.5}
+    ],
+    "vehicle_spawn": {"pos": [1036.0, 0.0, -20.0], "ry": 0.0},
+    "yard": {"label_ar": "ساحة الورشة", "pos": [1036.0, 0.0, -20.0], "r": 12.0},
+    "npc_counter": {"label_ar": "شباك الإصلاح الآلي", "pos": [1030.0, 0.0, -4.0], "r": 3.0},
+    "npc_cars": {
+      "first_delay_s": [15.0, 30.0],
+      "arrival_interval_s": [45.0, 90.0],
+      "max_waiting": 3,
+      "patience_s": 360.0,
+      "fault_count": [1, 2],
+      "note": "NPC car appears on a free bay with 1-2 faults drawn by weight among faults the player's rank allows. Patience expiry: car leaves, no pay, no penalty."
+    },
+    "repair_overlay": {"step_hold_s": 1.4, "decoys": [1, 2], "wrong_step_penalty": 0.2, "min_reward_mult": 0.2, "radius_m": 2.5},
+    "steps": {
+      "inspect": "فحص السيارة",
+      "jack": "رفع السيارة بالرافعة",
+      "remove_wheel": "نزع العجلة",
+      "fit_wheel": "تركيب العجلة",
+      "torque": "شد البراغي",
+      "disconnect": "فصل البطارية",
+      "fit_battery": "تركيب البطارية",
+      "test": "تجربة السيارة",
+      "drain": "تفريغ الزيت",
+      "filter": "تغيير الفلتر",
+      "fill": "ملء الزيت",
+      "pads": "تغيير الوسائد",
+      "bleed": "تنفيس الفرامل",
+      "pull": "سحب الصدمة",
+      "putty": "وضع المعجون",
+      "sand": "الصنفرة",
+      "paint": "الطلاء",
+      "diag_tool": "توصيل جهاز التشخيص",
+      "replace_part": "تغيير القطعة",
+      "coolant": "تبديل سائل التبريد",
+      "thermostat": "تغيير منظم الحرارة",
+      "mask": "تغطية الزجاج",
+      "polish": "التلميع"
+    },
+    "faults": [
+      {"id": "tyre_change", "name_ar": "عجلة مثقوبة", "steps": ["inspect", "jack", "remove_wheel", "fit_wheel", "torque"], "min_rank": "apprentice", "weight": 4, "part": "tyre", "labour_min": 4},
+      {"id": "battery", "name_ar": "بطارية فارغة", "steps": ["inspect", "disconnect", "fit_battery", "test"], "min_rank": "apprentice", "weight": 3, "part": "battery", "labour_min": 3},
+      {"id": "oil_service", "name_ar": "تغيير الزيت والفلتر", "steps": ["drain", "filter", "fill", "test"], "min_rank": "helper", "weight": 3, "part": "oil_kit", "labour_min": 5},
+      {"id": "brakes", "name_ar": "فرامل ضعيفة", "steps": ["jack", "remove_wheel", "pads", "bleed", "test"], "min_rank": "mechanic", "weight": 2, "part": "brake_pads", "labour_min": 8},
+      {"id": "body_dent", "name_ar": "صدمة في الهيكل", "steps": ["inspect", "pull", "putty", "sand", "paint"], "min_rank": "mechanic", "weight": 2, "part": "body_panel", "labour_min": 10},
+      {"id": "overheating", "name_ar": "ارتفاع حرارة المحرك", "steps": ["inspect", "coolant", "thermostat", "test"], "min_rank": "senior_mechanic", "weight": 2, "part": "coolant_kit", "labour_min": 9},
+      {"id": "engine_fault", "name_ar": "عطل في المحرك", "steps": ["diag_tool", "inspect", "replace_part", "test"], "min_rank": "diagnostician", "weight": 1, "part": "engine_part", "labour_min": 15},
+      {"id": "paint_job", "name_ar": "طلاء كامل", "steps": ["mask", "sand", "paint", "polish"], "min_rank": "body_specialist", "weight": 1, "part": "paint", "labour_min": 18}
+    ],
+    "tow_calls": {
+      "first_delay_s": [30.0, 60.0],
+      "cooldown_s": [120.0, 240.0],
+      "offer_timeout_s": 30.0,
+      "call_time_s": 600.0,
+      "spawn_dist_m": [250.0, 900.0],
+      "arrive_radius_m": 25.0,
+      "attach_radius_m": 6.0,
+      "attach_max_speed_mps": 1.0,
+      "attach_hold_s": 3.0,
+      "deliver_to": "yard",
+      "deliver_max_speed_mps": 2.0,
+      "kinds": [
+        {"id": "tow", "name_ar": "سيارة معطلة تحتاج القطر", "weight": 3, "needs": "tow_truck"},
+        {"id": "roadside", "name_ar": "عطل في الطريق", "weight": 2, "needs": "service_van|tow_truck", "fault_pool": ["tyre_change", "battery", "overheating"]}
+      ],
+      "roadside_pay_mult": 1.2,
+      "incident_points_from": "gameplay/jobs/data/ems_config.json incident_points + design/roads.json street/avenue midpoints 250-900 m from the yard (precomputed list, calibrate)",
+      "flatbed_note": "Towing = load onto a flatbed: after attach_hold_s the car becomes a child of the truck at a fixed socket (no rope/joint physics). Cheaper and stable on phones."
+    },
+    "player_repair": {
+      "doc": "A real player's damaged vehicle. Mechanic (rank >= mechanic, on duty, within radius) opens the invoice; customer confirms; server repairs and pays.",
+      "radius_m": 6.0,
+      "vehicle_max_speed_mps": 0.5,
+      "invoice_timeout_s": 60.0,
+      "repair_hold_s_per_labour_min": 0.5,
+      "repair_hold_s_max": 20.0,
+      "min_damage_for_xp": 0.15,
+      "xp_cap_per_pair_per_h": 3,
+      "condition_parts": {
+        "engine": {"part_key": "prices.parts.engine_full", "full_labour_min": 30, "needs_rank": "mechanic"},
+        "body": {"part_key": "prices.parts.body_full", "full_labour_min": 25, "needs_rank": "mechanic"},
+        "tyre_flat": {"part_key": "prices.parts.tyre", "labour_min_each": 4, "needs_rank": "apprentice"}
+      },
+      "formulas": {
+        "parts_cost": "sum_c (1 - h_c/100) * price_full_c + flats * price_tyre",
+        "labour_min": "sum_c (1 - h_c/100) * full_labour_min_c + flats * labour_min_each",
+        "npc_price": "round(parts_cost * npc_parts_markup + labour_min * npc_labour_per_min)",
+        "invoice_band": "I in [parts_cost, round(npc_price * player_cap_mult)]",
+        "mechanic_net": "round((I - parts_cost) * (1 - shop_cut))",
+        "sink": "parts_cost + (I - parts_cost) * shop_cut leaves the economy"
+      }
+    },
+    "npc_counter_rules": {
+      "doc": "Always available, so nobody is blocked when no mechanic is online. Costs npc_price and the car is locked in the yard for npc_wait_s.",
+      "npc_wait_formula": "npc_wait_s = npc_wait_base_s + labour_min * npc_wait_s_per_labour_min",
+      "npc_wait_base_s": 60.0,
+      "npc_wait_s_per_labour_min": 8.0,
+      "npc_wait_max_s": 420.0
+    },
+    "mentor_bonus": {"radius_m": 15.0, "pay_mult_for_mentor": 0.1, "needs_trainee_rank_below": "mechanic"},
+    "rate_limits": {"start_repair_per_min": 6, "invoice_per_min": 3, "accept_call_per_min": 4}
+  },
+  "economy_fallback": {
+    "salaries": {"mechanic": {"apprentice": 300, "helper": 330, "mechanic": 360, "mobile_mechanic": 400, "senior_mechanic": 440, "diagnostician": 480, "body_specialist": 520, "master_mechanic": 570, "workshop_foreman": 620, "garage_manager": 700}},
+    "activities": {"mechanic": {
+      "tyre_change": {"pay": 220, "xp": 10},
+      "battery": {"pay": 200, "xp": 10},
+      "oil_service": {"pay": 280, "xp": 12},
+      "brakes": {"pay": 420, "xp": 18},
+      "body_dent": {"pay": 480, "xp": 20},
+      "overheating": {"pay": 520, "xp": 22},
+      "engine_fault": {"pay": 700, "xp": 28},
+      "paint_job": {"pay": 850, "xp": 30},
+      "tow": {"pay": 300, "per_km": 80, "xp": 20},
+      "player_repair": {"xp": 15},
+      "mission_bonus": {"pay": 150, "xp": 5}
+    }},
+    "prices": {"parts": {"tyre": 600, "battery": 1800, "oil_kit": 900, "brake_pads": 1400, "body_panel": 2000, "coolant_kit": 800, "engine_part": 4000, "paint": 3500, "engine_full": 6000, "body_full": 4000}},
+    "rates": {"mechanic": {"npc_parts_markup": 1.25, "npc_labour_per_min": 30, "player_cap_mult": 1.0, "shop_cut": 0.1}},
+    "fees": {"licence": {"mechanic": 0}, "deposit": {"tow_truck": 0, "service_van": 0}}
+  },
+  "server_checks": [
+    "MECH-S1 start_repair: bay car exists, assigned to nobody else, player on foot within repair_overlay.radius_m, fault.min_rank <= rank, on duty.",
+    "MECH-S2 step timing: each step end - start >= step_hold_s * 0.9 (jobs_common SC3).",
+    "MECH-S3 invoice: amount clamped server-side to invoice_band computed from the SERVER copy of the customer's vehicle condition; customer must confirm; both in radius; vehicle speed <= vehicle_max_speed_mps.",
+    "MECH-S4 a repaired condition is written by the server only; the client cannot set condition.",
+    "MECH-S5 xp for player repairs only if damage >= min_damage_for_xp and pair cap not reached (SC10).",
+    "MECH-S6 tow: attach only within attach_radius_m and speed <= attach_max_speed_mps; delivery only at the yard; min time = route_m / 30 (SC8).",
+    "MECH-S7 price_band (manager) can only lower player_cap_mult in [0.8, 1.0], never raise it."
+  ],
+  "_notes": {
+    "calibrate": "licence/duty/bays/counter/yard positions are guesses around the workshop icon (1025.5, -8.7) from design/buildings.json b00823. Check with --shot once the workshop interior (CITY_PLAN 2.4 'yes') exists.",
+    "appointed_online": "New rank flag: auto by xp in single-player, appointed only when the authority is the server. JobSystem needs a 3-line change (JOBS_SPEC 2.5 E3).",
+    "req_stats": "New rank field: auto-promotion also needs these career stats (JOBS_SPEC 2.5 E2)."
+  },
+  "placeholders": {
+    "money": "All values in economy_fallback are PLACEHOLDERS until economy.json exists.",
+    "positions": "All positions are calibrate."
+  }
+}

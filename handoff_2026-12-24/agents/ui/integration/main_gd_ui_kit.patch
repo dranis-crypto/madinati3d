@@ -1,0 +1,59 @@
+--- a/main.gd	2026-12-22 23:15:05.949156627 +0100
++++ b/main.gd	2026-12-22 23:15:05.991489113 +0100
+@@ -241,6 +241,12 @@
+ var road_nodes := PackedVector2Array()
+ var map_tap := {}
+ var credits_label: Label = null                    # touch index -> [start position, moved]
++# ---- UI kit (res://ui/): Control-based screens, dialogs, toasts, prompt bubble
++const UiKit := preload("res://ui/ui_kit.gd")
++const LicenceOfficeUI := preload("res://ui/licence_office_ui.gd")
++const RealEstateUI := preload("res://ui/real_estate_ui.gd")
++var kit: UiKit = null
++var ui_host: UiKit.Host = null
+ 
+ func pois_of(t: String) -> Array:
+ 	var out := []
+@@ -1427,8 +1433,15 @@
+ 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
+ 	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: CMU Graphics Lab  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
+ 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr); credits_label = cr
++	kit = UiKit.new()                                   # loads res://fonts/IBMPlexSansArabic-Bold.ttf
++	var kit_layer := CanvasLayer.new(); kit_layer.layer = 5; add_child(kit_layer)     # above the Hud layer (1)
++	ui_host = kit.make_host(); kit_layer.add_child(ui_host)
++	ui_host.modal_changed.connect(func(is_open: bool) -> void:     # drop held sticks / buttons when a screen opens
++		if is_open: joy_id = -1; joy_vec = Vector2.ZERO; look_id = -1; sprint = false; auto_run = false; car_held.clear())
++	get_tree().set_quit_on_go_back(false)               # Android back closes the top screen instead of quitting
+ 
+ func _input(e: InputEvent) -> void:
++	if ui_host and ui_host.captures(e): return          # touches on an open screen / dialog / bubble belong to the UI
+ 	var vs := get_viewport().get_visible_rect().size
+ 	if e is InputEventScreenTouch:
+ 		if e.pressed:
+@@ -1657,3 +1670,27 @@
+ 	ramp.position = Vector3(x0 - 1.6, th / 2 - 0.05, SW + 9.4); ramp.rotation.z = -atan2(th, 4.2); add_child(ramp)
+ 	var rbody := StaticBody3D.new(); var rcs := CollisionShape3D.new(); var rsh := BoxShape3D.new(); rsh.size = rb.size; rcs.shape = rsh
+ 	rbody.add_child(rcs); rbody.position = ramp.position; rbody.rotation = ramp.rotation; add_child(rbody)
++
++# ------------------------------------------------------------------ UI kit screens (example wiring: replace the TODO data with jobs.gd / the server)
++func open_licence_office() -> void:
++	var scr := LicenceOfficeUI.new(kit, ui_host)
++	scr.set_jobs([{"id": "mechanic", "title": "ميكانيكي", "glyph": &"tools", "fee": 500, "pay": "الراتب: 900 دج / 10 دقائق",
++		"has_licence": false, "on_duty": false,
++		"requirements": [{"text": "بطاقة التعريف الوطنية", "met": true, "glyph": &"licence"}]}])     # TODO real state
++	scr.licence_requested.connect(func(job_id: String) -> void:
++		# TODO: ask jobs.gd / the server; on success call scr.set_jobs(<new state>), else scr.fail("<reason>")
++		ui_host.toast("تم الحصول على رخصة العمل", &"ok"))
++	scr.duty_requested.connect(func(job_id: String, on: bool) -> void:
++		pass)                                           # TODO: jobs.set_duty(on) -> scr.set_jobs(...) / scr.fail(...)
++	ui_host.open(scr)
++
++func open_real_estate() -> void:
++	var scr := RealEstateUI.new(kit, ui_host)
++	scr.set_data(0, [], [])                             # TODO: money, listings (buildings.json homes), owned
++	scr.buy_requested.connect(func(id: String) -> void:
++		pass)                                           # TODO: buy -> scr.set_data(...) + ui_host.toast(...), or scr.fail(...)
++	scr.preview_requested.connect(func(id: String) -> void:
++		pass)                                           # TODO: close the screen, open the full map centred on the property
++	scr.route_requested.connect(func(id: String) -> void:
++		pass)                                           # TODO: route_dest / route_build() to the property, ui_host.close(scr)
++	ui_host.open(scr)

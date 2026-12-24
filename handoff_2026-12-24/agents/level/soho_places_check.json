@@ -1,0 +1,1268 @@
+{
+ "district": "soho",
+ "footprint_source": "roadgen WKB",
+ "places": [
+  {
+   "id": "so_store_north",
+   "bld_id": "b02025",
+   "in_buildings_json": true,
+   "overlap_m2": 2.9,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      422.9,
+      -1109.0
+     ],
+     "door": [
+      423.4,
+      -1109.2
+     ],
+     "heading_deg": 111.3,
+     "len": 33.4,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      414.9,
+      -1088.0
+     ],
+     "door": [
+      415.1,
+      -1087.5
+     ],
+     "heading_deg": 21.4,
+     "len": 30.2,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      406.6,
+      -1120.8
+     ],
+     "door": [
+      406.4,
+      -1121.2
+     ],
+     "heading_deg": -159.5,
+     "len": 22.0,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      392.8,
+      -1111.4
+     ],
+     "door": [
+      392.3,
+      -1111.6
+     ],
+     "heading_deg": -108.4,
+     "len": 9.2,
+     "dist_to_road": 3.0
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r3439",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     414.9,
+     -1088.0
+    ],
+    "door": [
+     415.1,
+     -1087.5
+    ],
+    "heading_deg": 21.4,
+    "len": 30.2,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_store_east",
+   "bld_id": "b02026",
+   "in_buildings_json": true,
+   "overlap_m2": 35.1,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      694.6,
+      -859.5
+     ],
+     "door": [
+      695.1,
+      -859.5
+     ],
+     "heading_deg": 94.1,
+     "len": 27.9,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      681.2,
+      -871.9
+     ],
+     "door": [
+      681.1,
+      -872.3
+     ],
+     "heading_deg": -158.9,
+     "len": 20.3,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      689.9,
+      -843.4
+     ],
+     "door": [
+      690.1,
+      -842.9
+     ],
+     "heading_deg": 21.1,
+     "len": 12.2,
+     "dist_to_road": 4.5
+    },
+    {
+     "mid": [
+      678.1,
+      -851.6
+     ],
+     "door": [
+      677.7,
+      -851.4
+     ],
+     "heading_deg": -69.0,
+     "len": 23.8,
+     "dist_to_road": 16.8
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r2132",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     681.2,
+     -871.9
+    ],
+    "door": [
+     681.1,
+     -872.3
+    ],
+    "heading_deg": -158.9,
+    "len": 20.3,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_store_southwest",
+   "bld_id": "b02027",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      354.5,
+      -408.4
+     ],
+     "door": [
+      354.8,
+      -408.8
+     ],
+     "heading_deg": 154.2,
+     "len": 37.0,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      330.6,
+      -404.2
+     ],
+     "door": [
+      330.2,
+      -404.4
+     ],
+     "heading_deg": -116.0,
+     "len": 25.8,
+     "dist_to_road": 11.7
+    },
+    {
+     "mid": [
+      366.1,
+      -387.0
+     ],
+     "door": [
+      366.6,
+      -386.8
+     ],
+     "heading_deg": 64.2,
+     "len": 25.8,
+     "dist_to_road": 14.7
+    },
+    {
+     "mid": [
+      324.4,
+      -386.2
+     ],
+     "door": [
+      323.9,
+      -386.3
+     ],
+     "heading_deg": -95.8,
+     "len": 12.8,
+     "dist_to_road": 14.0
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r2121",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     330.6,
+     -404.2
+    ],
+    "door": [
+     330.2,
+     -404.4
+    ],
+    "heading_deg": -116.0,
+    "len": 25.8,
+    "dist_to_road": 11.7
+   }
+  },
+  {
+   "id": "so_clothes_west",
+   "bld_id": "b01821",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      276.0,
+      -540.2
+     ],
+     "door": [
+      276.2,
+      -540.7
+     ],
+     "heading_deg": 154.4,
+     "len": 27.5,
+     "dist_to_road": 3.5
+    },
+    {
+     "mid": [
+      255.7,
+      -498.1
+     ],
+     "door": [
+      255.5,
+      -497.7
+     ],
+     "heading_deg": -25.6,
+     "len": 27.5,
+     "dist_to_road": 3.6
+    },
+    {
+     "mid": [
+      275.6,
+      -492.6
+     ],
+     "door": [
+      275.6,
+      -492.1
+     ],
+     "heading_deg": 3.1,
+     "len": 14.9,
+     "dist_to_road": 7.4
+    },
+    {
+     "mid": [
+      286.4,
+      -493.8
+     ],
+     "door": [
+      286.5,
+      -493.3
+     ],
+     "heading_deg": 12.4,
+     "len": 7.0,
+     "dist_to_road": 13.2
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r1887",
+    "cls": "street",
+    "parking_lane": true,
+    "dist": 4.0
+   },
+   "second_edge": {
+    "mid": [
+     255.7,
+     -498.1
+    ],
+    "door": [
+     255.5,
+     -497.7
+    ],
+    "heading_deg": -25.6,
+    "len": 27.5,
+    "dist_to_road": 3.6
+   }
+  },
+  {
+   "id": "so_clothes_east",
+   "bld_id": "b01822",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      743.5,
+      -423.5
+     ],
+     "door": [
+      743.3,
+      -423.1
+     ],
+     "heading_deg": -26.6,
+     "len": 22.4,
+     "dist_to_road": 0.7
+    },
+    {
+     "mid": [
+      740.5,
+      -438.5
+     ],
+     "door": [
+      740.7,
+      -438.9
+     ],
+     "heading_deg": 153.4,
+     "len": 8.9,
+     "dist_to_road": 8.5
+    },
+    {
+     "mid": [
+      751.0,
+      -433.0
+     ],
+     "door": [
+      751.2,
+      -433.4
+     ],
+     "heading_deg": 151.7,
+     "len": 14.8,
+     "dist_to_road": 14.5
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r2263",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 1.3
+   },
+   "second_edge": {
+    "mid": [
+     740.5,
+     -438.5
+    ],
+    "door": [
+     740.7,
+     -438.9
+    ],
+    "heading_deg": 153.4,
+    "len": 8.9,
+    "dist_to_road": 8.5
+   }
+  },
+  {
+   "id": "so_clothes_south",
+   "bld_id": "b01823",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      559.9,
+      -199.2
+     ],
+     "door": [
+      560.3,
+      -199.0
+     ],
+     "heading_deg": 62.7,
+     "len": 16.8,
+     "dist_to_road": 0.1
+    },
+    {
+     "mid": [
+      549.6,
+      -195.0
+     ],
+     "door": [
+      549.4,
+      -194.6
+     ],
+     "heading_deg": -26.7,
+     "len": 14.2,
+     "dist_to_road": 6.9
+    },
+    {
+     "mid": [
+      557.4,
+      -209.9
+     ],
+     "door": [
+      557.6,
+      -210.3
+     ],
+     "heading_deg": 153.3,
+     "len": 14.2,
+     "dist_to_road": 7.3
+    },
+    {
+     "mid": [
+      546.8,
+      -210.2
+     ],
+     "door": [
+      546.4,
+      -210.4
+     ],
+     "heading_deg": -116.9,
+     "len": 8.6,
+     "dist_to_road": 17.9
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r2399",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     549.6,
+     -195.0
+    ],
+    "door": [
+     549.4,
+     -194.6
+    ],
+    "heading_deg": -26.7,
+    "len": 14.2,
+    "dist_to_road": 6.9
+   }
+  },
+  {
+   "id": "so_barber_north",
+   "bld_id": "b01819",
+   "in_buildings_json": true,
+   "overlap_m2": 0.3,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      464.5,
+      -1076.5
+     ],
+     "door": [
+      464.4,
+      -1077.0
+     ],
+     "heading_deg": -159.4,
+     "len": 9.9,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      463.9,
+      -1064.2
+     ],
+     "door": [
+      463.4,
+      -1064.1
+     ],
+     "heading_deg": -69.5,
+     "len": 22.5,
+     "dist_to_road": 11.3
+    },
+    {
+     "mid": [
+      473.1,
+      -1067.8
+     ],
+     "door": [
+      473.6,
+      -1067.9
+     ],
+     "heading_deg": 110.5,
+     "len": 22.5,
+     "dist_to_road": 11.2
+    },
+    {
+     "mid": [
+      472.5,
+      -1055.5
+     ],
+     "door": [
+      472.6,
+      -1055.0
+     ],
+     "heading_deg": 20.6,
+     "len": 9.9,
+     "dist_to_road": 22.3
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r3423",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     463.9,
+     -1064.2
+    ],
+    "door": [
+     463.4,
+     -1064.1
+    ],
+    "heading_deg": -69.5,
+    "len": 22.5,
+    "dist_to_road": 11.3
+   }
+  },
+  {
+   "id": "so_barber_south",
+   "bld_id": "b01820",
+   "in_buildings_json": true,
+   "overlap_m2": 32.7,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      663.4,
+      -307.4
+     ],
+     "door": [
+      663.0,
+      -307.7
+     ],
+     "heading_deg": -117.4,
+     "len": 14.8,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      668.6,
+      -289.9
+     ],
+     "door": [
+      668.4,
+      -289.5
+     ],
+     "heading_deg": -27.6,
+     "len": 12.7,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      661.5,
+      -296.9
+     ],
+     "door": [
+      661.0,
+      -296.7
+     ],
+     "heading_deg": -69.4,
+     "len": 8.5,
+     "dist_to_road": 0.3
+    },
+    {
+     "mid": [
+      679.5,
+      -296.6
+     ],
+     "door": [
+      680.0,
+      -296.4
+     ],
+     "heading_deg": 66.7,
+     "len": 15.1,
+     "dist_to_road": 8.7
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r2250",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     668.6,
+     -289.9
+    ],
+    "door": [
+     668.4,
+     -289.5
+    ],
+    "heading_deg": -27.6,
+    "len": 12.7,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_atm_north",
+   "bld_id": "b01817",
+   "in_buildings_json": true,
+   "overlap_m2": 18.3,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      696.0,
+      -711.5
+     ],
+     "door": [
+      696.2,
+      -711.0
+     ],
+     "heading_deg": 19.5,
+     "len": 20.1,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      705.0,
+      -723.1
+     ],
+     "door": [
+      705.4,
+      -723.2
+     ],
+     "heading_deg": 93.8,
+     "len": 16.7,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      697.0,
+      -728.6
+     ],
+     "door": [
+      696.9,
+      -729.1
+     ],
+     "heading_deg": -158.5,
+     "len": 15.8,
+     "dist_to_road": 2.9
+    },
+    {
+     "mid": [
+      684.3,
+      -714.2
+     ],
+     "door": [
+      683.8,
+      -714.1
+     ],
+     "heading_deg": -69.5,
+     "len": 13.1,
+     "dist_to_road": 6.4
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r1916",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     705.0,
+     -723.1
+    ],
+    "door": [
+     705.4,
+     -723.2
+    ],
+    "heading_deg": 93.8,
+    "len": 16.7,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_atm_south",
+   "bld_id": "b01818",
+   "in_buildings_json": true,
+   "overlap_m2": 6.1,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      742.8,
+      -339.6
+     ],
+     "door": [
+      742.3,
+      -339.9
+     ],
+     "heading_deg": -117.2,
+     "len": 21.7,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      752.9,
+      -346.4
+     ],
+     "door": [
+      753.1,
+      -346.8
+     ],
+     "heading_deg": 150.4,
+     "len": 12.0,
+     "dist_to_road": 4.7
+    },
+    {
+     "mid": [
+      743.3,
+      -327.1
+     ],
+     "door": [
+      743.1,
+      -326.6
+     ],
+     "heading_deg": -28.0,
+     "len": 12.6,
+     "dist_to_road": 5.1
+    },
+    {
+     "mid": [
+      753.5,
+      -333.8
+     ],
+     "door": [
+      754.0,
+      -333.5
+     ],
+     "heading_deg": 64.5,
+     "len": 21.4,
+     "dist_to_road": 13.0
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r1984",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     752.9,
+     -346.4
+    ],
+    "door": [
+     753.1,
+     -346.8
+    ],
+    "heading_deg": 150.4,
+    "len": 12.0,
+    "dist_to_road": 4.7
+   }
+  },
+  {
+   "id": "so_fuel",
+   "bld_id": "b01824",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      754.0,
+      -684.5
+     ],
+     "door": [
+      753.5,
+      -684.5
+     ],
+     "heading_deg": -87.1,
+     "len": 20.0,
+     "dist_to_road": 0.9
+    },
+    {
+     "mid": [
+      753.5,
+      -698.0
+     ],
+     "door": [
+      753.0,
+      -698.0
+     ],
+     "heading_deg": -90.0,
+     "len": 7.0,
+     "dist_to_road": 1.0
+    },
+    {
+     "mid": [
+      755.0,
+      -671.5
+     ],
+     "door": [
+      754.5,
+      -671.4
+     ],
+     "heading_deg": -80.5,
+     "len": 6.1,
+     "dist_to_road": 1.3
+    },
+    {
+     "mid": [
+      765.5,
+      -668.5
+     ],
+     "door": [
+      765.6,
+      -668.0
+     ],
+     "heading_deg": 14.0,
+     "len": 16.5,
+     "dist_to_road": 12.5
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r1883",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     753.5,
+     -698.0
+    ],
+    "door": [
+     753.0,
+     -698.0
+    ],
+    "heading_deg": -90.0,
+    "len": 7.0,
+    "dist_to_road": 1.0
+   }
+  },
+  {
+   "id": "so_parking_north",
+   "bld_id": "b02021",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      335.5,
+      -1133.0
+     ],
+     "door": [
+      336.0,
+      -1133.2
+     ],
+     "heading_deg": 109.4,
+     "len": 18.0,
+     "dist_to_road": 0.4
+    },
+    {
+     "mid": [
+      326.5,
+      -1142.5
+     ],
+     "door": [
+      326.3,
+      -1143.0
+     ],
+     "heading_deg": -161.6,
+     "len": 6.3,
+     "dist_to_road": 6.9
+    },
+    {
+     "mid": [
+      308.0,
+      -1123.5
+     ],
+     "door": [
+      307.5,
+      -1123.6
+     ],
+     "heading_deg": -106.3,
+     "len": 25.0,
+     "dist_to_road": 17.0
+    },
+    {
+     "mid": [
+      318.5,
+      -1139.5
+     ],
+     "door": [
+      318.3,
+      -1140.0
+     ],
+     "heading_deg": -158.2,
+     "len": 10.8,
+     "dist_to_road": 15.5
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r3266",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     326.5,
+     -1142.5
+    ],
+    "door": [
+     326.3,
+     -1143.0
+    ],
+    "heading_deg": -161.6,
+    "len": 6.3,
+    "dist_to_road": 6.9
+   }
+  },
+  {
+   "id": "so_parking_northeast",
+   "bld_id": "b02022",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      663.5,
+      -1119.0
+     ],
+     "door": [
+      663.0,
+      -1118.8
+     ],
+     "heading_deg": -72.3,
+     "len": 26.2,
+     "dist_to_road": 0.3
+    },
+    {
+     "mid": [
+      682.5,
+      -1100.5
+     ],
+     "door": [
+      682.7,
+      -1100.0
+     ],
+     "heading_deg": 20.6,
+     "len": 17.1,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      668.5,
+      -1103.5
+     ],
+     "door": [
+      668.0,
+      -1103.3
+     ],
+     "heading_deg": -71.6,
+     "len": 6.3,
+     "dist_to_road": 0.2
+    },
+    {
+     "mid": [
+      663.0,
+      -1133.5
+     ],
+     "door": [
+      663.0,
+      -1134.0
+     ],
+     "heading_deg": 180.0,
+     "len": 7.0,
+     "dist_to_road": 5.7
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r3582",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     682.5,
+     -1100.5
+    ],
+    "door": [
+     682.7,
+     -1100.0
+    ],
+    "heading_deg": 20.6,
+    "len": 17.1,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_parking_east",
+   "bld_id": "b02023",
+   "in_buildings_json": true,
+   "overlap_m2": 15.9,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      769.5,
+      -769.5
+     ],
+     "door": [
+      770.0,
+      -769.7
+     ],
+     "heading_deg": 109.7,
+     "len": 29.7,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      764.5,
+      -737.5
+     ],
+     "door": [
+      764.7,
+      -737.0
+     ],
+     "heading_deg": 20.0,
+     "len": 23.4,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      750.0,
+      -761.5
+     ],
+     "door": [
+      749.5,
+      -761.5
+     ],
+     "heading_deg": -86.8,
+     "len": 18.0,
+     "dist_to_road": 0.9
+    },
+    {
+     "mid": [
+      751.0,
+      -744.0
+     ],
+     "door": [
+      750.5,
+      -744.0
+     ],
+     "heading_deg": -86.6,
+     "len": 17.0,
+     "dist_to_road": 0.8
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r1934",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     764.5,
+     -737.5
+    ],
+    "door": [
+     764.7,
+     -737.0
+    ],
+    "heading_deg": 20.0,
+    "len": 23.4,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "so_scooter",
+   "bld_id": "r02059",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      639.5,
+      -746.8
+     ],
+     "door": [
+      639.0,
+      -746.6
+     ],
+     "heading_deg": -68.4,
+     "len": 9.8,
+     "dist_to_road": 0.2
+    },
+    {
+     "mid": [
+      641.8,
+      -753.0
+     ],
+     "door": [
+      641.6,
+      -753.4
+     ],
+     "heading_deg": -158.1,
+     "len": 8.8,
+     "dist_to_road": 2.7
+    },
+    {
+     "mid": [
+      647.5,
+      -742.1
+     ],
+     "door": [
+      647.5,
+      -741.6
+     ],
+     "heading_deg": -0.9,
+     "len": 12.4,
+     "dist_to_road": 6.9
+    },
+    {
+     "mid": [
+      651.0,
+      -753.8
+     ],
+     "door": [
+      651.1,
+      -754.2
+     ],
+     "heading_deg": 170.5,
+     "len": 10.3,
+     "dist_to_road": 5.3
+    }
+   ],
+   "verdict": "OK (auto)",
+   "door_road": {
+    "road": "r2168",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.8
+   },
+   "second_edge": {
+    "mid": [
+     641.8,
+     -753.0
+    ],
+    "door": [
+     641.6,
+     -753.4
+    ],
+    "heading_deg": -158.1,
+    "len": 8.8,
+    "dist_to_road": 2.7
+   },
+   "spawn_on_road_m2": 19.4,
+   "npc_desk_inside_building": true
+  },
+  {
+   "id": "so_cafe",
+   "bld_id": null,
+   "in_buildings_json": false,
+   "verdict": "BLOCKER: no footprint"
+  }
+ ],
+ "picks": {
+  "so_scooter": [
+   {
+    "bld_id": "r02059",
+    "source": "plateau:53394622:tbfd1431",
+    "floors": 6,
+    "area_m2": 207.4,
+    "dist_m": 118.0,
+    "near": [
+     520,
+     -760
+    ],
+    "restored_from": "programme_reduction",
+    "centroid": [
+     648.5,
+     -747.9
+    ]
+   },
+   {
+    "bld_id": "b01854",
+    "source": "plateau:53394622:tbfd1503",
+    "floors": 8,
+    "area_m2": 239.2,
+    "dist_m": 146.9,
+    "near": [
+     520,
+     -760
+    ],
+    "restored_from": "replaced_by_lowrise",
+    "centroid": [
+     592.2,
+     -900.6
+    ]
+   }
+  ],
+  "so_cafe": [],
+  "night_walk": [
+   {
+    "road": "r3597",
+    "length_m": 59.0
+   },
+   {
+    "road": "r3548",
+    "length_m": 7.7
+   }
+  ]
+ },
+ "office_gardens": {
+  "count": 116,
+  "area_m2": 163275,
+  "of_district_buildings": 324
+ }
+}

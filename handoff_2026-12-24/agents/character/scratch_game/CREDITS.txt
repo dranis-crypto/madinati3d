@@ -1,0 +1,39 @@
+Madinati3D - third-party assets
+
+Car: "2009 Dacia Logan" by Dave Love (Sketchfab), CC BY 4.0
+Characters: Microsoft Rocketbox (MIT)
+Motion: CMU Graphics Lab Motion Capture Database; Quaternius Universal Animation Library (CC0)
+Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0
+Textures: ambientCG (CC0); Trees, shrubs, potted plant, street lamps, benches, bins, planters, road barrier: Poly Haven (CC0)
+Font: IBM Plex Sans Arabic (SIL OFL 1.1)
+
+Hospital props (Sketchfab, CC BY 4.0):
+- "Hospital Bed" by loxfear
+- "Bed Curtain and Vital Signs Monitor", "Adjustable Bedside Table" by EDIIIC
+- "Hospital Stretcher" by gunnarcorrea
+- "Realistic Medical Equipment and Accessories set" by daonware
+- "ECG Monitor" by demagdev
+- "Monitor with heart rate" by sousinho
+- "Samsung SonoAce - Ultrasound Machine" by MateoParra
+- "Medical Cart" by NicolasVB
+- "Crutch and IV Drip" by Matt_LeMoine
+- "Wheelchair" by maxencerouillet
+- "Medicine Wall Cupboard, Hospital" by pistonstone
+- "Surgery Chair" by LukasBobor
+- "Doctor's Office - Assets" by EvanPetrov
+- "Metal Double Doors" by exiS7-Gs
+- "Hospital Door" by anasrar
+- "Modern Apartment Elevator" by cyclonicninja69
+- "Roll Door" by hippostance
+- "Treadmill Machine", "Incline Bench", "Squat Rack With Bar" by sousinho
+- "Dumbbell Rack" by MH...
+- "Ergonomic office chair with armrests" by giimann
+- "PC Setup - Game Ready" by Melonpolygons
+- "AMBANI Executive Office Desk With Walnut Finish" by muwanga
+- "Office Desk 140x60" by AleixoAlonso
+- "Leather Office Chair - Low Polygon / Game Ready" by RenendStudio
+- "Locker Room - 1MB" by ahmagh2e
+- "Hospital Room" by UgurYksk
+
+Poly Haven (CC0): furniture (sofa, armchairs, tables, shelves, cabinet, chairs, stools, projector screen, desk lamp, laptop,
+clock, vase, storage cart, wet floor sign), potted plants, picture frames; landscape photos from Poly Haven HDRIs (CC0)

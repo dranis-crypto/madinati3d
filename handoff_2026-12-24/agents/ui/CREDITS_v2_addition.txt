@@ -1,0 +1,4 @@
+Font: IBM Plex Sans Arabic - Regular, Medium, SemiBold, Bold (res://fonts/IBMPlexSansArabic-*.ttf)
+  Copyright IBM Corp. 2017-2023, with Reserved Font Name "Plex". Licensed under the SIL Open Font License 1.1
+  (https://openfontlicense.org). Used unmodified; the font files are not sold separately.
+HUD v2 icons: own line drawings (res://ui/hud_v2.gd), project licence.

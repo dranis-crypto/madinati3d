@@ -1,0 +1,154 @@
+{
+ "id": "semi_tractor",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    1.004,
+    0.551,
+    1.83
+   ],
+   "radius": 0.529
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -1.001,
+    0.545,
+    1.815
+   ],
+   "radius": 0.529
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.725,
+    0.54,
+    -1.034
+   ],
+   "radius": 0.529
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.709,
+    0.536,
+    -1.044
+   ],
+   "radius": 0.529
+  },
+  "Wheel_RL2": {
+   "pos_godot": [
+    0.728,
+    0.534,
+    -2.354
+   ],
+   "radius": 0.529
+  },
+  "Wheel_RR2": {
+   "pos_godot": [
+    -0.705,
+    0.538,
+    -2.365
+   ],
+   "radius": 0.529
+  }
+ },
+ "tris_source": 247895,
+ "tris": {
+  "Body": 29578,
+  "Glass": 424,
+  "Wheel_FL": 697,
+  "Wheel_FR": 697,
+  "Wheel_RL": 1851,
+  "Wheel_RL2": 1851,
+  "Wheel_RR": 1851,
+  "Wheel_RR2": 1851
+ },
+ "tris_total": 38800,
+ "dims_m": {
+  "width_x": 2.742,
+  "length": 6.421,
+  "height": 3.921
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.576,
+   1.35,
+   2.076
+  ],
+  "DoorHinge_FL": [
+   1.371,
+   1.65,
+   2.626
+  ]
+ },
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_10": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "Image_6": [
+   1024,
+   1024
+  ],
+  "Image_7": [
+   1024,
+   1024
+  ],
+  "Image_8": [
+   1024,
+   1024
+  ],
+  "Image_9": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "Black",
+  "Brushed_Aluminum_3",
+  "Brushed_Aluminum_3.001",
+  "CW-Iron",
+  "Car_Dirt_UP",
+  "Car_Mirror",
+  "Car_Mirror_Plastic",
+  "Car_rubber_wheel",
+  "Car_rubber_wheel.001",
+  "Dark_Glass",
+  "GC_Generic_Black_mqm",
+  "Material",
+  "Material.003",
+  "Material.006",
+  "Material.007",
+  "SimpleBake_Placeholder",
+  "car_paint",
+  "carbon_fiber",
+  "material_0",
+  "steel_painted"
+ ],
+ "surfaces": 31,
+ "file": "/home/claude/agents/vehicles/out/semi_tractor.glb",
+ "file_mb": 8.25
+}

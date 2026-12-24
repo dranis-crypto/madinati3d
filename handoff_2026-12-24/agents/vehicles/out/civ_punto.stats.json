@@ -1,0 +1,209 @@
+{
+ "id": "civ_punto",
+ "warnings": [],
+ "wheels": {
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.701,
+    0.282,
+    -1.336
+   ],
+   "radius": 0.282
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.701,
+    0.282,
+    -1.336
+   ],
+   "radius": 0.281
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.705,
+    0.29,
+    1.096
+   ],
+   "radius": 0.279
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.699,
+    0.29,
+    1.096
+   ],
+   "radius": 0.279
+  }
+ },
+ "tris_source": 34946,
+ "tris": {
+  "Body": 18044,
+  "Glass": 706,
+  "Wheel_FL": 1374,
+  "Wheel_FR": 1375,
+  "Wheel_RL": 1375,
+  "Wheel_RR": 1375
+ },
+ "tris_total": 24249,
+ "dims_m": {
+  "width_x": 1.925,
+  "length": 3.759,
+  "height": 1.739
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.404,
+   0.5,
+   0.046
+  ],
+  "DoorHinge_FL": [
+   0.963,
+   0.8,
+   0.596
+  ]
+ },
+ "erased": [
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.059
+  },
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.051
+  },
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.03
+  },
+  {
+   "how": "uv",
+   "obj": "Body",
+   "faces": 439
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   256,
+   128
+  ],
+  "Image_10": [
+   512,
+   512
+  ],
+  "Image_11": [
+   1024,
+   1024
+  ],
+  "Image_12": [
+   1024,
+   1024
+  ],
+  "Image_12.001": [
+   1024,
+   1024
+  ],
+  "Image_13": [
+   512,
+   512
+  ],
+  "Image_14": [
+   512,
+   512
+  ],
+  "Image_14.001": [
+   512,
+   512
+  ],
+  "Image_15": [
+   1024,
+   512
+  ],
+  "Image_16": [
+   1024,
+   512
+  ],
+  "Image_16.001": [
+   1024,
+   512
+  ],
+  "Image_17": [
+   1024,
+   1024
+  ],
+  "Image_18": [
+   1024,
+   1024
+  ],
+  "Image_18.001": [
+   1024,
+   1024
+  ],
+  "Image_19": [
+   512,
+   1024
+  ],
+  "Image_2": [
+   256,
+   128
+  ],
+  "Image_2.001": [
+   256,
+   128
+  ],
+  "Image_3": [
+   256,
+   128
+  ],
+  "Image_4": [
+   256,
+   128
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "Image_6": [
+   1024,
+   1024
+  ],
+  "Image_6.001": [
+   1024,
+   1024
+  ],
+  "Image_7": [
+   1024,
+   1024
+  ],
+  "Image_8": [
+   512,
+   512
+  ],
+  "Image_9": [
+   512,
+   512
+  ],
+  "Image_9.001": [
+   512,
+   512
+  ]
+ },
+ "materials": [
+  "Hemi.001",
+  "gt_black",
+  "gt_body",
+  "gt_details",
+  "gt_rim",
+  "gt_tire",
+  "gt_windows"
+ ],
+ "surfaces": 13,
+ "file": "/home/claude/agents/vehicles/out/civ_punto.glb",
+ "file_mb": 14.91
+}

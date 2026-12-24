@@ -1,0 +1,103 @@
+{
+ "id": "semi_trailer",
+ "warnings": [],
+ "wheels": {
+  "Wheel_RL2": {
+   "pos_godot": [
+    0.833,
+    0.577,
+    -4.023
+   ],
+   "radius": 0.577
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.833,
+    0.577,
+    -2.767
+   ],
+   "radius": 0.577
+  },
+  "Wheel_RR2": {
+   "pos_godot": [
+    -0.855,
+    0.577,
+    -4.03
+   ],
+   "radius": 0.577
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.855,
+    0.577,
+    -2.767
+   ],
+   "radius": 0.577
+  }
+ },
+ "tris_source": 7186,
+ "tris": {
+  "Body": 3266,
+  "Wheel_RL": 980,
+  "Wheel_RL2": 980,
+  "Wheel_RR": 980,
+  "Wheel_RR2": 980,
+  "Livery": 1152
+ },
+ "tris_total": 8338,
+ "dims_m": {
+  "width_x": 2.546,
+  "length": 10.6,
+  "height": 4.329
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.535,
+   1.35,
+   2.37
+  ],
+  "DoorHinge_FL": [
+   1.273,
+   1.65,
+   2.92
+  ]
+ },
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "semi_trailer_livery.png": [
+   2048,
+   2048
+  ]
+ },
+ "materials": [
+  "lambert1",
+  "lambert2",
+  "semi_trailer_livery"
+ ],
+ "surfaces": 7,
+ "file": "/home/claude/agents/vehicles/out/semi_trailer.glb",
+ "file_mb": 6.32
+}

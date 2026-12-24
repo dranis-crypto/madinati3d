@@ -1,0 +1,131 @@
+{
+  "_doc": "Bus driver (سائق حافلة) main job, approved by the owner 2026-12-23. City lines from the bus terminal through the districts, timetable punctuality, passenger comfort, school line, articulated bus, countryside line. Office + NPC dispatcher at the bus terminal. Godot WORLD coords; y = 0.0 = snap; every stop is calibrate (kerb point next to the listed POI). Module: bus_job.gd (reuses taxi comfort + route code). Spec: systems/JOBS_SPEC.md section 13.",
+  "version": 1,
+  "job": "bus_driver",
+  "module": "bus_job.gd",
+  "depends_on": ["jobs_common.json", "taxi comfort rules (taxi.json comfort)", "bus stop props placed by level-designer", "bus models (standard, articulated, school, coach)"],
+  "job_def": {
+    "name_ar": "سائق حافلة",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["bus_terminal"],
+    "licence": {"fee": 0, "fee_key": "fees.licence.bus_driver", "label_ar": "مكتب محطة الحافلات", "pos": [93.0, 0.0, 224.1], "r": 3.0, "via_npc": true,
+      "requirements": [{"id": "driving_licence", "text_ar": "رخصة السياقة", "enforced": false, "note": "bus licence (D) can gate later"}]},
+    "duty_point": {"label_ar": "مكتب محطة الحافلات - المناوبة", "pos": [93.0, 0.0, 224.1], "r": 3.0, "duty_here": true, "via_npc": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "سائق حافلة متربص", "name_f_ar": "سائقة حافلة متربصة", "salary": 300, "xp": 0, "auto": true, "unlocks_ar": ["الحافلة العادية", "الخط 1 القصير (6 محطات)"], "uniform": {"model": ""}},
+      {"id": "driver", "name_ar": "سائق حافلة", "name_f_ar": "سائقة حافلة", "salary": 330, "xp": 60, "auto": true, "unlocks_ar": ["الخط 1 كاملاً", "الخط 2 (مايفير - سوهو)"], "uniform": {"model": ""}},
+      {"id": "city_driver", "name_ar": "سائق خطوط المدينة", "name_f_ar": "سائقة خطوط المدينة", "salary": 360, "xp": 180, "auto": true, "unlocks_ar": ["الخط 3 (مونمارتر - بروكلين)", "الخط 4 (دوكلاندز)"], "uniform": {"model": ""}},
+      {"id": "school_driver", "name_ar": "سائق النقل المدرسي", "name_f_ar": "سائقة النقل المدرسي", "salary": 400, "xp": 350, "auto": true, "req_stats": {"runs": 15}, "unlocks_ar": ["الحافلة المدرسية (المدارس الخمس)", "راحة أشد ومكافأة أعلى"], "uniform": {"model": ""}},
+      {"id": "articulated_driver", "name_ar": "سائق حافلة مفصلية", "name_f_ar": "سائقة حافلة مفصلية", "salary": 440, "xp": 550, "auto": true, "unlocks_ar": ["الحافلة المفصلية (ركاب أكثر)", "الخط 1 السريع"], "uniform": {"model": ""}},
+      {"id": "senior_driver", "name_ar": "سائق حافلة أول", "name_f_ar": "سائقة حافلة أولى", "salary": 480, "xp": 790, "auto": true, "req_stats": {"avg_punct_x100": 85}, "unlocks_ar": ["خطوط الليل (عند إضافة الليل والنهار)", "مكافأة دقة المواعيد +10%"], "uniform": {"model": ""}},
+      {"id": "intercity_driver", "name_ar": "سائق الخط الريفي", "name_f_ar": "سائقة الخط الريفي", "salary": 520, "xp": 1055, "auto": true, "req_stats": {"runs": 80}, "unlocks_ar": ["حافلة الخط الريفي", "الخط 5: المحطة - ساحة التجارة - المزارع - المنجم عبر E6"], "uniform": {"model": ""}},
+      {"id": "instructor", "name_ar": "مدرّب سائقي الحافلات", "name_f_ar": "مدرّبة سائقي الحافلات", "salary": 570, "xp": 1350, "auto": true, "unlocks_ar": ["مرافقة متربص (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "line_inspector", "name_ar": "مراقب الخطوط", "name_f_ar": "مراقبة الخطوط", "salary": 620, "xp": 1670, "auto": true, "unlocks_ar": ["مراقبة مواعيد السائقين (لعب جماعي)", "سيارة المراقبة"], "uniform": {"model": ""}},
+      {"id": "terminal_manager", "name_ar": "مدير محطة الحافلات", "name_f_ar": "مديرة محطة الحافلات", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true, "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {"bus_standard": "trainee", "line_2": "driver", "lines_3_4": "city_driver", "school_bus": "school_driver", "bus_articulated": "articulated_driver", "night_lines": "senior_driver", "coach": "intercity_driver", "mentor": "instructor", "inspect": "line_inspector", "hire": "terminal_manager", "fire": "terminal_manager"},
+    "duty_perms": ["bus_standard", "school_bus", "bus_articulated", "coach", "inspect"],
+    "vehicles": {
+      "bus_standard": {"name_ar": "حافلة المدينة", "min_rank": "trainee", "duty": true, "capacity": 40, "v_cap_mps": 18},
+      "school_bus": {"name_ar": "حافلة مدرسية صفراء", "min_rank": "school_driver", "duty": true, "capacity": 30, "v_cap_mps": 16},
+      "bus_articulated": {"name_ar": "حافلة مفصلية", "min_rank": "articulated_driver", "duty": true, "capacity": 70, "v_cap_mps": 17},
+      "coach": {"name_ar": "حافلة الخط الريفي", "min_rank": "intercity_driver", "duty": true, "capacity": 45, "v_cap_mps": 25},
+      "inspector_car": {"name_ar": "سيارة مراقبة الخطوط", "min_rank": "line_inspector", "duty": true}
+    },
+    "uniform_direction": "light blue shirt, dark trousers, company badge (generic)"
+  },
+  "npc": {
+    "id": "npc_bus_dispatcher",
+    "name_ar": "سي مراد",
+    "role_ar": "مراقب الحركة في المحطة",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مكتب محطة الحافلات", "map_icon": "bus_terminal", "building": "design/buildings.json type=bus_terminal (93, 224)"},
+    "pos": [96.0, 0.0, 228.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "مرحبا! تحب تخدم سائق حافلة؟ هات رخصة السياقة ونبداو.",
+      "licence_given": "مبروك، راك سائق حافلة متربص. ابدأ المناوبة وأنا نعطيك خطك.",
+      "greet_off_duty": "ابدأ المناوبة أولاً، الحافلات راهي تستنى.",
+      "greet_on_duty": "واش، جاهز؟ هذي الخطوط المتاحة اليوم.",
+      "mission_accept": "الحافلة في الرصيف رقم %s. احترم المواعيد وسوق بالراحة.",
+      "mission_none": "ما كاش خط متاح لرتبتك دروك، ارجع بعد شوية.",
+      "busy": "كمّل الخط اللي عندك قبل.",
+      "report_ok": "خدمة نقية! الركاب راضين. هذي مكافأة الخط.",
+      "report_late": "وصلت متأخر بزاف، الركاب تقلقوا. المكافأة ناقصة.",
+      "report_fail": "الحافلة ما رجعتش سالمة، ما كاش مكافأة هذه المرة.",
+      "refuse_rank": "هذا الخط يحتاج رتبة أعلى.",
+      "promotion": "تستاهل الترقية، راك %s دروك."
+    },
+    "missions": [
+      {"id": "run_l1_short", "title_ar": "الخط 1 القصير", "desc_ar": "المحطة - المستشفى - الساحة - المحطة · 6 محطات", "min_rank": "trainee", "line": "L1S", "vehicle": "bus_standard"},
+      {"id": "run_l1", "title_ar": "الخط 1: ميدتاون - مانهاتن", "desc_ar": "10 محطات", "min_rank": "driver", "line": "L1", "vehicle": "bus_standard"},
+      {"id": "run_l2", "title_ar": "الخط 2: مايفير - سوهو", "desc_ar": "8 محطات", "min_rank": "driver", "line": "L2", "vehicle": "bus_standard"},
+      {"id": "run_l3", "title_ar": "الخط 3: مونمارتر - بروكلين", "desc_ar": "8 محطات", "min_rank": "city_driver", "line": "L3", "vehicle": "bus_standard"},
+      {"id": "run_l4", "title_ar": "الخط 4: دوكلاندز", "desc_ar": "8 محطات (الميناء والمصنع)", "min_rank": "city_driver", "line": "L4", "vehicle": "bus_standard"},
+      {"id": "run_school", "title_ar": "النقل المدرسي", "desc_ar": "المدارس الخمس · تلاميذ: سياقة هادئة", "min_rank": "school_driver", "line": "LS", "vehicle": "school_bus"},
+      {"id": "run_l1_art", "title_ar": "الخط 1 بالحافلة المفصلية", "desc_ar": "ركاب أكثر، أجر أكثر", "min_rank": "articulated_driver", "line": "L1", "vehicle": "bus_articulated"},
+      {"id": "run_l5", "title_ar": "الخط 5: الخط الريفي", "desc_ar": "المحطة - ساحة التجارة - المزارع - المنجم عبر E6", "min_rank": "intercity_driver", "line": "L5", "vehicle": "coach"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each stop pays when served. The line bonus is paid only when the bus is parked back in a terminal bay and the player reports to the NPC within report_window_s after the last stop.", "report_window_s": 600.0}
+  },
+  "activity": {
+    "bays": [{"id": "bay_1", "pos": [80.0, 0.0, 235.0]}, {"id": "bay_2", "pos": [86.0, 0.0, 238.0]}, {"id": "bay_3", "pos": [92.0, 0.0, 241.0]}],
+    "bay_r": 6.0,
+    "lines": {
+      "L1S": {"name_ar": "الخط 1 القصير", "stops": ["s_terminal", "s_plaza", "s_hospital", "s_firestation", "s_plaza_b", "s_terminal"]},
+      "L1": {"name_ar": "ميدتاون - مانهاتن", "stops": ["s_terminal", "s_hospital", "s_station", "s_police", "s_bank", "s_post", "s_cityhall", "s_shop_oslo", "s_plaza", "s_terminal"]},
+      "L2": {"name_ar": "مايفير - سوهو", "stops": ["s_terminal", "s_taxi", "s_shop_ghent", "s_shop_bilbao", "s_cinema", "s_shop_riga", "s_shop_porto", "s_terminal"]},
+      "L3": {"name_ar": "مونمارتر - بروكلين", "stops": ["s_terminal", "s_shop_kyoto", "s_mosque_m1", "s_fuel_malaga", "s_brooklyn_1", "s_brooklyn_2", "s_montmartre_school", "s_terminal"]},
+      "L4": {"name_ar": "دوكلاندز", "stops": ["s_terminal", "s_mechanic", "s_shop_milano", "s_trade_yard", "s_factory", "s_fish_market", "s_port", "s_terminal"]},
+      "LS": {"name_ar": "النقل المدرسي", "stops_from": "design/buildings.json type=school (5) kerb points, ordered by nearest neighbour from the terminal, then back"},
+      "L5": {"name_ar": "الخط الريفي", "stops": ["s_terminal", "s_trade_yard", "s_farm_office", "s_logging_camp", "s_mine_office", "s_trade_yard", "s_terminal"]}
+    },
+    "stops": {
+      "s_terminal": [93.0, 0.0, 236.0], "s_plaza": [60.0, 0.0, 120.0], "s_plaza_b": [40.0, 0.0, 150.0], "s_hospital": [22.0, 0.0, -101.0],
+      "s_firestation": [118.0, 0.0, 175.0], "s_station": "pos_from design/buildings.json type=central_station",
+      "s_police": [-160.0, 0.0, -630.0], "s_bank": [-356.0, 0.0, -560.0], "s_post": [-506.0, 0.0, -525.0], "s_cityhall": [-611.0, 0.0, 15.0], "s_shop_oslo": [22.0, 0.0, -570.0],
+      "s_taxi": [-74.0, 0.0, 505.0], "s_shop_ghent": [89.0, 0.0, 655.0], "s_shop_bilbao": [-10.0, 0.0, 912.0], "s_cinema": [60.0, 0.0, 1185.0], "s_shop_riga": [-312.0, 0.0, 1135.0], "s_shop_porto": [-58.0, 0.0, 475.0],
+      "s_shop_kyoto": [213.0, 0.0, 18.0], "s_mosque_m1": [260.0, 0.0, -85.0], "s_fuel_malaga": [-245.0, 0.0, 15.0], "s_brooklyn_1": "pos_from level-designer (Brooklyn avenue)", "s_brooklyn_2": "pos_from level-designer (Brooklyn avenue)", "s_montmartre_school": "pos_from design/buildings.json nearest school in Montmartre",
+      "s_mechanic": [1025.0, 0.0, 8.0], "s_shop_milano": [1083.0, 0.0, -128.0], "s_trade_yard": [1530.0, 0.0, 125.0], "s_factory": [1424.0, 0.0, 255.0], "s_fish_market": [900.0, 0.0, 785.0], "s_port": [1442.0, 0.0, 1180.0],
+      "s_farm_office": [2140.0, 0.0, 580.0], "s_logging_camp": [2080.0, 0.0, -600.0], "s_mine_office": [2820.0, 0.0, -40.0]
+    },
+    "stop_rules": {"stop_radius_m": 10.0, "stop_max_speed_mps": 0.5, "doors_button": true, "board_s_per_pax": 0.6, "dwell_max_s": 8.0, "skip_rule": "driving past a stop with waiting passengers (within 30 m, speed > 3 m/s) = stop missed: pays 0 and -10 comfort"},
+    "passengers": {"waiting_formula": "pax_wait(stop) = rand_int(0, 4) + (stop is POI hub ? 2 : 0), capped by free seats", "alight_rule": "each passenger aboard has a destination stop drawn uniformly from the remaining stops"},
+    "timetable": {
+      "t_sched_formula": "t_sched(i) = t_start + sum_{k<i} (leg_m(k) * 1.3 / avg_mps + dwell_s)",
+      "avg_mps": 9.0, "dwell_s": 15.0, "coach_avg_mps": 15.0,
+      "on_time_window_s": 30.0,
+      "late_formula": "late_s(i) = max(0, t_arrive(i) - t_sched(i) - on_time_window_s)",
+      "early_rule": "leaving a stop before t_sched(i) - on_time_window_s: the stop's boarding count is halved (people miss the bus)",
+      "punct_mult_formula": "punct_mult = clamp(1 - 0.005 * mean(late_s), 0.5, 1)"
+    },
+    "comfort": {"from": "taxi.json activity.comfort", "school_penalty_mult": 1.5, "start": 100.0},
+    "pay": {
+      "stop_formula": "pay_stop = round((stop_pay + pax_pay * (boarded + alighted)) * rank_mult(r))",
+      "line_bonus_formula": "bonus = round(line_bonus(line) * punct_mult * comfort_mult * (articulated ? 1.3 : 1))",
+      "comfort_mult_formula": "comfort_mult = comfort >= 50 ? 1 : 0.5 + comfort / 100"
+    },
+    "rate_limits": {"accept_run_per_min": 2, "doors_per_min": 12}
+  },
+  "economy_fallback": {
+    "salaries": {"bus_driver": {"trainee": 300, "driver": 330, "city_driver": 360, "school_driver": 400, "articulated_driver": 440, "senior_driver": 480, "intercity_driver": 520, "instructor": 570, "line_inspector": 620, "terminal_manager": 700}},
+    "activities": {"bus_driver": {
+      "stop": {"stop_pay": 30, "pax_pay": 8, "xp": 2},
+      "line_bonus": {"L1S": 250, "L1": 450, "L2": 400, "L3": 400, "L4": 450, "LS": 550, "L5": 800, "xp": 15}
+    }},
+    "fees": {"licence": {"bus_driver": 0}}
+  },
+  "server_checks": [
+    "BUS-S1 run accepted only through the NPC (player within talk_radius_m), rank allows the line, on duty, no other run.",
+    "BUS-S2 stops must be served in order; a stop counts only with the bus inside stop_radius_m and speed <= 0.5 m/s with doors open.",
+    "BUS-S3 passengers are simulated by the server (counts, destinations); the client only animates them.",
+    "BUS-S4 min time between stops = leg_m / v_cap_mps(vehicle) (SC8); comfort from the server snapshot.",
+    "BUS-S5 line bonus once per run, only at the NPC with the bus parked in a bay within report_window_s."
+  ],
+  "_notes": {"calibrate": "Every stop is a placeholder kerb point near the named POI; level-designer places bus stop shelters and the exact kerb points.", "night_lines": "Disabled until a day/night cycle exists."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions are calibrate."}
+}

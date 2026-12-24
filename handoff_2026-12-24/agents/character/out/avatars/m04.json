@@ -1,0 +1,11 @@
+{
+ "name": "Male_Adult_04",
+ "sole_z": -0.0007,
+ "body_rough_mean": 0.741,
+ "head_rough_mean": 0.721,
+ "tris": 8684,
+ "height": 1.869,
+ "hip_h": 0.8959,
+ "leg": 0.7957,
+ "bones": 81
+}

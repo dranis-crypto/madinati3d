@@ -1,0 +1,1340 @@
+{
+ "_logan": {
+  "column_hits": [
+   1.491,
+   1.436,
+   0.939,
+   0.703,
+   0.311,
+   0.221
+  ],
+  "cushion_y": 0.703,
+  "roof_inner_y": 1.436,
+  "side_x": 0.794,
+  "root_to_cushion": -0.733,
+  "door_out": 0.286,
+  "x_ratio": 0.466,
+  "wheel_minus_seat": [
+   0.0,
+   1.01,
+   0.45
+  ]
+ },
+ "ambulance": {
+  "class": "van",
+  "seat": [
+   0.631,
+   0.515,
+   1.712
+  ],
+  "door": [
+   1.547,
+   0.0,
+   1.712
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.631,
+   1.525,
+   2.162
+  ],
+  "wheel_tilt_deg": 35.0,
+  "wheel_radius": 0.21,
+  "cushion_y": 1.248,
+  "roof_inner_y": 2.148,
+  "body_halfwidth": 1.179,
+  "source": "inner roof - 0.90 m (van headroom)",
+  "column_hits": [
+   2.186,
+   2.148,
+   2.094,
+   1.42,
+   1.401,
+   0.904,
+   0.642,
+   0.388
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "rescue_van": {
+  "class": "van",
+  "seat": [
+   0.631,
+   0.515,
+   1.712
+  ],
+  "door": [
+   1.547,
+   0.0,
+   1.712
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.631,
+   1.525,
+   2.162
+  ],
+  "wheel_tilt_deg": 35.0,
+  "wheel_radius": 0.21,
+  "cushion_y": 1.248,
+  "roof_inner_y": 2.148,
+  "body_halfwidth": 1.179,
+  "source": "inner roof - 0.90 m (van headroom)",
+  "column_hits": [
+   2.186,
+   2.148,
+   2.094,
+   1.42,
+   1.401,
+   0.904,
+   0.642,
+   0.388
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "police": {
+  "class": "car",
+  "seat": [
+   0.401,
+   -0.113,
+   -0.064
+  ],
+  "door": [
+   1.147,
+   0.0,
+   -0.064
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.401,
+   0.897,
+   0.386
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.62,
+  "roof_inner_y": 1.353,
+  "body_halfwidth": 0.861,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.41,
+   1.353,
+   0.974,
+   0.216,
+   0.197
+  ]
+ },
+ "fire_truck": {
+  "class": "truck",
+  "seat": [
+   0.521,
+   0.719,
+   2.108
+  ],
+  "door": [
+   1.39,
+   0.0,
+   2.108
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.521,
+   1.669,
+   2.528
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.452,
+  "roof_inner_y": 2.138,
+  "body_halfwidth": 0.973,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.253,
+   2.138,
+   1.452,
+   1.058,
+   0.274
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "army_truck": {
+  "class": "truck",
+  "seat": [
+   0.701,
+   0.788,
+   2.183
+  ],
+  "door": [
+   1.594,
+   0.0,
+   2.183
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.701,
+   1.738,
+   2.603
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.521,
+  "roof_inner_y": 2.902,
+  "body_halfwidth": 1.308,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.902,
+   1.521,
+   0.891,
+   0.581,
+   0.384
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "army_jeep": {
+  "class": "car",
+  "seat": [
+   0.412,
+   0.217,
+   -0.069
+  ],
+  "door": [
+   1.171,
+   0.0,
+   -0.069
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.412,
+   1.227,
+   0.381
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.95,
+  "roof_inner_y": 1.922,
+  "body_halfwidth": 0.885,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.922,
+   0.446
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "press_van": {
+  "class": "car",
+  "seat": [
+   0.389,
+   0.164,
+   -0.096
+  ],
+  "door": [
+   1.121,
+   0.0,
+   -0.096
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.389,
+   1.174,
+   0.354
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.897,
+  "roof_inner_y": 1.63,
+  "body_halfwidth": 0.836,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.737,
+   1.63,
+   1.151,
+   0.218
+  ]
+ },
+ "taxi": {
+  "class": "car",
+  "seat": [
+   0.398,
+   -0.041,
+   -0.086
+  ],
+  "door": [
+   1.14,
+   0.0,
+   -0.086
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.398,
+   0.969,
+   0.364
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.692,
+  "roof_inner_y": 1.425,
+  "body_halfwidth": 0.854,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.425,
+   0.229
+  ]
+ },
+ "bus": {
+  "class": "bus",
+  "seat": [
+   0.69,
+   0.217,
+   4.85
+  ],
+  "door": [
+   1.599,
+   0.0,
+   4.85
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.69,
+   1.167,
+   5.27
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 0.95,
+  "roof_inner_y": 2.743,
+  "body_halfwidth": 1.288,
+  "source": "typical low-floor bus driver cushion",
+  "column_hits": [
+   2.851,
+   2.743,
+   0.851,
+   0.788,
+   0.465,
+   0.316
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "garbage_truck": {
+  "class": "truck",
+  "seat": [
+   0.702,
+   0.431,
+   2.253
+  ],
+  "door": [
+   1.596,
+   0.0,
+   2.253
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.702,
+   1.381,
+   2.673
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.164,
+  "roof_inner_y": 2.741,
+  "body_halfwidth": 1.31,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.741,
+   2.584,
+   1.164,
+   1.155,
+   1.058,
+   0.586,
+   0.401
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "garbage_truck_xl": {
+  "class": "truck",
+  "seat": [
+   0.706,
+   0.521,
+   2.501
+  ],
+  "door": [
+   1.603,
+   0.0,
+   2.501
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.706,
+   1.471,
+   2.921
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.254,
+  "roof_inner_y": 2.707,
+  "body_halfwidth": 1.317,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.707,
+   1.254,
+   1.121,
+   1.019,
+   1.009,
+   0.564,
+   0.387
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "delivery_scooter": {
+  "class": "bike",
+  "seat": [
+   0.0,
+   0.084,
+   -0.268
+  ],
+  "saddle_y": 0.817,
+  "door": [
+   0.62,
+   0.0,
+   -0.268
+  ],
+  "pedal": [
+   0.0,
+   0.28,
+   0.35
+  ],
+  "wheel_centre": null,
+  "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip"
+ },
+ "courier_van": {
+  "class": "van",
+  "seat": [
+   0.465,
+   0.214,
+   0.643
+  ],
+  "door": [
+   1.212,
+   0.0,
+   0.643
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.465,
+   1.224,
+   1.093
+  ],
+  "wheel_tilt_deg": 35.0,
+  "wheel_radius": 0.21,
+  "cushion_y": 0.947,
+  "roof_inner_y": 1.847,
+  "body_halfwidth": 0.915,
+  "source": "inner roof - 0.90 m (van headroom)",
+  "column_hits": [
+   1.927,
+   1.847,
+   1.451,
+   1.246,
+   0.365
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "cargo_truck": {
+  "class": "truck",
+  "seat": [
+   0.67,
+   0.496,
+   2.486
+  ],
+  "door": [
+   1.536,
+   0.0,
+   2.486
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.67,
+   1.446,
+   2.906
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.229,
+  "roof_inner_y": 2.54,
+  "body_halfwidth": 1.25,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.54,
+   1.229,
+   1.03,
+   1.002,
+   0.53,
+   0.37
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "semi_tractor": {
+  "class": "truck",
+  "seat": [
+   0.614,
+   0.867,
+   1.773
+  ],
+  "door": [
+   1.456,
+   0.0,
+   1.773
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.614,
+   1.817,
+   2.193
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.6,
+  "roof_inner_y": 3.828,
+  "body_halfwidth": 1.145,
+  "source": "typical cab-over cushion height (hollow cab)",
+  "column_hits": [
+   3.828,
+   0.384
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "tow_truck": {
+  "class": "truck",
+  "seat": [
+   0.525,
+   0.708,
+   2.305
+  ],
+  "door": [
+   1.295,
+   0.0,
+   2.305
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.525,
+   1.658,
+   2.725
+  ],
+  "wheel_tilt_deg": 50.0,
+  "wheel_radius": 0.24,
+  "cushion_y": 1.441,
+  "roof_inner_y": 2.296,
+  "body_halfwidth": 0.98,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   2.36,
+   2.296,
+   2.279,
+   2.253,
+   2.093,
+   1.792,
+   1.653,
+   1.441
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "service_pickup": {
+  "class": "car",
+  "seat": [
+   0.426,
+   0.217,
+   0.12
+  ],
+  "door": [
+   1.248,
+   0.0,
+   0.12
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.426,
+   1.227,
+   0.57
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.95,
+  "roof_inner_y": 1.928,
+  "body_halfwidth": 0.914,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.948,
+   1.928,
+   1.857,
+   1.843,
+   1.817,
+   1.751,
+   1.491,
+   1.248
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "utility_platform": {
+  "class": "car",
+  "seat": [
+   0.396,
+   0.217,
+   0.464
+  ],
+  "door": [
+   1.203,
+   0.0,
+   0.464
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.396,
+   1.227,
+   0.914
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.95,
+  "roof_inner_y": 1.695,
+  "body_halfwidth": 0.851,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.695,
+   0.354
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "civ_bukhanka": {
+  "class": "van",
+  "seat": [
+   0.419,
+   0.263,
+   1.008
+  ],
+  "door": [
+   1.35,
+   0.0,
+   1.008
+  ],
+  "pedal": [
+   0.0,
+   0.3,
+   0.52
+  ],
+  "wheel_centre": [
+   0.419,
+   1.273,
+   1.458
+  ],
+  "wheel_tilt_deg": 35.0,
+  "wheel_radius": 0.21,
+  "cushion_y": 0.996,
+  "roof_inner_y": 1.851,
+  "body_halfwidth": 0.869,
+  "source": "seat surface in the ray column",
+  "column_hits": [
+   1.86,
+   1.851,
+   0.996,
+   0.438,
+   0.399,
+   0.29,
+   0.0
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "civ_504_break": {
+  "class": "car",
+  "seat": [
+   0.401,
+   0.041,
+   0.079
+  ],
+  "door": [
+   1.147,
+   0.0,
+   0.079
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.401,
+   1.051,
+   0.529
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.774,
+  "roof_inner_y": 1.507,
+  "body_halfwidth": 0.861,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.507,
+   1.128,
+   0.919,
+   0.531,
+   0.394
+  ]
+ },
+ "civ_404_pickup": {
+  "class": "car",
+  "seat": [
+   0.352,
+   -0.063,
+   -0.075
+  ],
+  "door": [
+   1.041,
+   0.0,
+   -0.075
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.352,
+   0.947,
+   0.375
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.67,
+  "roof_inner_y": 1.403,
+  "body_halfwidth": 0.755,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.403,
+   0.458
+  ]
+ },
+ "civ_compact": {
+  "class": "car",
+  "seat": [
+   0.293,
+   -0.238,
+   -0.319
+  ],
+  "door": [
+   0.957,
+   0.0,
+   -0.319
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.293,
+   0.772,
+   0.131
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.495,
+  "roof_inner_y": 1.228,
+  "body_halfwidth": 0.629,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.307,
+   1.228,
+   0.875,
+   0.185
+  ]
+ },
+ "civ_hatchback": {
+  "class": "car",
+  "seat": [
+   0.355,
+   -0.219,
+   -0.178
+  ],
+  "door": [
+   1.048,
+   0.0,
+   -0.178
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.355,
+   0.791,
+   0.272
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.514,
+  "roof_inner_y": 1.247,
+  "body_halfwidth": 0.762,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.322,
+   1.247,
+   0.916,
+   0.214
+  ]
+ },
+ "civ_sedan": {
+  "class": "car",
+  "seat": [
+   0.371,
+   -0.207,
+   -0.137
+  ],
+  "door": [
+   1.104,
+   0.0,
+   -0.137
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.371,
+   0.803,
+   0.313
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.526,
+  "roof_inner_y": 1.259,
+  "body_halfwidth": 0.797,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.326,
+   1.259,
+   0.904,
+   0.186
+  ]
+ },
+ "civ_wagon": {
+  "class": "car",
+  "seat": [
+   0.373,
+   -0.202,
+   -0.128
+  ],
+  "door": [
+   1.108,
+   0.0,
+   -0.128
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.373,
+   0.808,
+   0.322
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.531,
+  "roof_inner_y": 1.264,
+  "body_halfwidth": 0.802,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.33,
+   1.264,
+   0.905,
+   0.185
+  ]
+ },
+ "civ_punto": {
+  "class": "car",
+  "seat": [
+   0.356,
+   -0.092,
+   -0.256
+  ],
+  "door": [
+   1.097,
+   0.0,
+   -0.256
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.356,
+   0.918,
+   0.194
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.641,
+  "roof_inner_y": 1.374,
+  "body_halfwidth": 0.764,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.387,
+   1.374,
+   0.888,
+   0.304,
+   0.242,
+   0.142
+  ]
+ },
+ "civ_suv": {
+  "class": "car",
+  "seat": [
+   0.379,
+   0.154,
+   -0.086
+  ],
+  "door": [
+   1.16,
+   0.0,
+   -0.086
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.379,
+   1.164,
+   0.364
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.887,
+  "roof_inner_y": 1.62,
+  "body_halfwidth": 0.815,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.678,
+   1.62,
+   1.151,
+   0.282
+  ]
+ },
+ "civ_offroad": {
+  "class": "car",
+  "seat": [
+   0.348,
+   0.021,
+   -0.072
+  ],
+  "door": [
+   1.112,
+   0.0,
+   -0.072
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.348,
+   1.031,
+   0.378
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.754,
+  "roof_inner_y": 1.487,
+  "body_halfwidth": 0.747,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.566,
+   1.487,
+   1.092,
+   0.372
+  ]
+ },
+ "civ_pickup": {
+  "class": "car",
+  "seat": [
+   0.379,
+   0.155,
+   0.133
+  ],
+  "door": [
+   1.16,
+   0.0,
+   0.133
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.379,
+   1.165,
+   0.583
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.888,
+  "roof_inner_y": 1.621,
+  "body_halfwidth": 0.814,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.68,
+   1.621,
+   1.364,
+   1.26,
+   1.152,
+   0.282
+  ]
+ },
+ "civ_l200": {
+  "class": "car",
+  "seat": [
+   0.4,
+   0.183,
+   0.192
+  ],
+  "door": [
+   1.146,
+   0.0,
+   0.192
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.4,
+   1.193,
+   0.642
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.916,
+  "roof_inner_y": 1.649,
+  "body_halfwidth": 0.859,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.681,
+   1.649,
+   1.212,
+   0.842,
+   0.479,
+   0.404
+  ],
+  "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better"
+ },
+ "civ_evoque": {
+  "class": "car",
+  "seat": [
+   0.441,
+   0.162,
+   -0.234
+  ],
+  "door": [
+   1.232,
+   0.0,
+   -0.234
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.441,
+   1.172,
+   0.216
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.895,
+  "roof_inner_y": 1.628,
+  "body_halfwidth": 0.946,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.64,
+   1.628,
+   0.337
+  ]
+ },
+ "moto_cb750": {
+  "class": "bike",
+  "seat": [
+   0.0,
+   0.144,
+   -0.357
+  ],
+  "saddle_y": 0.877,
+  "door": [
+   0.62,
+   0.0,
+   -0.357
+  ],
+  "pedal": [
+   0.0,
+   0.28,
+   0.35
+  ],
+  "wheel_centre": null,
+  "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip"
+ },
+ "civ_coupe": {
+  "class": "car",
+  "seat": [
+   0.366,
+   -0.223,
+   -0.15
+  ],
+  "door": [
+   1.079,
+   0.0,
+   -0.15
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.366,
+   0.787,
+   0.3
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.51,
+  "roof_inner_y": 1.243,
+  "body_halfwidth": 0.785,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.267,
+   1.243,
+   0.814,
+   0.176
+  ]
+ },
+ "civ_930": {
+  "class": "car",
+  "seat": [
+   0.365,
+   -0.203,
+   -0.066
+  ],
+  "door": [
+   1.069,
+   0.0,
+   -0.066
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.365,
+   0.807,
+   0.384
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.53,
+  "roof_inner_y": 1.263,
+  "body_halfwidth": 0.783,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.263,
+   0.769,
+   0.177
+  ]
+ },
+ "civ_r34": {
+  "class": "car",
+  "seat": [
+   0.387,
+   -0.144,
+   -0.102
+  ],
+  "door": [
+   1.117,
+   0.0,
+   -0.102
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.387,
+   0.866,
+   0.348
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.589,
+  "roof_inner_y": 1.322,
+  "body_halfwidth": 0.831,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   1.322,
+   0.155
+  ]
+ },
+ "civ_sport": {
+  "class": "car",
+  "seat": [
+   0.392,
+   -0.483,
+   -0.261
+  ],
+  "door": [
+   1.127,
+   0.0,
+   -0.261
+  ],
+  "pedal": [
+   0.0,
+   0.4,
+   0.62
+  ],
+  "wheel_centre": [
+   0.392,
+   0.527,
+   0.189
+  ],
+  "wheel_tilt_deg": 24.0,
+  "wheel_radius": 0.185,
+  "cushion_y": 0.25,
+  "roof_inner_y": 0.912,
+  "body_halfwidth": 0.841,
+  "source": "inner roof - Logan headroom (max 0.95)",
+  "column_hits": [
+   0.95,
+   0.912,
+   0.66,
+   0.496,
+   0.102
+  ]
+ },
+ "moto_z1000": {
+  "class": "bike",
+  "seat": [
+   0.0,
+   0.039,
+   -0.137
+  ],
+  "saddle_y": 0.772,
+  "door": [
+   0.62,
+   0.0,
+   -0.137
+  ],
+  "pedal": [
+   0.0,
+   0.28,
+   0.35
+  ],
+  "wheel_centre": null,
+  "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip"
+ },
+ "moto_nr750": {
+  "class": "bike",
+  "seat": [
+   0.0,
+   0.035,
+   -0.285
+  ],
+  "saddle_y": 0.768,
+  "door": [
+   0.62,
+   0.0,
+   -0.285
+  ],
+  "pedal": [
+   0.0,
+   0.28,
+   0.35
+  ],
+  "wheel_centre": null,
+  "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip"
+ }
+}

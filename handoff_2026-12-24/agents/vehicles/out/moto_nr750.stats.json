@@ -1,0 +1,181 @@
+{
+ "id": "moto_nr750",
+ "warnings": [],
+ "wheels": {
+  "Wheel_R": {
+   "pos_godot": [
+    -0.08,
+    0.319,
+    -0.666
+   ],
+   "radius": 0.312
+  },
+  "Wheel_F": {
+   "pos_godot": [
+    -0.078,
+    0.289,
+    0.736
+   ],
+   "radius": 0.283
+  }
+ },
+ "tris_source": 52280,
+ "tris": {
+  "Body": 6241,
+  "Glass": 1260,
+  "Wheel_F": 1244,
+  "Wheel_R": 955
+ },
+ "tris_total": 9700,
+ "dims_m": {
+  "width_x": 0.848,
+  "length": 2.052,
+  "height": 1.099
+ },
+ "markers_godot": {},
+ "erased": [
+  {
+   "how": "tex_paint",
+   "img": "Image_9",
+   "rects": 12
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_10",
+   "rects": 12
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_11",
+   "rects": 12
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_10": [
+   1024,
+   1024
+  ],
+  "Image_11": [
+   1024,
+   1024
+  ],
+  "Image_12": [
+   256,
+   256
+  ],
+  "Image_13": [
+   256,
+   256
+  ],
+  "Image_14": [
+   1024,
+   1024
+  ],
+  "Image_15": [
+   1024,
+   1024
+  ],
+  "Image_16": [
+   1024,
+   1024
+  ],
+  "Image_17": [
+   1024,
+   1024
+  ],
+  "Image_18": [
+   1024,
+   1024
+  ],
+  "Image_19": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_20": [
+   1024,
+   1024
+  ],
+  "Image_21": [
+   1024,
+   1024
+  ],
+  "Image_22": [
+   1024,
+   1024
+  ],
+  "Image_23": [
+   1024,
+   1024
+  ],
+  "Image_24": [
+   1024,
+   1024
+  ],
+  "Image_25": [
+   1024,
+   1024
+  ],
+  "Image_26": [
+   1024,
+   1024
+  ],
+  "Image_27": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "Image_6": [
+   1024,
+   1024
+  ],
+  "Image_7": [
+   1024,
+   1024
+  ],
+  "Image_8": [
+   1024,
+   1024
+  ],
+  "Image_9": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "Bike",
+  "Chain",
+  "Exhaust",
+  "Glass",
+  "Grips",
+  "Mirrors",
+  "Tyre",
+  "brake",
+  "material"
+ ],
+ "surfaces": 14,
+ "file": "/home/claude/agents/vehicles/out/moto_nr750.glb",
+ "file_mb": 17.57
+}

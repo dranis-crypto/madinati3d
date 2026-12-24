@@ -1,0 +1,246 @@
+{
+ "id": "civ_930",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.714,
+    0.323,
+    1.225
+   ],
+   "radius": 0.318
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.732,
+    0.321,
+    -1.054
+   ],
+   "radius": 0.318
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.726,
+    0.322,
+    -1.052
+   ],
+   "radius": 0.318
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.715,
+    0.323,
+    1.223
+   ],
+   "radius": 0.318
+  }
+ },
+ "tris_source": 61218,
+ "tris": {
+  "Body": 18749,
+  "Wheel_FL": 1375,
+  "Wheel_FR": 1375,
+  "Wheel_RL": 1375,
+  "Wheel_RR": 1375
+ },
+ "tris_total": 24249,
+ "dims_m": {
+  "width_x": 1.764,
+  "length": 4.289,
+  "height": 1.286
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.37,
+   0.42,
+   0.174
+  ],
+  "DoorHinge_FL": [
+   0.882,
+   0.72,
+   0.724
+  ]
+ },
+ "erased": [
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.103,
+    0.534
+   ],
+   "r_px": 24.2
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.165,
+    0.537
+   ],
+   "r_px": 25.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.226,
+    0.54
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.285,
+    0.542
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.344,
+    0.543
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.401,
+    0.545
+   ],
+   "r_px": 24.7
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.458,
+    0.547
+   ],
+   "r_px": 24.7
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.514,
+    0.548
+   ],
+   "r_px": 24.7
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.571,
+    0.546
+   ],
+   "r_px": 24.7
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.627,
+    0.544
+   ],
+   "r_px": 24.7
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.686,
+    0.542
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.745,
+    0.541
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.804,
+    0.539
+   ],
+   "r_px": 24.9
+  },
+  {
+   "how": "paint",
+   "obj": "Body",
+   "img": "Image_2",
+   "uv": [
+    0.868,
+    0.535
+   ],
+   "r_px": 24.0
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   512,
+   512
+  ],
+  "Image_3": [
+   512,
+   512
+  ],
+  "Image_4": [
+   512,
+   512
+  ]
+ },
+ "materials": [
+  "Material.001",
+  "Material.002",
+  "Material.003",
+  "Material.005",
+  "Material.006",
+  "Material.007",
+  "Material.008",
+  "Material.009",
+  "Material.010",
+  "Material.011",
+  "Material.012",
+  "Material.013",
+  "Material.014"
+ ],
+ "surfaces": 23,
+ "file": "/home/claude/agents/vehicles/out/civ_930.glb",
+ "file_mb": 3.33
+}

@@ -1,0 +1,977 @@
+{
+ "district": "midtown",
+ "footprint_source": "roadgen WKB",
+ "places": [
+  {
+   "id": "mt_hospital",
+   "bld_id": "b01349",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      66.0,
+      -150.0
+     ],
+     "door": [
+      66.5,
+      -150.0
+     ],
+     "heading_deg": 90.0,
+     "len": 78.0,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      28.0,
+      -111.0
+     ],
+     "door": [
+      28.0,
+      -110.5
+     ],
+     "heading_deg": 0.0,
+     "len": 76.0,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      28.0,
+      -189.0
+     ],
+     "door": [
+      28.0,
+      -189.5
+     ],
+     "heading_deg": 180.0,
+     "len": 76.0,
+     "dist_to_road": 13.5
+    },
+    {
+     "mid": [
+      -10.0,
+      -150.0
+     ],
+     "door": [
+      -10.5,
+      -150.0
+     ],
+     "heading_deg": -90.0,
+     "len": 78.0,
+     "dist_to_road": 37.7
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "h_front",
+    "cls": "avenue",
+    "parking_lane": true,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     28.0,
+     -111.0
+    ],
+    "door": [
+     28.0,
+     -110.5
+    ],
+    "heading_deg": 0.0,
+    "len": 76.0,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "mt_civil_protection",
+   "bld_id": "b01347",
+   "in_buildings_json": true,
+   "overlap_m2": 65.3,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      129.9,
+      180.9
+     ],
+     "door": [
+      130.1,
+      180.5
+     ],
+     "heading_deg": 153.2,
+     "len": 19.9,
+     "dist_to_road": 1.7
+    },
+    {
+     "mid": [
+      133.2,
+      196.4
+     ],
+     "door": [
+      133.7,
+      196.7
+     ],
+     "heading_deg": 63.3,
+     "len": 24.7,
+     "dist_to_road": 12.7
+    },
+    {
+     "mid": [
+      108.4,
+      187.2
+     ],
+     "door": [
+      107.9,
+      187.0
+     ],
+     "heading_deg": -110.8,
+     "len": 14.7,
+     "dist_to_road": 11.6
+    },
+    {
+     "mid": [
+      117.1,
+      202.1
+     ],
+     "door": [
+      116.8,
+      202.5
+     ],
+     "heading_deg": -27.1,
+     "len": 23.9,
+     "dist_to_road": 19.2
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r2354",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     133.2,
+     196.4
+    ],
+    "door": [
+     133.7,
+     196.7
+    ],
+    "heading_deg": 63.3,
+    "len": 24.7,
+    "dist_to_road": 12.7
+   }
+  },
+  {
+   "id": "mt_taxi",
+   "bld_id": "b01362",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      89.3,
+      14.4
+     ],
+     "door": [
+      89.7,
+      14.6
+     ],
+     "heading_deg": 62.2,
+     "len": 25.3,
+     "dist_to_road": 0.6
+    },
+    {
+     "mid": [
+      91.5,
+      -1.5
+     ],
+     "door": [
+      91.7,
+      -1.9
+     ],
+     "heading_deg": 151.3,
+     "len": 7.1,
+     "dist_to_road": 6.8
+    },
+    {
+     "mid": [
+      67.8,
+      18.6
+     ],
+     "door": [
+      67.6,
+      19.0
+     ],
+     "heading_deg": -27.1,
+     "len": 24.2,
+     "dist_to_road": 18.9
+    },
+    {
+     "mid": [
+      77.9,
+      -8.6
+     ],
+     "door": [
+      78.2,
+      -9.1
+     ],
+     "heading_deg": 152.6,
+     "len": 15.4,
+     "dist_to_road": 22.1
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r2335",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 1.2
+   },
+   "second_edge": {
+    "mid": [
+     91.5,
+     -1.5
+    ],
+    "door": [
+     91.7,
+     -1.9
+    ],
+    "heading_deg": 151.3,
+    "len": 7.1,
+    "dist_to_road": 6.8
+   }
+  },
+  {
+   "id": "mt_bus_terminal",
+   "bld_id": "b01345",
+   "in_buildings_json": true,
+   "overlap_m2": 19.2,
+   "removed_by_roads": true,
+   "edges": [
+    {
+     "mid": [
+      113.8,
+      233.5
+     ],
+     "door": [
+      114.2,
+      233.7
+     ],
+     "heading_deg": 63.0,
+     "len": 24.5,
+     "dist_to_road": 1.4
+    },
+    {
+     "mid": [
+      88.1,
+      234.4
+     ],
+     "door": [
+      87.8,
+      234.8
+     ],
+     "heading_deg": -26.4,
+     "len": 45.0,
+     "dist_to_road": 3.1
+    },
+    {
+     "mid": [
+      69.3,
+      221.7
+     ],
+     "door": [
+      68.9,
+      221.4
+     ],
+     "heading_deg": -117.0,
+     "len": 6.2,
+     "dist_to_road": 8.4
+    },
+    {
+     "mid": [
+      108.5,
+      217.1
+     ],
+     "door": [
+      108.7,
+      216.7
+     ],
+     "heading_deg": 153.0,
+     "len": 24.2,
+     "dist_to_road": 13.5
+    }
+   ],
+   "verdict": "BLOCKER: building cut by the new roads",
+   "door_road": {
+    "road": "r2217",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     88.1,
+     234.4
+    ],
+    "door": [
+     87.8,
+     234.8
+    ],
+    "heading_deg": -26.4,
+    "len": 45.0,
+    "dist_to_road": 3.1
+   }
+  },
+  {
+   "id": "mt_electric",
+   "bld_id": "b01516",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      97.4,
+      -502.2
+     ],
+     "door": [
+      97.5,
+      -502.7
+     ],
+     "heading_deg": 162.7,
+     "len": 35.6,
+     "dist_to_road": 2.1
+    },
+    {
+     "mid": [
+      118.2,
+      -495.4
+     ],
+     "door": [
+      118.3,
+      -495.9
+     ],
+     "heading_deg": 158.2,
+     "len": 8.1,
+     "dist_to_road": 3.3
+    },
+    {
+     "mid": [
+      117.3,
+      -478.9
+     ],
+     "door": [
+      117.8,
+      -478.8
+     ],
+     "heading_deg": 73.1,
+     "len": 31.3,
+     "dist_to_road": 20.4
+    },
+    {
+     "mid": [
+      67.8,
+      -467.2
+     ],
+     "door": [
+      67.4,
+      -467.4
+     ],
+     "heading_deg": -107.3,
+     "len": 84.3,
+     "dist_to_road": 44.4
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r2340",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 7.1
+   },
+   "second_edge": {
+    "mid": [
+     118.2,
+     -495.4
+    ],
+    "door": [
+     118.3,
+     -495.9
+    ],
+    "heading_deg": 158.2,
+    "len": 8.1,
+    "dist_to_road": 3.3
+   }
+  },
+  {
+   "id": "mt_car_park",
+   "bld_id": "r02466",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      -355.5,
+      397.1
+     ],
+     "door": [
+      -355.7,
+      397.6
+     ],
+     "heading_deg": -30.5,
+     "len": 49.1,
+     "dist_to_road": 8.7
+    },
+    {
+     "mid": [
+      -353.6,
+      337.4
+     ],
+     "door": [
+      -354.0,
+      337.1
+     ],
+     "heading_deg": -126.7,
+     "len": 74.2,
+     "dist_to_road": 9.5
+    },
+    {
+     "mid": [
+      -310.8,
+      319.9
+     ],
+     "door": [
+      -310.5,
+      319.4
+     ],
+     "heading_deg": 149.3,
+     "len": 48.0,
+     "dist_to_road": 26.8
+    },
+    {
+     "mid": [
+      -292.4,
+      336.5
+     ],
+     "door": [
+      -292.0,
+      336.7
+     ],
+     "heading_deg": 62.1,
+     "len": 9.8,
+     "dist_to_road": 33.9
+    }
+   ],
+   "verdict": "REVIEW: door 26.8 m from road",
+   "door_road": {
+    "road": "r1840",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 35.5
+   },
+   "second_edge": {
+    "mid": [
+     -353.6,
+     337.4
+    ],
+    "door": [
+     -354.0,
+     337.1
+    ],
+    "heading_deg": -126.7,
+    "len": 74.2,
+    "dist_to_road": 9.5
+   }
+  },
+  {
+   "id": "mt_fuel",
+   "bld_id": "b01348",
+   "in_buildings_json": true,
+   "overlap_m2": 39.2,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      -30.5,
+      -761.0
+     ],
+     "door": [
+      -31.0,
+      -761.1
+     ],
+     "heading_deg": -100.7,
+     "len": 53.9,
+     "dist_to_road": 0.2
+    },
+    {
+     "mid": [
+      -13.5,
+      -787.0
+     ],
+     "door": [
+      -13.4,
+      -787.5
+     ],
+     "heading_deg": 166.0,
+     "len": 20.6,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      -5.5,
+      -756.5
+     ],
+     "door": [
+      -5.0,
+      -756.4
+     ],
+     "heading_deg": 73.7,
+     "len": 50.0,
+     "dist_to_road": 3.4
+    },
+    {
+     "mid": [
+      -27.5,
+      -730.5
+     ],
+     "door": [
+      -27.6,
+      -730.0
+     ],
+     "heading_deg": -15.9,
+     "len": 14.6,
+     "dist_to_road": 13.4
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r1844",
+    "cls": "avenue",
+    "parking_lane": true,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     -13.5,
+     -787.0
+    ],
+    "door": [
+     -13.4,
+     -787.5
+    ],
+    "heading_deg": 166.0,
+    "len": 20.6,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "mt_store_north",
+   "bld_id": "b01517",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      2.7,
+      -581.0
+     ],
+     "door": [
+      2.6,
+      -580.5
+     ],
+     "heading_deg": -17.1,
+     "len": 42.1,
+     "dist_to_road": 0.8
+    },
+    {
+     "mid": [
+      41.0,
+      -569.5
+     ],
+     "door": [
+      40.8,
+      -569.0
+     ],
+     "heading_deg": -16.4,
+     "len": 37.8,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      -12.2,
+      -604.2
+     ],
+     "door": [
+      -12.7,
+      -604.4
+     ],
+     "heading_deg": -106.8,
+     "len": 35.6,
+     "dist_to_road": 2.7
+    },
+    {
+     "mid": [
+      64.2,
+      -581.0
+     ],
+     "door": [
+      64.7,
+      -580.8
+     ],
+     "heading_deg": 73.0,
+     "len": 35.2,
+     "dist_to_road": 19.8
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r2194",
+    "cls": "boulevard",
+    "parking_lane": false,
+    "dist": 3.2
+   },
+   "second_edge": {
+    "mid": [
+     41.0,
+     -569.5
+    ],
+    "door": [
+     40.8,
+     -569.0
+    ],
+    "heading_deg": -16.4,
+    "len": 37.8,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "mt_store_south",
+   "bld_id": "b01518",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      -69.2,
+      484.9
+     ],
+     "door": [
+      -69.6,
+      484.5
+     ],
+     "heading_deg": -130.9,
+     "len": 18.6,
+     "dist_to_road": 0.6
+    },
+    {
+     "mid": [
+      -42.3,
+      502.3
+     ],
+     "door": [
+      -41.9,
+      502.6
+     ],
+     "heading_deg": 49.8,
+     "len": 10.2,
+     "dist_to_road": 0.3
+    },
+    {
+     "mid": [
+      -71.6,
+      495.0
+     ],
+     "door": [
+      -71.9,
+      495.4
+     ],
+     "heading_deg": -40.4,
+     "len": 9.7,
+     "dist_to_road": 6.5
+    },
+    {
+     "mid": [
+      -56.8,
+      502.2
+     ],
+     "door": [
+      -56.9,
+      502.7
+     ],
+     "heading_deg": -19.7,
+     "len": 23.7,
+     "dist_to_road": 12.0
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r476",
+    "cls": "local",
+    "parking_lane": false,
+    "dist": 1.2
+   },
+   "second_edge": {
+    "mid": [
+     -42.3,
+     502.3
+    ],
+    "door": [
+     -41.9,
+     502.6
+    ],
+    "heading_deg": 49.8,
+    "len": 10.2,
+    "dist_to_road": 0.3
+   }
+  },
+  {
+   "id": "mt_atm_north",
+   "bld_id": "b01343",
+   "in_buildings_json": true,
+   "overlap_m2": 2.9,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      149.4,
+      -835.1
+     ],
+     "door": [
+      149.9,
+      -835.3
+     ],
+     "heading_deg": 107.4,
+     "len": 19.4,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      144.8,
+      -847.5
+     ],
+     "door": [
+      145.3,
+      -847.7
+     ],
+     "heading_deg": 118.4,
+     "len": 6.9,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      139.3,
+      -834.5
+     ],
+     "door": [
+      138.9,
+      -834.2
+     ],
+     "heading_deg": -59.2,
+     "len": 25.7,
+     "dist_to_road": 11.2
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r3500",
+    "cls": "avenue",
+    "parking_lane": true,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     144.8,
+     -847.5
+    ],
+    "door": [
+     145.3,
+     -847.7
+    ],
+    "heading_deg": 118.4,
+    "len": 6.9,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "mt_atm_plaza",
+   "bld_id": "new:kiosk",
+   "in_buildings_json": false,
+   "verdict": "OK (no building: kiosk / free-standing)"
+  },
+  {
+   "id": "mt_parking_north",
+   "bld_id": "b01513",
+   "in_buildings_json": true,
+   "overlap_m2": 448.2,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      -8.0,
+      -836.0
+     ],
+     "door": [
+      -8.5,
+      -836.1
+     ],
+     "heading_deg": -105.3,
+     "len": 57.0,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      -10.0,
+      -804.5
+     ],
+     "door": [
+      -10.1,
+      -804.0
+     ],
+     "heading_deg": -15.9,
+     "len": 7.3,
+     "dist_to_road": 0.0
+    },
+    {
+     "mid": [
+      17.5,
+      -832.0
+     ],
+     "door": [
+      18.0,
+      -831.8
+     ],
+     "heading_deg": 72.0,
+     "len": 45.2,
+     "dist_to_road": 3.7
+    },
+    {
+     "mid": [
+      5.5,
+      -862.0
+     ],
+     "door": [
+      5.7,
+      -862.5
+     ],
+     "heading_deg": 159.4,
+     "len": 8.5,
+     "dist_to_road": 3.1
+    }
+   ],
+   "verdict": "REVIEW: door 0.0 m from road",
+   "door_road": {
+    "road": "r3265",
+    "cls": "street",
+    "parking_lane": true,
+    "dist": 0.0
+   },
+   "second_edge": {
+    "mid": [
+     -10.0,
+     -804.5
+    ],
+    "door": [
+     -10.1,
+     -804.0
+    ],
+    "heading_deg": -15.9,
+    "len": 7.3,
+    "dist_to_road": 0.0
+   }
+  },
+  {
+   "id": "mt_parking_east",
+   "bld_id": "b01514",
+   "in_buildings_json": true,
+   "overlap_m2": 0.0,
+   "removed_by_roads": false,
+   "edges": [
+    {
+     "mid": [
+      137.5,
+      -284.5
+     ],
+     "door": [
+      137.7,
+      -284.9
+     ],
+     "heading_deg": 153.4,
+     "len": 17.9,
+     "dist_to_road": 1.6
+    },
+    {
+     "mid": [
+      121.5,
+      -284.0
+     ],
+     "door": [
+      121.1,
+      -284.3
+     ],
+     "heading_deg": -128.7,
+     "len": 6.4,
+     "dist_to_road": 2.0
+    },
+    {
+     "mid": [
+      126.5,
+      -269.5
+     ],
+     "door": [
+      126.1,
+      -269.2
+     ],
+     "heading_deg": -57.5,
+     "len": 26.1,
+     "dist_to_road": 14.2
+    },
+    {
+     "mid": [
+      144.0,
+      -267.0
+     ],
+     "door": [
+      144.5,
+      -266.8
+     ],
+     "heading_deg": 64.7,
+     "len": 21.0,
+     "dist_to_road": 15.4
+    }
+   ],
+   "verdict": "OK",
+   "door_road": {
+    "road": "r2107",
+    "cls": "street",
+    "parking_lane": true,
+    "dist": 0.7
+   },
+   "second_edge": {
+    "mid": [
+     121.5,
+     -284.0
+    ],
+    "door": [
+     121.1,
+     -284.3
+    ],
+    "heading_deg": -128.7,
+    "len": 6.4,
+    "dist_to_road": 2.0
+   }
+  }
+ ],
+ "picks": {},
+ "office_gardens": {
+  "count": 140,
+  "area_m2": 125609,
+  "of_district_buildings": 275
+ }
+}

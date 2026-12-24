@@ -1,0 +1,126 @@
+{
+ "sign_stop": {
+  "tris": 150,
+  "bbox_min": [
+   -0.375,
+   -0.066,
+   0.0
+  ],
+  "bbox_max": [
+   0.375,
+   0.038,
+   2.91
+  ],
+  "materials": [
+   "SG_Sign"
+  ],
+  "glb_bytes": 67296
+ },
+ "sign_give_way": {
+  "tris": 114,
+  "bbox_min": [
+   -0.426,
+   -0.066,
+   0.0
+  ],
+  "bbox_max": [
+   0.426,
+   0.038,
+   2.907
+  ],
+  "materials": [
+   "SG_Sign"
+  ],
+  "glb_bytes": 65964
+ },
+ "sign_crossing": {
+  "tris": 134,
+  "bbox_min": [
+   -0.3,
+   -0.066,
+   0.0
+  ],
+  "bbox_max": [
+   0.3,
+   0.038,
+   2.76
+  ],
+  "materials": [
+   "SG_Sign"
+  ],
+  "glb_bytes": 66724
+ },
+ "traffic_light": {
+  "tris": 614,
+  "bbox_min": [
+   -0.3,
+   -0.58,
+   0.0
+  ],
+  "bbox_max": [
+   0.3,
+   0.13,
+   3.63
+  ],
+  "materials": [
+   "PR_Palette",
+   "TL_Lens"
+  ],
+  "glb_bytes": 42724
+ },
+ "traffic_light_mast": {
+  "tris": 1628,
+  "bbox_min": [
+   -6.002,
+   -0.62,
+   0.0
+  ],
+  "bbox_max": [
+   0.3,
+   0.22,
+   6.94
+  ],
+  "materials": [
+   "PR_Palette",
+   "TL_Lens"
+  ],
+  "glb_bytes": 89724
+ },
+ "street_light": {
+  "tris": 408,
+  "bbox_min": [
+   -0.16,
+   -2.251,
+   0.0
+  ],
+  "bbox_max": [
+   0.16,
+   0.16,
+   7.872
+  ],
+  "materials": [
+   "PR_Palette",
+   "SL_LED"
+  ],
+  "glb_bytes": 17260
+ },
+ "roundabout_monument": {
+  "tris": 4272,
+  "bbox_min": [
+   -6.6,
+   -6.6,
+   0.0
+  ],
+  "bbox_max": [
+   6.6,
+   6.6,
+   5.1
+  ],
+  "materials": [
+   "MN_Stone",
+   "MN_Water",
+   "bronze_whale_statue"
+  ],
+  "glb_bytes": 4105984
+ }
+}

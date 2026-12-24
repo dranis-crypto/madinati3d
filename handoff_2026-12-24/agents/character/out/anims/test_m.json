@@ -1,0 +1,46 @@
+{
+ "idle": {
+  "src": "m_idle_breathe_01.max.fbx",
+  "mode": "loop",
+  "frames": 82,
+  "length": 2.7333,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 1.0,
+  "seam": 0.0
+ },
+ "walk": {
+  "src": "m_walk_neutral_01.max.fbx",
+  "mode": "loop",
+  "frames": 36,
+  "length": 1.2,
+  "speed": 1.012,
+  "root_dist": 1.187,
+  "root_yaw_deg": 0.0,
+  "k": 1.0,
+  "seam": 0.03
+ },
+ "walk_start": {
+  "src": "m_walk_start.max.fbx",
+  "mode": "oneshot",
+  "frames": 30,
+  "length": 0.9667,
+  "speed": 0.628,
+  "root_dist": 0.607,
+  "root_yaw_deg": 0.0,
+  "k": 1.0,
+  "seam": null
+ },
+ "turn_l90": {
+  "src": "m_turn_left_90.max.fbx",
+  "mode": "oneshot",
+  "frames": 71,
+  "length": 2.3333,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 90.0,
+  "k": 1.0,
+  "seam": null
+ }
+}

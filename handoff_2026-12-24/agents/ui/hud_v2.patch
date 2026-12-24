@@ -1,0 +1,132 @@
+--- a/main.gd	2026-12-23 22:57:19.412044462 +0100
++++ b/main.gd	2026-12-23 22:57:19.473656512 +0100
+@@ -321,6 +321,12 @@
+ const UiKit := preload("res://ui/ui_kit.gd")
+ const LicenceOfficeUI := preload("res://ui/licence_office_ui.gd")
+ const RealEstateUI := preload("res://ui/real_estate_ui.gd")
++# ---- HUD v2 (UX v2) BEGIN
++const HudV2 := preload("res://ui/hud_v2.gd")
++var hud2: HudV2 = null                # null = old HUD (run with --hudv1)
++func hit(n: String, p: Vector2, r: float) -> bool:      # button hit test: v2 geometry, else the old round buttons
++	return hud2.hit(n, p) if hud2 else p.distance_to(btn_pos(n)) < r
++# ---- HUD v2 END
+ var kit: UiKit = null
+ var ui_host: UiKit.Host = null
+ 
+@@ -1348,7 +1354,7 @@
+ 		model.position.y = lerp(model.position.y, 0.0, 1.0 - exp(-12.0 * dt))
+ 	spring.spring_length = lerp(spring.spring_length, 0.0 if fly else ((7.5 if cam_far else 5.5) if in_car else (4.0 if cam_far else 2.5)), 1.0 - exp(-6.0 * dt))
+ 	spring.position = Vector3(0.0, 0, 0)
+-	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full
++	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second(); fps_label.visible = not map_full and (hud2 == null or "--fps" in OS.get_cmdline_user_args())
+ 	if credits_label: credits_label.visible = not map_full
+ 	if ui: ui.queue_redraw()
+ 
+@@ -1590,6 +1596,7 @@
+ 			draw_string(ar_font, r.position + Vector2(18, 50), labels[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
+ 			draw_string(ar_font, r.position + Vector2(70, 48), labels[i][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 80, 22, Color.WHITE)
+ 	func _draw() -> void:
++		if main.hud2: main.hud2.draw(self); return      # HUD v2
+ 		lift_menu_draw()
+ 		var vs := size
+ 		if main.map_full and main.map_tex:
+@@ -1669,6 +1676,7 @@
+ 
+ func joy_base() -> Vector2:
+ 	if joy_id >= 0: return joy_origin
++	if hud2: return hud2.joy_rest()                    # HUD v2
+ 	var vs := get_viewport().get_visible_rect().size
+ 	return Vector2(190, vs.y - 165)
+ 
+@@ -1676,6 +1684,7 @@
+ 	return joy_base() + Vector2(0, -JR - 62)
+ 
+ func btn_pos(n: String) -> Vector2:
++	if hud2: return hud2.btn_pos(n)                    # HUD v2
+ 	var vs := get_viewport().get_visible_rect().size
+ 	match n:
+ 		"act": return Vector2(vs.x - 150, vs.y - 230)
+@@ -1716,6 +1725,9 @@
+ 	jobs_bridge.setup(self)                             # loads res://jobs/data/*.json and user://saves/local.json
+ 	add_child(jobs_bridge)
+ 	jobs_bridge.set_toast_sink(func(t: String, k: StringName) -> void: ui_host.toast(t, k))   # one toast system: the UI kit's
++	if not "--hudv1" in OS.get_cmdline_user_args():     # HUD v2: money, job status and the context chip are drawn by hud_v2
++		hud2 = HudV2.new(self); jobs_bridge.hud.v2 = true
++		fps_label.visible = false
+ 
+ func _notification(what: int) -> void:
+ 	if jobs_bridge and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST):
+@@ -1734,30 +1746,32 @@
+ 				for i in 3:
+ 					if lift_btn_rect(i).has_point(e.position): lift_go(1 - i); return
+ 				lift_menu = false; return
+-			if map_tex and MAP_RECT.has_point(e.position):
++			if map_tex and (hud2.minimap_hit(e.position) if hud2 else MAP_RECT.has_point(e.position)):
+ 				map_full = true; map_zoom = 3.0; map_sel = -1
+ 				var me0: Vector3 = car.global_position if (in_car and car) else player.global_position
+ 				map_pan = ui.map_px(me0) - map_tex.get_size() / 2; return
++			if hud2 and hud2.hit("phone", e.position): hud2.phone_tap(); return     # HUD v2
+ 			if in_car:
+ 				for b in ["c_left", "c_right", "c_gas", "c_brake"]:
+-					if e.position.distance_to(btn_pos(b)) < 75: car_held[e.index] = b; return
+-				if e.position.distance_to(btn_pos("c_exit")) < 50: car_held.clear(); toggle_car(); return
++					if hit(b, e.position, 75): car_held[e.index] = b; return
++				if hit("c_exit", e.position, 50): car_held.clear(); toggle_car(); return
+ 				if look_id < 0: look_id = e.index; look_last = e.position; look_idle = 0.0
+ 				return
+-			if e.position.distance_to(btn_pos("fly")) < 38 and (fly or can_fly()): fly_toggle(); return
++			if hit("fly", e.position, 38) and (fly or can_fly()): fly_toggle(); return
+ 			if fly:
+ 				for b in ["fly_up", "fly_dn"]:
+-					if e.position.distance_to(btn_pos(b)) < 55: fly_held[e.index] = b; return
+-				if e.position.distance_to(btn_pos("fly_fast")) < 50: fly_fast = not fly_fast; return
+-				if e.position.distance_to(btn_pos("fly_land")) < 50: fly_land(); return
+-			if not fly and e.position.distance_to(btn_pos("jump")) < 48:
++					if hit(b, e.position, 55): fly_held[e.index] = b; return
++				if hit("fly_fast", e.position, 50): fly_fast = not fly_fast; return
++				if hit("fly_land", e.position, 50): fly_land(); return
++			if not fly and hit("jump", e.position, 48):
+ 				if player.is_on_floor() and jump_delay <= 0.0:
+ 					var jd := model.request_jump()       # CMU mocap jump: crouch -> take-off delay; running jump = no crouch
+ 					if jd >= 0.0: jump_delay = jd
+ 				return
+-			if not fly and e.position.distance_to(btn_pos("cam")) < 38: cam_far = not cam_far; return
+-			if not fly and e.position.distance_to(btn_pos("char")) < 38:
++			if not fly and hit("cam", e.position, 38): cam_far = not cam_far; return
++			if not fly and hit("char", e.position, 38):
+ 				char_i = (char_i + 1) % CHARS.size(); set_model(CHARS[char_i]); return
++			if not fly and hud2 and hud2.hit("enter", e.position): hud2.do_action(); return     # HUD v2: the one action chip (car > lift > job > sit > door)
+ 			if not fly and near_car() and e.position.distance_to(btn_pos("enter")) < 44: toggle_car(); return
+ 			if not fly and near_lift() != 0 and e.position.distance_to(btn_pos("enter")) < 44: lift_menu = not lift_menu; return
+ 			if not fly and can_sit_toggle() and e.position.distance_to(btn_pos("enter")) < 44: sit_toggle(); return
+--- a/jobs/jobs_hud.gd	2026-12-23 22:57:19.413419110 +0100
++++ b/jobs/jobs_hud.gd	2026-12-23 22:57:19.475017685 +0100
+@@ -21,6 +21,7 @@
+ var hold: Dictionary = {}            # {"touch": idx, "step": id, "t": 0.0, "rect": Rect2}
+ var _rects: Dictionary = {}          # action name -> Rect2 (rebuilt every draw, used by touch)
+ var _vs := Vector2(1280, 720)
++var v2 := false                      # HUD v2 (res://ui/hud_v2.gd) draws money, job status and the context chip itself
+ 
+ func _init(bridge) -> void:
+ 	b = bridge
+@@ -104,9 +105,9 @@
+ 	if main.map_full: return
+ 	var js = b.jobs; var pid: String = b.PID; var job: String = b.JOB
+ 	# money
+-	_text(c, Rect2(vs.x - 330, 12, 230, 34), "%s %s" % [money_text(js.money(pid)), js._d("currency_ar", "دج")], 24, Color(0.9, 1, 0.9))
++	if not v2: _text(c, Rect2(vs.x - 330, 12, 230, 34), "%s %s" % [money_text(js.money(pid)), js._d("currency_ar", "دج")], 24, Color(0.9, 1, 0.9))
+ 	# job chip
+-	if js.has_licence(pid, job):
++	if js.has_licence(pid, job) and not v2:
+ 		var rn: String = js.rank_name(job, js.rank(pid, job), js.is_female(pid))
+ 		var t := rn + " · خارج المناوبة"; var dot := Color(0.6, 0.6, 0.6)
+ 		if js.is_on_duty(pid, job):
+@@ -156,7 +157,7 @@
+ 	# context button in main's "enter" slot (car and lift keep priority there)
+ 	var label: String = b.context_label(cx)
+ 	var slot_free: bool = not main.near_car() and main.near_lift() == 0
+-	if label != "" and slot_free and st != EmsJob.S.TREATING:
++	if label != "" and slot_free and st != EmsJob.S.TREATING and not v2:
+ 		var p: Vector2 = main.btn_pos("enter")
+ 		c.draw_circle(p, 40, C_GOLD); c.draw_arc(p, 40, 0, TAU, 48, C_RING, 2.0, true)
+ 		c.draw_rect(Rect2(p - Vector2(16, 5), Vector2(32, 10)), Color.WHITE); c.draw_rect(Rect2(p - Vector2(5, 16), Vector2(10, 32)), Color.WHITE)

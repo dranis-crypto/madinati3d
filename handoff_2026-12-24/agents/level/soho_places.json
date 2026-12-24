@@ -1,0 +1,210 @@
+{
+ "meta": {
+  "title": "Madinati3D - Soho placement plan (v1 draft)",
+  "author": "level designer agent",
+  "date": "2026-12-23",
+  "status": "PLAN ONLY - nothing in /home/claude/godot was touched. rev2 2026-12-23: soho_footprint.wkb now exists, so district_plans.py resolves doors against it and replaces buildings cut by the roads (if_removed specs). Owner decisions applied: café under المتاجر, barbers kept.",
+  "district": "soho",
+  "district_poly": [[130, -1150], [800, -1150], [850, -500], [900, -250], [600, -150], [270, -250], [200, -600], [130, -950]],
+  "bbox": [120, -1160, 910, -140],
+  "coords": "Godot world metres, [x, z], north = -z; heading_deg = atan2(dx, dz) of the outward door normal",
+  "entrance_null_means": "entrance.pos = null -> district_plans.py takes the footprint edge (>= 6 m) whose outside is closest to a road and writes it into soho_places_final.json (builders use the final file)",
+  "character": "commercial old town on the river: general stores, clothes stores, evening cafe life; the stacked junction ix6 (665,-584) and ix8 (801,-389) pass overhead; central roundabout j733 (727.2,-900.1) with a fountain island",
+  "owner_rules_city_wide": [
+   "every place functional; former offices -> gardens (unless reused as a functional place); homes only via مكتب العقارات (not in the legend)",
+   "one job office with the job icon at each job site",
+   "ONE factory city-wide; other warehouses/factories = decor, not in the legend",
+   "each side job has its own depot: farming market (buy seeds, sell harvest), mining depot, timber depot, fish depot",
+   "shops merged into general stores + clothes stores; 1 gym (Manhattan), 1 cinema (Mayfair), 1 bank (Manhattan) + ATMs",
+   "Soho has no job site, factory, warehouse or depot -> no job office in Soho"
+  ]
+ },
+
+ "places": [
+  {
+   "id": "so_store_north", "name_en": "General Store Bergen", "name_ar": "متجر بيرغن",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر", "tier": 1,
+   "building": {"bld_id": "b02025", "plateau_id": "53394621:tbfd1228", "action": "keep", "floors": 16, "height_m": 59.2, "area_m2": 990.0,
+    "footprint": [[400.9, -1082.5], [429.0, -1093.5], [416.9, -1124.6], [396.3, -1116.9], [394.2, -1115.8], [391.3, -1107.1]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)", "kind": "shop front in the ground-floor shop band"},
+   "parking": [{"id": "customers", "note": "Parking Soho North (b02021) 85 m west"}],
+   "delivery": [{"id": "loading", "rule": "second-best road-facing edge (auto, listed in the check as edges[1])"}],
+   "interior": "template", "icon_pos": [406.1, -1105.1]
+  },
+  {
+   "id": "so_store_east", "name_en": "General Store Napoli", "name_ar": "متجر نابولي",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر", "tier": 1,
+   "building": {"if_removed": {"mode": "nearest_surviving", "radius_m": 150, "types": ["decor"], "min_area_m2": 250, "max_area_m2": 2000, "note": "b02026 is cut by the Soho roads (check rev1): take the nearest surviving decor building near the roundabout"},
+    "bld_id": "b02026", "plateau_id": "53394622:tbfd1420", "action": "keep", "floors": 11, "height_m": 38.9, "area_m2": 550.4,
+    "footprint": [[690.7, -875.5], [671.8, -868.2], [673.9, -862.7], [682.4, -840.5], [684.2, -841.2], [695.6, -845.6], [693.6, -873.4]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto); 45 m from the central roundabout j733"},
+   "parking": [{"id": "customers", "note": "Parking Soho East (b02023) 115 m south"}],
+   "delivery": [{"id": "loading", "rule": "edges[1] (auto)"}],
+   "interior": "template", "icon_pos": [684.4, -857.9]
+  },
+  {
+   "id": "so_store_southwest", "name_en": "General Store Milano", "name_ar": "متجر ميلانو",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر", "tier": 1,
+   "building": {"bld_id": "b02027", "plateau_id": "53394611:tbfd0881", "action": "keep", "floors": 15, "height_m": 55.1, "area_m2": 1493.0,
+    "footprint": [[325.0, -392.6], [323.7, -379.9], [331.8, -375.9], [351.2, -366.6], [354.2, -368.1], [360.5, -375.4], [371.7, -398.6], [371.2, -400.3], [337.9, -416.4], [336.3, -415.8]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [{"id": "customers", "note": "kerbside if the frontage road has a parking lane (auto check)"}],
+   "delivery": [{"id": "loading", "rule": "edges[1] (auto)"}],
+   "interior": "template", "icon_pos": [346.6, -389.0]
+  },
+  {
+   "id": "so_clothes_west", "name_en": "Fashion Geneva (flagship)", "name_ar": "ملابس جنيف",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر ملابس", "tier": 1,
+   "building": {"bld_id": "b01821", "plateau_id": "53394621:tbfd1555", "action": "keep (store in the 2-floor podium, tower above = facade)", "floors": 30, "height_m": 107.3, "area_m2": 1827.3,
+    "footprint": [[263.6, -546.2], [243.3, -504.1], [268.1, -492.2], [283.0, -493.0], [289.8, -494.5], [294.6, -504.4], [288.4, -534.3]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)", "kind": "double-height glazed entrance, awning"},
+   "parking": [], "delivery": [{"id": "loading", "rule": "edges[1] (auto)"}],
+   "interior": "yes", "interior_spec": "clothes store template (CITY_PLAN interiors: build first)",
+   "icon_pos": [274.3, -508.6]
+  },
+  {
+   "id": "so_clothes_east", "name_en": "Fashion Toronto", "name_ar": "ملابس تورونتو",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر ملابس", "tier": 1,
+   "building": {"bld_id": "b01822", "source": "new:infill", "action": "new building (10 floors, 35 m)", "area_m2": 308.0,
+    "footprint": [[733.5, -437.5], [736.5, -440.5], [744.5, -436.5], [757.5, -429.5], [759.5, -427.5], [759.5, -425.5], [757.5, -421.5], [754.5, -418.5], [753.5, -418.5], [733.5, -428.5], [731.5, -430.5], [732.5, -435.5]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [], "delivery": [{"id": "loading", "rule": "edges[1] (auto)"}],
+   "interior": "template", "icon_pos": [746.2, -429.2]
+  },
+  {
+   "id": "so_clothes_south", "name_en": "Fashion Lisbon", "name_ar": "ملابس لشبونة",
+   "legend_cat": "المتاجر", "legend_item_ar": "متجر ملابس", "tier": 1,
+   "building": {"bld_id": "b01823", "plateau_id": "53394611:tbfd2230", "action": "keep", "floors": 11, "height_m": 38.1, "area_m2": 272.5,
+    "footprint": [[556.0, -191.8], [563.7, -206.7], [551.0, -213.1], [548.8, -214.0], [544.9, -206.3], [543.1, -201.7], [543.3, -198.2]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [], "delivery": [{"id": "loading", "rule": "edges[1] (auto)"}],
+   "interior": "template", "icon_pos": [550.9, -204.1]
+  },
+  {
+   "id": "so_barber_north", "name_en": "Barber Soho North", "name_ar": "حلاق",
+   "legend_cat": "المتاجر", "legend_item_ar": "حلاق", "tier": 3,
+   "status": "APPROVED by the owner 2026-12-23 (barbers kept, under المتاجر)",
+   "building": {"bld_id": "b01819", "plateau_id": "53394621:tbfd1978", "action": "keep", "floors": 10, "height_m": 35.4, "area_m2": 223.6,
+    "footprint": [[467.8, -1053.7], [477.1, -1057.2], [469.2, -1078.3], [459.9, -1074.8]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [], "delivery": [], "interior": "later", "icon_pos": [468.5, -1066.0]
+  },
+  {
+   "id": "so_barber_south", "name_en": "Barber Soho South", "name_ar": "حلاق",
+   "legend_cat": "المتاجر", "legend_item_ar": "حلاق", "tier": 3,
+   "status": "APPROVED by the owner 2026-12-23 (barbers kept, under المتاجر)",
+   "building": {"if_removed": {"mode": "nearest_surviving", "radius_m": 120, "types": ["decor"], "min_area_m2": 120, "max_area_m2": 1000, "note": "b01820 is cut by the Soho roads"},
+    "bld_id": "b01820", "plateau_id": "53394612:tbfd1701", "action": "keep", "floors": 10, "height_m": 36.7, "area_m2": 394.8,
+    "footprint": [[663.0, -292.9], [674.3, -287.0], [675.6, -287.8], [676.5, -289.6], [682.5, -303.5], [683.2, -305.5], [679.5, -308.7], [667.9, -314.7], [666.8, -314.0], [660.0, -300.9]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [], "delivery": [], "interior": "later", "icon_pos": [672.7, -300.9]
+  },
+  {
+   "id": "so_atm_north", "name_en": "ATM Soho (roundabout)", "name_ar": "صراف آلي",
+   "legend_cat": "المال", "legend_item_ar": "صراف آلي", "tier": 2,
+   "building": {"if_removed": {"mode": "nearest_surviving", "radius_m": 80, "types": ["decor"], "min_area_m2": 60, "max_area_m2": 6000, "max_edge_dist": 1.5, "note": "b01817 is cut by the Soho roads: wall ATM moves to the nearest surviving building whose face is on the sidewalk"},
+    "bld_id": "b01817", "plateau_id": "53394622:tbfd2034", "action": "keep (wall ATM)",
+    "footprint": [[686.6, -708.1], [705.5, -714.8], [704.4, -731.5], [689.7, -725.7], [685.8, -723.8], [682.0, -720.4]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)", "kind": "wall ATM on the sidewalk face"},
+   "parking": [], "delivery": [], "interior": "no", "icon_pos": [692.7, -719.9]
+  },
+  {
+   "id": "so_atm_south", "name_en": "ATM Soho South", "name_ar": "صراف آلي",
+   "legend_cat": "المال", "legend_item_ar": "صراف آلي", "tier": 2,
+   "building": {"if_removed": {"mode": "nearest_surviving", "radius_m": 80, "types": ["decor"], "min_area_m2": 60, "max_area_m2": 6000, "max_edge_dist": 1.5, "note": "b01818 is cut by the Soho roads"},
+    "bld_id": "b01818", "plateau_id": "53394612:tbfd1594", "action": "keep (wall ATM)",
+    "footprint": [[748.9, -324.1], [758.1, -343.4], [747.7, -349.3], [737.8, -330.0]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto)"},
+   "parking": [], "delivery": [], "interior": "no", "icon_pos": [748.1, -336.7]
+  },
+  {
+   "id": "so_fuel", "name_en": "Fuel Prague", "name_ar": "محطة وقود براغ",
+   "legend_cat": "السيارات", "legend_item_ar": "محطة وقود", "tier": 1,
+   "building": {"bld_id": "b01824", "source": "new:lot", "action": "new lot - canopy + kiosk (NOT a 6-floor block as in buildings.json)",
+    "footprint": [[775.5, -696.5], [776.5, -678.5], [776.5, -671.5], [773.5, -670.5], [757.5, -666.5], [755.5, -668.5], [754.5, -674.5], [753.5, -694.5], [753.5, -701.5], [755.5, -701.5]]},
+   "entrance": {"pos": null, "faces_road": "boulevard frontage (auto) = forecourt IN; OUT on edges[1] if it also faces a road, else IN/OUT side by side 12 m apart"},
+   "parking": [{"id": "pumps", "note": "canopy 18 x 10 m, 2 islands = 4 car positions"}],
+   "delivery": [{"id": "tanker", "rule": "the edge furthest from the road, over the tank lids"}],
+   "interior": "template", "icon_pos": [763.2, -682.4]
+  },
+  {
+   "id": "so_parking_north", "name_en": "Parking Soho North (surface)", "name_ar": "موقف سيارات",
+   "legend_cat": "السيارات", "legend_item_ar": "موقف سيارات", "tier": 2,
+   "building": {"bld_id": "b02021", "source": "new:infill", "action": "CHANGE: surface lot, no building (was 4 floors)",
+    "footprint": [[304.5, -1111.5], [311.5, -1135.5], [313.5, -1137.5], [323.5, -1141.5], [329.5, -1143.5], [330.5, -1143.5], [332.5, -1141.5], [338.5, -1124.5], [338.5, -1122.5], [335.5, -1119.5], [330.5, -1117.5], [306.5, -1109.5]]},
+   "entrance": {"pos": null, "faces_road": "auto"},
+   "parking": [{"id": "bays", "count": 20}], "delivery": [], "interior": "no", "icon_pos": [324.6, -1129.0]
+  },
+  {
+   "id": "so_parking_northeast", "name_en": "Parking Soho North-East (surface)", "name_ar": "موقف سيارات",
+   "legend_cat": "السيارات", "legend_item_ar": "موقف سيارات", "tier": 2,
+   "building": {"bld_id": "b02022", "source": "new:lot", "action": "CHANGE: surface lot, no building (was 6 floors)", "area_m2": 909.0, "footprint": "see buildings.json b02022"},
+   "entrance": {"pos": null, "faces_road": "auto"},
+   "parking": [{"id": "bays", "count": 30}], "delivery": [], "interior": "no", "icon_pos": [679.9, -1116.6]
+  },
+  {
+   "id": "so_parking_east", "name_en": "Parking Soho East (surface)", "name_ar": "موقف سيارات",
+   "legend_cat": "السيارات", "legend_item_ar": "موقف سيارات", "tier": 2,
+   "building": {"bld_id": "b02023", "source": "new:lot", "action": "CHANGE: surface lot, no building (was 6 floors)", "area_m2": 1221.0, "footprint": "see buildings.json b02023"},
+   "entrance": {"pos": null, "faces_road": "auto"},
+   "parking": [{"id": "bays", "count": 40}], "delivery": [], "interior": "no", "icon_pos": [759.8, -770.7]
+  },
+  {
+   "id": "so_scooter",
+   "name_en": "Scooter Delivery (office + scooter rack)", "name_ar": "توصيل بالدراجة النارية",
+   "legend_cat": "الوظائف الرئيسية", "legend_item_ar": "توصيل بالدراجة", "tier": 1,
+   "rev": "owner rule 2026-12-23: every main job has its own office with its job icon + NPC desk (licence + missions)",
+   "job": {"job_id": "scooter_delivery", "job_ar": "عامل توصيل", "licence_point": "auto = npc_desk"},
+   "building": {"bld_id": null, "pick": {"near": [520, -760], "alt_near": [[470, -680], [600, -1000]], "radius_m": 160, "types": ["decor"], "max_floors": 8, "min_area_m2": 200, "max_area_m2": 900,
+    "rule": "kept low building in central-west Soho (between the flagship clothes store and the roundabout, away from the café), with a road-facing edge <= 3 m from a road; tries 'near' first, then each 'alt_near'"}},
+   "entrance": {"pos": null, "faces_road": "auto", "kind": "shop-front office door"},
+   "job_office": {"auto": true, "menu": "licence + missions (pick up at the 3 general stores / café, drop at homes: food & parcel orders)", "vehicle": "125 cc delivery scooter with top box",
+    "vehicle_spawn": {"kind": "rack", "count": 8, "slot_m": 1.2, "offset_m": 3.0, "note": "8 scooters side by side, perpendicular to the kerb, on the sidewalk 3 m out from the door face, centred on the door"}},
+   "parking": [], "delivery": [],
+   "interior": "yes", "interior_spec": "ground floor: counter + order board (template 'job_office_small')",
+   "icon_pos": "= chosen building centroid (auto)"
+  },
+  {
+   "id": "so_cafe", "name_en": "Cafe-restaurant by the Soho roundabout", "name_ar": "مقهى",
+   "legend_cat": "المتاجر", "legend_item_ar": "مقهى", "tier": 1,
+   "status": "APPROVED by the owner 2026-12-23: new legend item مقهى under المتاجر. Evening social spot (tea, coffee, food; later the hunger/thirst system). No alcohol, no club",
+   "building": {"bld_id": null, "pick": {"near": [727.2, -900.1], "alt_near": [[640, -820], [770, -990]], "radius_m": 140, "types": ["decor"], "max_floors": 16, "min_area_m2": 120, "max_area_m2": 2000,
+    "rule": "rev2: the v1 rule (<= 6 floors, <= 90 m) found nothing - Soho's blocks near the roundabout are taller. The café takes the ground floor of the nearest surviving building facing the roundabout (or the next centres), with a road-facing edge <= 3 m"}},
+   "entrance": {"pos": null, "faces_road": "the roundabout / its arm (auto)", "kind": "glazed front + 6 m deep terrace on the sidewalk side (tables, parasols, string lights)"},
+   "parking": [], "delivery": [], "interior": "later", "interior_spec": "one room: counter, 8 tables; template 'cafe'", "icon_pos": "= chosen building centroid (auto)"
+  }
+ ],
+
+ "removed_or_retyped": [
+  {"bld_id": "b02028", "was": "shop 'Malaga' (574.7,-260.6)", "now": "decor", "why": "60 m from clothes Lisbon (cluster); Soho keeps 3 general stores (N, E, SW) + 3 clothes stores (W, E, S), spread about 300-400 m apart"},
+  {"bld_id": "b02024", "was": "parking 4 (new infill, 257 m2, 10 floors?!) (643.9,-606.8)", "now": "pocket garden (5 trees, 2 benches)", "why": "too small for a lot; sits under the stacked junction ix6 (665,-584)"},
+  {"bld_id": "b02021", "was": "4-floor parking block", "now": "surface lot", "why": "only one multi-storey car park city-wide (Midtown r02466)"},
+  {"bld_id": "b02022", "was": "6-floor parking block", "now": "surface lot", "why": "same"},
+  {"bld_id": "b02023", "was": "6-floor parking block", "now": "surface lot", "why": "same"},
+  {"bld_id": "b01824", "was": "fuel as a 6-floor block", "now": "canopy + kiosk lot", "why": "a fuel station is not a block building"},
+  {"rule": "former offices", "what": "every Soho building with restored_from = office_removed that is not one of the places above", "now": "garden (lawn, trees, benches; plaza paving if it fronts a boulevard)", "why": "owner rule: no decor offices; former offices become gardens", "list": "written by district_plans.py to soho_office_gardens.json (ids, areas, centroids); see Q3 for the density trade-off"}
+ ],
+
+ "open_areas": {
+  "night_walk": {
+   "name_en": "Soho Night Walk", "name_ar": "ممشى سوهو الليلي",
+   "pick": {"rule": "the longest pedestrian-class road in roads.json whose midpoint lies inside the Soho polygon (district_plans.py writes the chosen road id, length and polyline into soho_places_final.json)"},
+   "design": {
+    "string_lights": "catenary string lights across the street every 8 m, 5.5 m high, warm white 2700 K, switched on 19:00-05:00 game time",
+    "terraces": "cafe/shop terraces: 2.5 m deep strip along both building lines wherever the ground floor has a shop band; tables in pairs every 6 m",
+    "benches": "every 30 m, alternating sides, in the middle 2 m strip",
+    "trees": "none (narrow); planters 1.2 x 1.2 m every 15 m",
+    "paving": "dark basalt setts with a lighter limestone centre strip 2 m",
+    "audio": "light crowd murmur + cafe clatter at night (audio zone along the polyline, 12 m wide)"
+   }
+  },
+  "pocket_garden_p4": {
+   "at": "b02024 footprint (643.9,-606.8)",
+   "design": "lawn with 5 trees (olive), 2 benches facing the river side, 1 lamp; low hedge 0.8 m on the road side"
+  },
+  "roundabout_j733": {
+   "at": [727.2, -900.1],
+   "design": "island r ~16 m (ring r 26 m, 9.5 m wide, roadgen): round fountain basin r 7 m, low palms x6 on r 11 m, lit at night. Already a roadgen roundabout_monument slot; this specifies its content"
+  }
+ }
+}

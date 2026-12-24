@@ -1,0 +1,1661 @@
+{
+"note": "Side-job zone on NEW terrain (not in the current map files). Godot [x, z]; heights from countryside_dem.png.",
+"dem": {
+"file": "countryside_dem.png",
+"format": "16-bit grayscale, value = height in cm",
+"cell_m": 5.0,
+"origin_godot": [
+1690,
+-1395
+],
+"size_px": [
+455,
+555
+],
+"extent_godot": {
+"x": [
+1690,
+3960
+],
+"z": [
+-1395,
+1375
+]
+},
+"min_m": 3.0,
+"max_m": 306.8,
+"lake_level_m": 85.5,
+"tiles": "six new ground tiles: g03 g13 g23 (x 1690..2825) and g04 g14 g24 (x 2825..3960)",
+"join": "x = 1690 equals the Docklands ground (7.9 m)"
+},
+"areas": [
+{
+"id": "z_forest",
+"type": "forest",
+"job": "logger",
+"name": "Black Forest",
+"poly": [
+[
+1720,
+-1390
+],
+[
+2880,
+-1390
+],
+[
+2880,
+-620
+],
+[
+2500,
+-560
+],
+[
+2250,
+-520
+],
+[
+2000,
+-520
+],
+[
+1720,
+-600
+]
+],
+"note": "conifer forest on the hills; fell-able trees within 60 m of the dirt roads"
+},
+{
+"id": "z_mine_pit",
+"type": "mine_pit",
+"job": "miner",
+"name": "Cornwall open-pit mine",
+"poly": [
+[
+2870,
+-150
+],
+[
+3040,
+-160
+],
+[
+3070,
+-20
+],
+[
+2950,
+30
+],
+[
+2860,
+-40
+]
+],
+"note": "terraced pit ~48 m deep, ore nodes on the benches, tunnel mouth on the east wall"
+},
+{
+"id": "z_desert",
+"type": "desert",
+"name": "Nevada desert",
+"poly": [
+[
+3000,
+260
+],
+[
+3960,
+260
+],
+[
+3960,
+1375
+],
+[
+3000,
+1375
+]
+],
+"note": "sand plateau with dunes, a canyon at x 3600, desert tracks; off-road driving"
+},
+{
+"id": "z_mountains",
+"type": "mountains",
+"name": "Dolomites",
+"poly": [
+[
+2900,
+-1000
+],
+[
+3960,
+-1000
+],
+[
+3960,
+-420
+],
+[
+2900,
+-420
+]
+],
+"note": "rocky ridge, peaks up to ~306 m, Gotthard Pass saddle"
+},
+{
+"id": "z_lake",
+"type": "lake",
+"name": "Alpine lake",
+"poly": [
+[
+3260,
+-1200
+],
+[
+3420,
+-1250
+],
+[
+3580,
+-1190
+],
+[
+3500,
+-1110
+],
+[
+3330,
+-1110
+]
+],
+"water_level_m": 85.5
+},
+{
+"id": "z_fishing",
+"type": "fishing_spot",
+"job": "fisher",
+"name": "River-mouth fishing water (existing water, Docklands)",
+"poly": [
+[
+1080,
+1080
+],
+[
+1222,
+1080
+],
+[
+1205,
+1265
+],
+[
+1050,
+1265
+]
+]
+},
+{
+"id": "farm_000",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "wheat",
+"name_ar": "حقل جاهز للقطف - قمح",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+446
+],
+[
+1928,
+446
+],
+[
+1928,
+536
+],
+[
+1798,
+536
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_001",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+556
+],
+[
+1928,
+556
+],
+[
+1928,
+646
+],
+[
+1798,
+646
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_002",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+666
+],
+[
+1928,
+666
+],
+[
+1928,
+756
+],
+[
+1798,
+756
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_003",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "olives",
+"name_ar": "حقل جاهز للقطف - زيتون",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+776
+],
+[
+1928,
+776
+],
+[
+1928,
+866
+],
+[
+1798,
+866
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_004",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+886
+],
+[
+1928,
+886
+],
+[
+1928,
+976
+],
+[
+1798,
+976
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_005",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+996
+],
+[
+1928,
+996
+],
+[
+1928,
+1086
+],
+[
+1798,
+1086
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_006",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "wheat",
+"name_ar": "حقل جاهز للقطف - قمح",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+1106
+],
+[
+1928,
+1106
+],
+[
+1928,
+1196
+],
+[
+1798,
+1196
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_007",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1798,
+1216
+],
+[
+1928,
+1216
+],
+[
+1928,
+1306
+],
+[
+1798,
+1306
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_008",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+446
+],
+[
+2088,
+446
+],
+[
+2088,
+536
+],
+[
+1958,
+536
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_009",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+556
+],
+[
+2088,
+556
+],
+[
+2088,
+646
+],
+[
+1958,
+646
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_010",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "onions",
+"name_ar": "حقل جاهز للقطف - بصل",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+666
+],
+[
+2088,
+666
+],
+[
+2088,
+756
+],
+[
+1958,
+756
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_011",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+776
+],
+[
+2088,
+776
+],
+[
+2088,
+866
+],
+[
+1958,
+866
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_012",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+886
+],
+[
+2088,
+886
+],
+[
+2088,
+976
+],
+[
+1958,
+976
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_013",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "potatoes",
+"name_ar": "حقل جاهز للقطف - بطاطا",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+996
+],
+[
+2088,
+996
+],
+[
+2088,
+1086
+],
+[
+1958,
+1086
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_014",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+1106
+],
+[
+2088,
+1106
+],
+[
+2088,
+1196
+],
+[
+1958,
+1196
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_015",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+1958,
+1216
+],
+[
+2088,
+1216
+],
+[
+2088,
+1306
+],
+[
+1958,
+1306
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_016",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+446
+],
+[
+2248,
+446
+],
+[
+2248,
+536
+],
+[
+2118,
+536
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_017",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+666
+],
+[
+2248,
+666
+],
+[
+2248,
+756
+],
+[
+2118,
+756
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_018",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+776
+],
+[
+2248,
+776
+],
+[
+2248,
+866
+],
+[
+2118,
+866
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_019",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "watermelons",
+"name_ar": "حقل جاهز للقطف - دلاع",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+886
+],
+[
+2248,
+886
+],
+[
+2248,
+976
+],
+[
+2118,
+976
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_020",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+996
+],
+[
+2248,
+996
+],
+[
+2248,
+1086
+],
+[
+2118,
+1086
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_021",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+1106
+],
+[
+2248,
+1106
+],
+[
+2248,
+1196
+],
+[
+2118,
+1196
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_022",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "tomatoes",
+"name_ar": "حقل جاهز للقطف - طماطم",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2118,
+1216
+],
+[
+2248,
+1216
+],
+[
+2248,
+1306
+],
+[
+2118,
+1306
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_023",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "olives",
+"name_ar": "حقل جاهز للقطف - زيتون",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+446
+],
+[
+2408,
+446
+],
+[
+2408,
+536
+],
+[
+2278,
+536
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_024",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+556
+],
+[
+2408,
+556
+],
+[
+2408,
+646
+],
+[
+2278,
+646
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_025",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+666
+],
+[
+2408,
+666
+],
+[
+2408,
+756
+],
+[
+2278,
+756
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_026",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "wheat",
+"name_ar": "حقل جاهز للقطف - قمح",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+776
+],
+[
+2408,
+776
+],
+[
+2408,
+866
+],
+[
+2278,
+866
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_027",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+886
+],
+[
+2408,
+886
+],
+[
+2408,
+976
+],
+[
+2278,
+976
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_028",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+996
+],
+[
+2408,
+996
+],
+[
+2408,
+1086
+],
+[
+2278,
+1086
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_029",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "olives",
+"name_ar": "حقل جاهز للقطف - زيتون",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+1106
+],
+[
+2408,
+1106
+],
+[
+2408,
+1196
+],
+[
+2278,
+1196
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_030",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2278,
+1216
+],
+[
+2408,
+1216
+],
+[
+2408,
+1306
+],
+[
+2278,
+1306
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_031",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+446
+],
+[
+2568,
+446
+],
+[
+2568,
+536
+],
+[
+2438,
+536
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_032",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+556
+],
+[
+2568,
+556
+],
+[
+2568,
+646
+],
+[
+2438,
+646
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_033",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "potatoes",
+"name_ar": "حقل جاهز للقطف - بطاطا",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+666
+],
+[
+2568,
+666
+],
+[
+2568,
+756
+],
+[
+2438,
+756
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_034",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+776
+],
+[
+2568,
+776
+],
+[
+2568,
+866
+],
+[
+2438,
+866
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_035",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+886
+],
+[
+2568,
+886
+],
+[
+2568,
+976
+],
+[
+2438,
+976
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_036",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "onions",
+"name_ar": "حقل جاهز للقطف - بصل",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+996
+],
+[
+2568,
+996
+],
+[
+2568,
+1086
+],
+[
+2438,
+1086
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_037",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+1106
+],
+[
+2568,
+1106
+],
+[
+2568,
+1196
+],
+[
+2438,
+1196
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_038",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2438,
+1216
+],
+[
+2568,
+1216
+],
+[
+2568,
+1306
+],
+[
+2438,
+1306
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_039",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+446
+],
+[
+2728,
+446
+],
+[
+2728,
+536
+],
+[
+2598,
+536
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_040",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "watermelons",
+"name_ar": "حقل جاهز للقطف - دلاع",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+556
+],
+[
+2728,
+556
+],
+[
+2728,
+646
+],
+[
+2598,
+646
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_041",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+666
+],
+[
+2728,
+666
+],
+[
+2728,
+756
+],
+[
+2598,
+756
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_042",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+776
+],
+[
+2728,
+776
+],
+[
+2728,
+866
+],
+[
+2598,
+866
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_043",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "tomatoes",
+"name_ar": "حقل جاهز للقطف - طماطم",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+886
+],
+[
+2728,
+886
+],
+[
+2728,
+976
+],
+[
+2598,
+976
+]
+],
+"state": "ripe: pick and load"
+},
+{
+"id": "farm_044",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+996
+],
+[
+2728,
+996
+],
+[
+2728,
+1086
+],
+[
+2598,
+1086
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_045",
+"type": "arable_plot",
+"job": "farmer",
+"crop": null,
+"name_ar": "أرض صالحة للزراعة",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+1106
+],
+[
+2728,
+1106
+],
+[
+2728,
+1196
+],
+[
+2598,
+1196
+]
+],
+"state": "free: plough, sow, water, wait, then it becomes a harvest field"
+},
+{
+"id": "farm_046",
+"type": "harvest_field",
+"job": "farmer",
+"crop": "watermelons",
+"name_ar": "حقل جاهز للقطف - دلاع",
+"size_m": [
+130,
+90
+],
+"poly": [
+[
+2598,
+1216
+],
+[
+2728,
+1216
+],
+[
+2728,
+1306
+],
+[
+2598,
+1306
+]
+],
+"state": "ripe: pick and load"
+}
+],
+"points": [
+{
+"id": "vp_pass",
+"type": "viewpoint",
+"name": "Gotthard Pass viewpoint",
+"pos": [
+3400,
+-690
+],
+"height_m": 139.9
+},
+{
+"id": "vp_hairpin",
+"type": "viewpoint",
+"name": "Hairpin 7 viewpoint",
+"pos": [
+3515,
+-470
+],
+"height_m": 61.3
+},
+{
+"id": "vp_lake",
+"type": "viewpoint",
+"name": "Alpine lake viewpoint",
+"pos": [
+3600,
+-1180
+],
+"height_m": 96.6
+},
+{
+"id": "vp_canyon",
+"type": "viewpoint",
+"name": "Canyon rim viewpoint",
+"pos": [
+3560,
+700
+],
+"height_m": 39.8
+},
+{
+"id": "vp_forest",
+"type": "viewpoint",
+"name": "Forest ridge viewpoint",
+"pos": [
+2300,
+-950
+],
+"height_m": 110.0
+}
+]
+}

@@ -1,0 +1,142 @@
+{
+  "_doc": "Electrician / utility repair (كهربائي الإنارة والإشارات) main job, approved by the owner 2026-12-23. Fault tickets on street lights and traffic lights (signalised junctions from design/roads.json), safety cones and power isolation, bucket truck, urgent traffic-light outages, crash-damaged poles, district substation faults. Office + NPC at a NEW proposed utility depot. Module: utility_job.gd (reuses the step overlay and call cards). Spec: systems/JOBS_SPEC.md section 14.",
+  "version": 1,
+  "job": "electrician",
+  "module": "utility_job.gd",
+  "depends_on": ["jobs_common.json", "street light + traffic light props with a fault flag and an on/off visual", "junction list (design/roads.json, 514 signalised)", "vehicle collision signal (JOBS_SPEC 2.7) for crash-damaged poles"],
+  "job_def": {
+    "name_ar": "كهربائي الإنارة والإشارات",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["utility_depot"],
+    "licence": {"fee": 0, "fee_key": "fees.licence.electrician", "label_ar": "مصلحة الإنارة العمومية والإشارات", "pos": [180.0, 0.0, 120.0], "pos_status": "proposed", "r": 3.0, "via_npc": true, "requirements": []},
+    "duty_point": {"label_ar": "غرفة التجهيز - المناوبة", "pos": [180.0, 0.0, 120.0], "r": 3.0, "duty_here": true, "via_npc": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "كهربائي متربص", "name_f_ar": "كهربائية متربصة", "salary": 300, "xp": 0, "auto": true, "unlocks_ar": ["شاحنة الخدمة", "مصابيح الأعمدة المنخفضة بالسلّم"], "uniform": {"model": ""}},
+      {"id": "electrician", "name_ar": "كهربائي", "name_f_ar": "كهربائية", "salary": 330, "xp": 60, "auto": true, "unlocks_ar": ["المصابيح المتذبذبة (أسلاك)", "تذكرتان في المهمة"], "uniform": {"model": ""}},
+      {"id": "lineman", "name_ar": "كهربائي الشبكات", "name_f_ar": "كهربائية الشبكات", "salary": 360, "xp": 180, "auto": true, "unlocks_ar": ["الشاحنة ذات السلة الرافعة", "الأعمدة العالية في الطرق الكبرى"], "uniform": {"model": ""}},
+      {"id": "signal_tech", "name_ar": "تقني إشارات المرور", "name_f_ar": "تقنية إشارات المرور", "salary": 400, "xp": 350, "auto": true, "req_stats": {"tickets": 30}, "unlocks_ar": ["إشارة مرور معطلة أو عالقة", "نداءات عاجلة بمكافأة"], "uniform": {"model": ""}},
+      {"id": "senior_electrician", "name_ar": "كهربائي أول", "name_f_ar": "كهربائية أولى", "salary": 440, "xp": 550, "auto": true, "unlocks_ar": ["الأعمدة المتضررة بعد حوادث السير", "ثلاث تذاكر في المهمة"], "uniform": {"model": ""}},
+      {"id": "emergency_crew", "name_ar": "فرقة التدخل الطارئ", "name_f_ar": "فرقة التدخل الطارئ", "salary": 480, "xp": 790, "auto": true, "req_stats": {"tickets": 100}, "unlocks_ar": ["شاحنة المولّد", "إنارة مؤقتة لمواقع الحوادث (مع الحماية المدنية)"], "uniform": {"model": ""}},
+      {"id": "substation_tech", "name_ar": "تقني محطات التحويل", "name_f_ar": "تقنية محطات التحويل", "salary": 520, "xp": 1055, "auto": true, "unlocks_ar": ["عطل محطة التحويل (حي كامل بلا إنارة)", "أعلى أجر للتذكرة"], "uniform": {"model": ""}},
+      {"id": "crew_chief", "name_ar": "رئيس فرقة", "name_f_ar": "رئيسة فرقة", "salary": 570, "xp": 1350, "auto": true, "unlocks_ar": ["مرافقة المتربصين (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "network_supervisor", "name_ar": "مشرف الشبكة", "name_f_ar": "مشرفة الشبكة", "salary": 620, "xp": 1670, "auto": true, "unlocks_ar": ["توزيع التذاكر على الفرق (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "utility_director", "name_ar": "مدير مصلحة الإنارة", "name_f_ar": "مديرة مصلحة الإنارة", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true, "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {"service_van": "trainee", "ladder_lamps": "trainee", "flicker": "electrician", "bucket_truck": "lineman", "high_lamps": "lineman", "traffic_lights": "signal_tech", "crash_poles": "senior_electrician", "generator_truck": "emergency_crew", "substation": "substation_tech", "mentor": "crew_chief", "assign_tickets": "network_supervisor", "hire": "utility_director", "fire": "utility_director"},
+    "duty_perms": ["service_van", "bucket_truck", "generator_truck", "traffic_lights", "substation"],
+    "vehicles": {
+      "service_van": {"name_ar": "شاحنة الخدمة", "min_rank": "trainee", "duty": true, "v_cap_mps": 28},
+      "bucket_truck": {"name_ar": "شاحنة بسلة رافعة", "min_rank": "lineman", "duty": true, "v_cap_mps": 22, "bucket_reach_m": 12.0},
+      "generator_truck": {"name_ar": "شاحنة المولّد", "min_rank": "emergency_crew", "duty": true, "v_cap_mps": 22}
+    },
+    "uniform_direction": "dark grey work suit with yellow reflective bands, helmet with visor, insulated gloves; generic city emblem"
+  },
+  "npc": {
+    "id": "npc_utility_engineer",
+    "name_ar": "المهندس ياسين",
+    "role_ar": "مهندس المناوبة",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مصلحة الإنارة العمومية والإشارات", "map_icon": "utility (new icon: bulb + bolt)", "building": "proposed: a kept Midtown decor building chosen by level-designer"},
+    "pos": [182.0, 0.0, 124.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "السلام عليكم. نحتاجو كهربائيين للإنارة وإشارات المرور. تحب تبدا؟",
+      "licence_given": "مرحبا بيك في الفرقة. القاعدة الأولى: اقطع التيار قبل ما تلمس أي سلك.",
+      "greet_off_duty": "البس التجهيز وابدأ المناوبة.",
+      "greet_on_duty": "عندنا أعطال في المدينة. اختار التذاكر.",
+      "mission_accept": "التذاكر راهي في جهازك. لا تنسى الأقماع.",
+      "mission_none": "الشبكة تخدم مليح دروك، ارجع بعد شوية.",
+      "busy": "كمّل التذاكر اللي عندك قبل.",
+      "urgent_radio": "عاجل! إشارة مرور طافية في %s. روح دروك.",
+      "report_ok": "خدمة نظيفة وآمنة. هذي مكافأة المهمة.",
+      "report_late": "تأخرت، والناس اشتكات. المكافأة ناقصة.",
+      "report_fail": "خدمت بلا أمان. ما كاش مكافأة، وراجع قواعد السلامة.",
+      "refuse_rank": "هذا العطل يحتاج رتبة أعلى.",
+      "promotion": "خدمتك ممتازة، راك %s دروك."
+    },
+    "missions": [
+      {"id": "tickets_lamps", "title_ar": "أعطال الإنارة", "desc_ar": "1-3 مصابيح طافية قريبة", "min_rank": "trainee", "ticket_pool": ["lamp_out"]},
+      {"id": "tickets_mixed", "title_ar": "أعطال الإنارة والأسلاك", "desc_ar": "مصابيح طافية ومتذبذبة", "min_rank": "electrician", "ticket_pool": ["lamp_out", "flicker"]},
+      {"id": "tickets_high", "title_ar": "الطرق الكبرى", "desc_ar": "أعمدة عالية بالسلة الرافعة", "min_rank": "lineman", "ticket_pool": ["lamp_out_high", "flicker"]},
+      {"id": "tickets_signals", "title_ar": "إشارات المرور", "desc_ar": "إشارات معطلة أو عالقة", "min_rank": "signal_tech", "ticket_pool": ["signal_dark", "signal_stuck"]},
+      {"id": "tickets_crash", "title_ar": "أعمدة متضررة", "desc_ar": "أعمدة صدمتها السيارات", "min_rank": "senior_electrician", "ticket_pool": ["crash_pole"]},
+      {"id": "on_call", "title_ar": "مناوبة النداءات العاجلة", "desc_ar": "تستقبل النداءات العاجلة بالراديو لمدة 15 دقيقة", "min_rank": "signal_tech", "ticket_pool": ["signal_dark"], "urgent": true, "window_s": 900.0},
+      {"id": "substation", "title_ar": "عطل محطة تحويل", "desc_ar": "حي كامل بلا إنارة: تشخيص وإصلاح في عدة مراحل", "min_rank": "substation_tech", "ticket_pool": ["substation"]}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each ticket pays when closed in the field. The mission bonus needs all tickets closed (or expired) and a report at the NPC within report_window_s with the company vehicle parked at the depot.", "report_window_s": 900.0}
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "ساحة المصلحة", "pos": [190.0, 0.0, 130.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [195.0, 0.0, 135.0], "ry": 0.0},
+    "assets": {
+      "street_lights": "precomputed: one lamp post every ~35 m on boulevards/avenues/streets of design/roads.json (both sides on boulevards); low = street/local (ladder), high = boulevard/avenue (bucket truck)",
+      "traffic_lights": "design/roads.json junctions with control = signals (514)",
+      "substations": [{"id": "sub_midtown", "district": "Midtown", "pos": [150.0, 0.0, 60.0]}, {"id": "sub_manhattan", "district": "Manhattan", "pos": [-450.0, 0.0, -600.0]}, {"id": "sub_mayfair", "district": "Mayfair", "pos": [200.0, 0.0, 1000.0]}, {"id": "sub_docklands", "district": "Docklands", "pos": [1300.0, 0.0, 100.0]}],
+      "substations_note": "placeholder points; level-designer places small fenced kiosk props"
+    },
+    "tickets_per_mission_by_rank": {"trainee": 1, "electrician": 2, "senior_electrician": 3},
+    "ticket_spawn": {"dist_m": [150.0, 1200.0], "prefer_rule": "faults are drawn among assets the player's rank allows, weighted to the player's current district"},
+    "faults": [
+      {"id": "lamp_out", "name_ar": "مصباح طافٍ", "asset": "street_light_low", "min_rank": "trainee", "steps": ["cones", "isolate", "ladder", "replace_bulb", "restore", "test", "remove_cones"], "time_s": 900},
+      {"id": "lamp_out_high", "name_ar": "مصباح طافٍ في عمود عالٍ", "asset": "street_light_high", "min_rank": "lineman", "needs_vehicle": "bucket_truck", "steps": ["cones", "isolate", "bucket_up", "replace_bulb", "bucket_down", "restore", "test", "remove_cones"], "time_s": 900},
+      {"id": "flicker", "name_ar": "مصباح متذبذب", "asset": "street_light_low", "min_rank": "electrician", "steps": ["cones", "isolate", "open_box", "fix_wiring", "close_box", "restore", "test", "remove_cones"], "time_s": 900},
+      {"id": "signal_dark", "name_ar": "إشارة مرور طافية", "asset": "traffic_light", "min_rank": "signal_tech", "needs_vehicle": "bucket_truck", "urgent": true, "steps": ["cones", "isolate", "open_cabinet", "replace_power_unit", "restore", "test_cycle", "remove_cones"], "time_s": 420},
+      {"id": "signal_stuck", "name_ar": "إشارة مرور عالقة على الأحمر", "asset": "traffic_light", "min_rank": "signal_tech", "steps": ["open_cabinet", "diagnose", "reset_controller", "test_cycle", "close_cabinet"], "time_s": 600},
+      {"id": "crash_pole", "name_ar": "عمود متضرر بعد حادث", "asset": "street_light_any", "min_rank": "senior_electrician", "needs_vehicle": "bucket_truck", "steps": ["cones", "isolate", "secure_pole", "replace_pole_head", "reconnect", "restore", "test", "remove_cones"], "time_s": 1200, "spawn_rule": "spawned by a vehicle collision with a lamp post above impulse 8000 (any player or NPC)"},
+      {"id": "substation", "name_ar": "عطل محطة تحويل", "asset": "substation", "min_rank": "substation_tech", "needs_vehicle": "generator_truck", "steps": ["cones", "isolate", "diagnose", "replace_breaker", "check_cables", "restore", "test", "remove_cones"], "time_s": 1500, "effect": "district street lights off at night until fixed"}
+    ],
+    "steps": {
+      "cones": "وضع أقماع السلامة", "remove_cones": "رفع الأقماع", "isolate": "قطع التيار", "restore": "إعادة التيار", "ladder": "نصب السلّم",
+      "bucket_up": "رفع السلة", "bucket_down": "إنزال السلة", "replace_bulb": "تغيير المصباح", "open_box": "فتح علبة التوصيل", "close_box": "غلق العلبة",
+      "fix_wiring": "إصلاح الأسلاك", "open_cabinet": "فتح خزانة الإشارات", "close_cabinet": "غلق الخزانة", "replace_power_unit": "تغيير وحدة التغذية",
+      "diagnose": "التشخيص", "reset_controller": "إعادة تشغيل المتحكم", "test_cycle": "تجربة دورة الإشارات", "test": "التجربة",
+      "secure_pole": "تثبيت العمود", "replace_pole_head": "تغيير رأس العمود", "reconnect": "إعادة التوصيل", "replace_breaker": "تغيير القاطع", "check_cables": "فحص الكوابل"
+    },
+    "work": {
+      "park_radius_m": 15.0,
+      "asset_radius_m": 3.0,
+      "step_hold_s": 1.3,
+      "decoys": [1, 2],
+      "order_strict": true,
+      "safety_rules": {
+        "shock": "a step that touches wires (replace_bulb, fix_wiring, replace_power_unit, replace_pole_head, reconnect, replace_breaker) chosen BEFORE 'isolate' = electric shock: 20 s stun, safety_fail flag, ticket quality x0.5",
+        "no_cones": "starting work without 'cones' on tickets that list it: safety_fail flag, quality x0.7",
+        "report_effect": "any safety_fail in the mission = no mission bonus (report_fail line)"
+      },
+      "quality_formula": "quality = max(0.2, 1 - 0.2 * wrong) * (shock ? 0.5 : 1) * (no_cones ? 0.7 : 1)"
+    },
+    "urgent": {"radio_interval_s": [120.0, 300.0], "offer_timeout_s": 30.0, "bonus_mult": 0.3, "rule": "only during an accepted on_call mission; a dark signal turns its junction into a flashing-amber junction until fixed (visual hook; NPC traffic later)"},
+    "pay": {
+      "ticket_formula": "pay = round(pay_fault * rank_mult(r) * quality * time_mult * (urgent ? 1 + bonus_mult : 1))",
+      "mission_bonus_formula": "bonus = round(mission_bonus * closed / total) if no safety_fail else 0"
+    },
+    "rate_limits": {"accept_mission_per_min": 2, "step_per_s": 2}
+  },
+  "economy_fallback": {
+    "salaries": {"electrician": {"trainee": 300, "electrician": 330, "lineman": 360, "signal_tech": 400, "senior_electrician": 440, "emergency_crew": 480, "substation_tech": 520, "crew_chief": 570, "network_supervisor": 620, "utility_director": 700}},
+    "activities": {"electrician": {
+      "lamp_out": {"pay": 260, "xp": 10},
+      "lamp_out_high": {"pay": 360, "xp": 14},
+      "flicker": {"pay": 320, "xp": 12},
+      "signal_dark": {"pay": 520, "xp": 20},
+      "signal_stuck": {"pay": 420, "xp": 16},
+      "crash_pole": {"pay": 650, "xp": 24},
+      "substation": {"pay": 1200, "xp": 40},
+      "mission_bonus": {"pay": 200, "xp": 8}
+    }},
+    "fees": {"licence": {"electrician": 0}}
+  },
+  "server_checks": [
+    "ELE-S1 tickets are generated by the server on mission accept (asset ids); a ticket can be worked only by its owner.",
+    "ELE-S2 vehicle parked within park_radius_m, player on foot within asset_radius_m (bucket steps: player in the bucket truck's bucket seat).",
+    "ELE-S3 strict step order and hold time checked per step (SC3); shock/cones rules evaluated by the server.",
+    "ELE-S4 asset state (fault/fixed) is server-owned and broadcast; crash_pole tickets only from server-detected collisions.",
+    "ELE-S5 mission bonus once, at the NPC, within report_window_s, with no safety_fail."
+  ],
+  "_notes": {"new_site": "The utility depot (180, 120) and the 4 substations are placeholders. The office needs a new map icon (bulb + bolt) in الوظائف الرئيسية.", "calibrate": "All points."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions proposed/calibrate."}
+}

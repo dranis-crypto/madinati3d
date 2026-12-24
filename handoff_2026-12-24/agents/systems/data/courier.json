@@ -1,0 +1,159 @@
+{
+  "_doc": "Courier / postman (موزع الطرود) main job: parcel rounds from the post office to homes and shops, express and registered mail, rural rounds at high rank. Godot WORLD coords; y = 0.0 = snap, all calibrate. Module: courier_job.gd. Spec: systems/JOBS_SPEC.md section 7.",
+  "version": 1,
+  "job": "courier",
+  "module": "courier_job.gd",
+  "depends_on": ["jobs_common.json", "door points for homes (precomputed from design/buildings.json footprints)"],
+  "job_def": {
+    "name_ar": "موزع الطرود",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["post_office"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.courier",
+      "label_ar": "شباك مكتب البريد",
+      "pos": [-506.8, 0.0, -550.2],
+      "r": 3.0,
+      "requirements": []
+    },
+    "duty_point": {"label_ar": "قاعة الفرز - المناوبة", "pos": [-506.8, 0.0, -550.2], "r": 3.0, "duty_here": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "موزع متربص", "name_f_ar": "موزعة متربصة", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["دراجة نارية صغيرة", "جولة من 4 طرود قريبة (حتى 800 م)"], "uniform": {"model": ""}},
+      {"id": "courier", "name_ar": "موزع طرود", "name_f_ar": "موزعة طرود", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["جولة من 6 طرود (حتى 1.5 كم)"], "uniform": {"model": ""}},
+      {"id": "van_courier", "name_ar": "موزع بشاحنة صغيرة", "name_f_ar": "موزعة بشاحنة صغيرة", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["فان البريد", "جولة من 10 طرود", "طرود كبيرة للمحلات"], "uniform": {"model": ""}},
+      {"id": "express_courier", "name_ar": "موزع البريد السريع", "name_f_ar": "موزعة البريد السريع", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"parcels": 60},
+       "unlocks_ar": ["طرود سريعة بمهلة ومكافأة"], "uniform": {"model": ""}},
+      {"id": "registered_mail", "name_ar": "موزع البريد المضمون", "name_f_ar": "موزعة البريد المضمون", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["رسائل مضمونة: التسليم يدوياً لساكن يخرج إلى الباب"], "uniform": {"model": ""}},
+      {"id": "senior_courier", "name_ar": "موزع أول", "name_f_ar": "موزعة أولى", "salary": 480, "xp": 790, "auto": true,
+       "unlocks_ar": ["جولة من 14 طرداً", "الطرود الهشة"], "uniform": {"model": ""}},
+      {"id": "rural_courier", "name_ar": "موزع الأرياف", "name_f_ar": "موزعة الأرياف", "salary": 520, "xp": 1055, "auto": true,
+       "req_stats": {"parcels": 250},
+       "unlocks_ar": ["جولات الأرياف (مكاتب المزرعة والمنجم والحطابين)", "أجر المسافة"], "uniform": {"model": ""}},
+      {"id": "route_planner", "name_ar": "مخطط الجولات", "name_f_ar": "مخططة الجولات", "salary": 570, "xp": 1350, "auto": true,
+       "unlocks_ar": ["مكافأة الترتيب الأمثل للجولة +15%"], "uniform": {"model": ""}},
+      {"id": "dispatch_head", "name_ar": "رئيس مصلحة التوزيع", "name_f_ar": "رئيسة مصلحة التوزيع", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["إرسال طرود اللاعبين (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "postmaster", "name_ar": "مدير مكتب البريد", "name_f_ar": "مديرة مكتب البريد", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "scooter": "trainee",
+      "post_van": "van_courier",
+      "big_parcels": "van_courier",
+      "express": "express_courier",
+      "registered": "registered_mail",
+      "fragile": "senior_courier",
+      "rural_round": "rural_courier",
+      "route_bonus": "route_planner",
+      "player_parcels": "dispatch_head",
+      "hire": "postmaster",
+      "fire": "postmaster"
+    },
+    "duty_perms": ["scooter", "post_van", "express", "registered", "rural_round", "player_parcels"],
+    "vehicles": {
+      "scooter": {"name_ar": "دراجة نارية للبريد", "min_rank": "trainee", "duty": true, "deposit_key": "fees.deposit.scooter", "capacity": 6},
+      "post_van": {"name_ar": "فان البريد", "min_rank": "van_courier", "duty": true, "deposit_key": "fees.deposit.post_van", "capacity": 16}
+    },
+    "uniform_direction": "yellow-and-blue postal jacket and cap, generic (no real postal logo)"
+  },
+  "npc": {
+    "id": "npc_post_chief",
+    "name_ar": "السيدة فريدة",
+    "role_ar": "رئيسة قاعة الفرز",
+    "gender": "f",
+    "model": "",
+    "office": {"label_ar": "مكتب البريد", "map_icon": "post_office", "building": "design/buildings.json b00954"},
+    "pos": [-504.0, 0.0, -548.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "Licence and duty on/off are opened from this NPC's menu.",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "صباح الخير. نحتاجو موزعين للطرود. تحب تبدا؟",
+      "licence_given": "مرحبا بيك. كل طرد يوصل لصاحبه، لا أكثر ولا أقل.",
+      "greet_off_duty": "خذ السترة وابدأ المناوبة.",
+      "greet_on_duty": "الطرود مفروزة. اختار جولتك.",
+      "mission_accept": "الطرود في الرف، حمّلها وانطلق.",
+      "mission_none": "ما كاش طرود لرتبتك دروك.",
+      "busy": "كمّل الجولة اللي عندك قبل.",
+      "report_ok": "كل الطرود وصلت. هذي مكافأة الجولة.",
+      "report_late": "الجولة تأخرت. المكافأة ناقصة.",
+      "report_fail": "طرود ضاعت أو تكسرت. ما كاش مكافأة.",
+      "refuse_rank": "هذي الجولة تحتاج رتبة أعلى.",
+      "promotion": "راكي %s دروك، مبروك."
+    },
+    "missions": [
+      {"id": "round_small", "title_ar": "جولة قريبة", "desc_ar": "4 طرود حتى 800 م", "min_rank": "trainee", "activity": "round"},
+      {"id": "round_normal", "title_ar": "جولة عادية", "desc_ar": "6 طرود حتى 1.5 كم", "min_rank": "courier", "activity": "round"},
+      {"id": "round_van", "title_ar": "جولة الفان", "desc_ar": "10 طرود منها كبيرة", "min_rank": "van_courier", "activity": "round"},
+      {"id": "round_express", "title_ar": "البريد السريع", "desc_ar": "جولة فيها طرود بمهلة", "min_rank": "express_courier", "activity": "round"},
+      {"id": "round_registered", "title_ar": "البريد المضمون", "desc_ar": "رسائل تُسلَّم يداً بيد", "min_rank": "registered_mail", "activity": "round"},
+      {"id": "round_rural", "title_ar": "جولة الأرياف", "desc_ar": "المكاتب والمستودعات في الأرياف", "min_rank": "rural_courier", "activity": "round"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each parcel pays at drop. The round bonus (activities.courier.round) is paid at the NPC report with the vehicle parked back, within report_window_s after the last drop.", "report_window_s": 600.0}
+  },
+  "activity": {
+    "sorting_point": {"label_ar": "رف الطرود", "pos": [-500.0, 0.0, -545.0], "r": 2.5},
+    "vehicle_point": {"label_ar": "موقف مركبات البريد", "pos": [-495.0, 0.0, -560.0], "r": 4.0},
+    "vehicle_spawn": {"pos": [-490.0, 0.0, -565.0], "ry": 0.0},
+    "round": {
+      "size_by_rank": {"trainee": 4, "courier": 6, "van_courier": 10, "senior_courier": 14},
+      "max_dist_m_by_rank": {"trainee": 800, "courier": 1500, "van_courier": 2500, "rural_courier": -1},
+      "load_hold_s_per_parcel": 0.8,
+      "round_time_formula": "t_limit = 120 + sum(leg_m) / 9.0 + 25 * parcels",
+      "destination_pool": "design/buildings.json homes + shops; door point precomputed; no two parcels at the same door",
+      "rural_destinations": ["farm office (2140, 560)", "logging camp (2080, -620)", "mine office (2820, -60)", "farm_market (1530, 100)", "timber_depot (1560, -50)", "ore_depot (1625, 40)"]
+    },
+    "drop": {
+      "vehicle_stop_radius_m": 30.0,
+      "door_radius_m": 2.5,
+      "hold_s": 1.5,
+      "on_foot_only": true,
+      "registered_npc_wait_s": 4.0,
+      "fragile": {"carry_drop_on_sprint": false, "damage_on_vehicle_hit": true, "fail_hits": 2}
+    },
+    "parcel_kinds": [
+      {"id": "standard", "name_ar": "طرد عادي", "min_rank": "trainee", "weight": 6},
+      {"id": "big", "name_ar": "طرد كبير", "min_rank": "van_courier", "weight": 2, "needs_vehicle": "post_van"},
+      {"id": "express", "name_ar": "طرد سريع", "min_rank": "express_courier", "weight": 2, "own_limit_formula": "t = 60 + leg_m / 10"},
+      {"id": "registered", "name_ar": "رسالة مضمونة", "min_rank": "registered_mail", "weight": 1},
+      {"id": "fragile", "name_ar": "طرد هش", "min_rank": "senior_courier", "weight": 1}
+    ],
+    "pay": {
+      "parcel_formula": "pay = round(base_kind * rank_mult(r))",
+      "round_bonus_formula": "bonus = round(round_bonus * delivered / size * time_mult)",
+      "rural_formula": "pay += round(per_km_rural * leg_m / 1000) for rural legs",
+      "route_bonus_formula": "route_planner only: +15% of the round bonus if the delivery order matches the server's nearest-neighbour order",
+      "failed_parcel": "fragile broken / express late: that parcel pays 0 (express late pays late_mult), round continues"
+    },
+    "rate_limits": {"start_round_per_min": 2, "drop_per_min": 12}
+  },
+  "economy_fallback": {
+    "salaries": {"courier": {"trainee": 300, "courier": 330, "van_courier": 360, "express_courier": 400, "registered_mail": 440, "senior_courier": 480, "rural_courier": 520, "route_planner": 570, "dispatch_head": 620, "postmaster": 700}},
+    "activities": {"courier": {
+      "standard": {"pay": 80, "xp": 4},
+      "big": {"pay": 120, "xp": 5},
+      "express": {"pay": 140, "xp": 6},
+      "registered": {"pay": 150, "xp": 7},
+      "fragile": {"pay": 160, "xp": 7},
+      "round": {"pay": 200, "xp": 10},
+      "rural": {"per_km": 120}
+    }},
+    "fees": {"licence": {"courier": 0}, "deposit": {"scooter": 0, "post_van": 0}}
+  },
+  "server_checks": [
+    "COU-S1 the server generates the round (destinations + parcel uids); the client cannot add parcels.",
+    "COU-S2 drop: player on foot within door_radius_m of THAT parcel's door, vehicle parked within vehicle_stop_radius_m, hold checked (SC3).",
+    "COU-S3 min time between two drops = leg_m / 30 (SC8).",
+    "COU-S4 round bonus only once per round; abandoned rounds (off duty, vehicle lost) pay delivered parcels only.",
+    "COU-S5 a parcel uid is delivered once."
+  ],
+  "_notes": {"calibrate": "Post office points around design/buildings.json b00954 (-506.8, -550.2); interior 'yes' in CITY_PLAN 2.4."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions are calibrate."}
+}

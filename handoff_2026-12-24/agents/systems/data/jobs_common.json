@@ -1,0 +1,151 @@
+{
+  "_doc": "Madinati3D shared rules for every civilian job (main + side). Formulas, anti-farming, server checks, economy key schema. Job files in this folder reference these by name. Every DZD number lives in economy_fallback blocks and is a PLACEHOLDER until /home/claude/agents/economy/economy.json exists; code reads economy.json first, then the fallback. Source: systems/JOBS_SPEC.md section 2.",
+  "version": 1,
+  "currency_ar": "دج",
+  "rank_xp_curve": {
+    "formula": "xp_total(r) = round_to(xp_base * r^xp_exp, xp_round); r = rank order (0-based)",
+    "main_10": {"xp_base": 60, "xp_exp": 1.6, "xp_round": 5, "precomputed": [0, 60, 180, 350, 550, 790, 1055, 1350, 1670, 2020]},
+    "side_5": {"xp_base": 80, "xp_exp": 1.5, "xp_round": 5, "precomputed": [0, 80, 225, 415, 640]},
+    "note": "Job files store the precomputed xp per rank (JobSystem reads ranks[].xp). Recompute with the formula when tuning xp_base / xp_exp; never hand-edit a single rank."
+  },
+  "rank_pay": {
+    "formula": "rank_mult(r) = 1 + rank_pay_step * r",
+    "rank_pay_step": 0.05,
+    "range": [1.0, 1.45],
+    "applies_to": "every per-task pay of main jobs. Side jobs do NOT use it (their income is the depot price; tiers unlock tools instead)."
+  },
+  "retainer": {
+    "doc": "Small rank salary for MAIN jobs, paid by JobSystem.tick every pay_interval_s of active duty, but only if at least min_tasks_per_period tasks were completed in that period (pay_gate = task). Stops AFK-on-duty farming that a pure salary invites.",
+    "pay_gate": "task",
+    "min_tasks_per_period": 1,
+    "economy_key": "salaries.<job>.<rank_id>"
+  },
+  "quality": {
+    "formula": "quality_mult = max(q_min, 1 - wrong_penalty * wrong_steps)",
+    "wrong_penalty": 0.2,
+    "q_min": 0.2,
+    "note": "Same rule as EMS treatment (ems_config.treatment). XP is never reduced by wrong steps."
+  },
+  "timing": {
+    "formula": "time_mult = (t_used <= t_limit) ? 1 + bonus_max * clamp((t_limit - t_used) / t_limit, 0, 1) : late_mult",
+    "bonus_max": 0.25,
+    "late_mult": 0.5,
+    "note": "Per-job overrides allowed (taxi uses comfort instead, trucker food uses its own limit)."
+  },
+  "anti_farm": {
+    "doc": "Applies to every SELL of a harvested item at a depot (farming, logging, mining, fishing). Two independent multipliers: the player's own rolling 24 h total (tiers), and the server-wide depot saturation (decays).",
+    "unit_price_formula": "unit_price = floor(base_price * quality * fresh * player_mult(n) * market_mult(S))",
+    "player_mult": {
+      "formula": "n <= soft_cap: 1.0 ; soft_cap < n <= hard_cap: over_soft_mult ; n > hard_cap: refused",
+      "window_s": 86400,
+      "over_soft_mult": 0.5,
+      "n_definition": "units of the same item CATEGORY sold by this character in the rolling window, counting the unit being sold",
+      "caps_key": "caps.<job>.<category>.soft|hard"
+    },
+    "market_mult": {
+      "formula": "market_mult = clamp(1 - sat_k * S / S_ref, sat_floor, 1)",
+      "decay_formula": "S(t) = S(t0) * 0.5^((t - t0) / half_life_s) + units_sold_now",
+      "sat_k": 0.5,
+      "sat_floor": 0.6,
+      "half_life_s": 1800,
+      "S_ref_key": "caps.<job>.<category>.market_ref",
+      "scope": "per depot, per category, server-wide. Single-player: per save (still useful against one-spot grinding)."
+    },
+    "harvest_guards": {
+      "node_respawn": "every resource node (tree, ore node, fish cell, harvest field section) has its own respawn timer in the job file",
+      "claim_lock_s": 60,
+      "claim_note": "the first player who starts harvesting a node owns it for claim_lock_s; others see it greyed",
+      "carry_limits": "on foot: 1 bulky unit (log, crate, ore sack) or the tool bag; vehicles have cargo_capacity",
+      "min_action_s_tolerance": 0.9,
+      "travel_plausibility": "server refuses a sell when (t_sell - t_harvest) < dist(node, depot) / v_max_mps; v_max_mps = 45"
+    }
+  },
+  "freshness": {
+    "formula": "fresh(age) = age <= fresh_s ? 1 : max(fresh_min, 1 - (1 - fresh_min) * (age - fresh_s) / (spoil_s - fresh_s))",
+    "used_by": ["fisher", "farmer (tomatoes, watermelon)", "trucker food/reefer"],
+    "note": "Per-item fresh_s / spoil_s / fresh_min live in the job file. Items with no freshness block use fresh = 1."
+  },
+  "items": {
+    "doc": "Harvested and cargo items are minted by the authority (server online, local JobSystem offline) with provenance. Required new shared module: inventory.gd (see JOBS_SPEC 2.6).",
+    "provenance_fields": ["uid", "item_id", "qty", "quality", "t_minted", "source_node", "minted_by_pid", "job"],
+    "container_kinds": ["hands", "backpack", "vehicle_cargo", "cooler"],
+    "rules": [
+      "An item is sold or delivered once: the server deletes the uid on sale.",
+      "Items cannot be dropped for another player to sell in v1 (no trade). Trading comes later through a trade RPC with audit.",
+      "Vehicle cargo is lost if the vehicle is despawned, destroyed or returned with cargo inside (toast warns first)."
+    ]
+  },
+  "work_vehicles": {
+    "doc": "Company vehicles taken at a job point. One at a time per player across all jobs. Deposit (if any) is refunded on return within return_r of the spawn point and kept if the vehicle is lost/destroyed/abandoned.",
+    "deposit_key": "fees.deposit.<vehicle_id>",
+    "return_r": 15.0,
+    "abandon_s": 300,
+    "abandon_dist_m": 150,
+    "abandon_rule": "vehicle despawns when the player has been more than abandon_dist_m away for abandon_s; counts as lost"
+  },
+  "duty_rules": {
+    "main_jobs": "Licence + on duty at the job's duty point. One shift at a time across all jobs (JobSystem rule). Main job licences stack (non-exclusive).",
+    "side_jobs": "No duty and no salary. Harvesting is allowed only while the player is NOT on duty in any job (WORLD_BIBLE 7.1: side work only off duty). Licence still required.",
+    "faction_mix": "A faction member may hold civilian licences, but works them only off faction duty."
+  },
+  "npc_rules": {
+    "doc": "Owner rule 2026-12-23: every MAIN job has its own office (same map icon as the job) with one NPC (the job's boss/dispatcher). The player gets the licence, toggles duty, takes missions and reports back through this NPC. Each main job file has an npc block.",
+    "schema": {
+      "id": "string", "name_ar": "realistic Arabic name", "role_ar": "title shown above the head and in the dialogue header", "gender": "m|f", "model": "avatar path (empty = placeholder)",
+      "office": "{label_ar, map_icon, building}", "pos": "[x, y, z] world, calibrate", "ry": "yaw", "talk_radius_m": "float",
+      "menu": "ordered menu entries: licence, duty, missions, report, ranks, resign",
+      "lines": "short Arabic lines by key: greet_no_licence, licence_given, greet_off_duty, greet_on_duty, mission_accept, mission_none, busy, report_ok, report_late, report_fail, refuse_rank, promotion (+ job radio lines). %s = runtime value",
+      "missions": "[{id, title_ar, desc_ar, min_rank, ...activity params}]: shown in rank order; locked ones greyed with the needed rank",
+      "report": "{required, where: npc, rule, report_window_s}"
+    },
+    "flow": [
+      "1. Walk within talk_radius_m: prompt bubble «تحدث مع <role_ar>» (UiKit Host.show_bubble).",
+      "2. Tap: NPC dialogue sheet opens with the line for the player's state (no licence / off duty / on duty / mission active / mission done).",
+      "3. Menu: licence (opens LicenceOfficeUI for this job), duty on/off, missions (list), report (only when a mission is done or expired), ranks (info panel), resign (confirm dialog; fixes the missing resign button noted in gameplay README 6.3).",
+      "4. Accept a mission: one active mission per player across all jobs; the field tasks start (in-field offers come by radio from the same NPC, so the player does not walk back between tasks).",
+      "5. Field tasks pay on completion (server). The mission bonus is paid only at the report step at the NPC within report_window_s, with company vehicles returned.",
+      "6. Missing the report window: bonus lost, vehicle deposit rules apply, mission closed with outcome unreported."
+    ],
+    "mission_bonus_formula": "bonus = round(bonus_base * completed / total * quality_avg) ; 0 if outcome failed or safety_fail",
+    "promotion_moment": "Rank-ups earned in the field are announced by toast immediately and congratulated by the NPC line 'promotion' at the next talk.",
+    "side_jobs": "Side jobs keep a simple office counter (licence + tool shop). An NPC there is optional and has no missions (proposal)."
+  },
+  "server_checks_common": [
+    {"id": "SC1", "rule": "Every reward (money, xp, item mint) is computed by the authority. The client only sends intents (accept, start_action, end_action, deliver, sell)."},
+    {"id": "SC2", "rule": "Proximity uses the server's last ACCEPTED position (city match), never a client-sent coordinate."},
+    {"id": "SC3", "rule": "Hold actions: client sends start then end; the server checks t_end - t_start >= hold_s * min_action_s_tolerance."},
+    {"id": "SC4", "rule": "Rate limits per action id (rate_limits in each job file); excess requests are dropped and counted in a flags collection."},
+    {"id": "SC5", "rule": "Licence, rank, duty and vehicle permission are re-checked on every intent, not cached from accept."},
+    {"id": "SC6", "rule": "Timed tasks use server timestamps; client timers are display only."},
+    {"id": "SC7", "rule": "Distance-based pay uses data distances (route tables, straight-line x road_factor), never the odometer alone, so circling does not pay."},
+    {"id": "SC8", "rule": "Minimum plausible time per distance-based task = route_m / v_cap_mps; faster completions are refused and flagged."},
+    {"id": "SC9", "rule": "Player-to-player payments (repair invoices, taxi fares) are clamped by a server formula, need the payer's confirm, and are written to audit with both ids."},
+    {"id": "SC10", "rule": "XP from player-to-player services is capped per (provider, customer) pair per hour."},
+    {"id": "SC11", "rule": "dt is clamped (defaults.max_tick_s); background time pays nothing."},
+    {"id": "SC12", "rule": "Offline (single-player) progress is never trusted online; import rules of DESIGN 2.4 apply to every job career."}
+  ],
+  "ledger_reasons": ["salary_<job>", "task_<job>_<activity>", "sell_<job>_<item>", "fare_<job>", "invoice_<job>", "licence_<job>", "deposit_<vehicle>", "deposit_refund_<vehicle>", "parts_<job>", "seed_<crop>", "tool_<tool>", "fine_<job>_<reason>"],
+  "economy_key_schema": {
+    "salaries.<job>.<rank_id>": "int DZD per pay_interval_s (main jobs: retainer, task-gated)",
+    "activities.<job>.<activity_id>.pay|xp": "int base pay / xp per completed task (before rank_mult and quality)",
+    "activities.<job>.<activity_id>.<param>": "float job-specific money parameters (per_km, flag_fall...)",
+    "prices.<category>.<item_id>": "int DZD base sell or buy price per unit",
+    "fees.licence.<job>": "int DZD one-time licence fee",
+    "fees.deposit.<vehicle_id>": "int DZD refundable deposit",
+    "caps.<job>.<category>.soft|hard|market_ref": "int units per rolling 24 h / saturation reference",
+    "rates.<job>.<param>": "float multipliers (shop_cut, company_cut, markups)",
+    "note": "Extends the schema guessed in gameplay/README section 6.7 (salaries.*, activities.*). economy-designer to confirm."
+  },
+  "economy_targets_dzd_per_hour": {
+    "doc": "Design intent for the economy designer, active play incl. travel. Not read by code. EMS paramedic today is about 8500/h (800 salary per 10 min + calls).",
+    "main_rank0": 6000,
+    "main_rank9": 9000,
+    "side_tier0_before_caps": 5000,
+    "side_tier4_before_caps": 8500,
+    "rule": "Faction ranks should stay slightly above civilian ranks of the same seniority. Side jobs may beat main jobs per hour before caps (travel, risk, no retainer) but the daily soft cap bounds them."
+  },
+  "placeholders": {
+    "all_money": "Every DZD value in economy_fallback blocks of the job files is a PLACEHOLDER (systems-designer draft, 2026-12-23).",
+    "xp": "xp curves are a proposal sized to match EMS pacing (specialist at 1900 xp)."
+  }
+}

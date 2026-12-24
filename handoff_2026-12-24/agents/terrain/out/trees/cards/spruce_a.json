@@ -1,0 +1,18 @@
+{
+ "name": "spruce_a",
+ "source": "fir_sapling_medium_1k.gltf",
+ "root": "fir_sapling_medium_a_LOD0",
+ "height_m": 8.826,
+ "crown_w_m": 5.888,
+ "trunk_r_m": 0.6,
+ "card": {
+  "view_w_m": 7.924,
+  "view_h_m": 8.915,
+  "z_bottom_m": 0.0,
+  "px": [
+   1024,
+   576
+  ]
+ },
+ "tris_source": 779700
+}

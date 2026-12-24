@@ -1,0 +1,86 @@
+{
+ "id": "civ_504_break",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    0.61,
+    0.332,
+    1.715
+   ],
+   "radius": 0.332
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.825,
+    0.332,
+    -1.14
+   ],
+   "radius": 0.332
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.788,
+    0.332,
+    1.61
+   ],
+   "radius": 0.332
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.574,
+    0.332,
+    -1.245
+   ],
+   "radius": 0.332
+  }
+ },
+ "tris_source": 9739,
+ "tris": {
+  "Body": 5329,
+  "Glass": 66,
+  "SteeringWheel": 1032,
+  "Wheel_FL": 828,
+  "Wheel_FR": 828,
+  "Wheel_RL": 828,
+  "Wheel_RR": 828
+ },
+ "tris_total": 9739,
+ "dims_m": {
+  "width_x": 1.963,
+  "length": 4.8,
+  "height": 1.602
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.412,
+   0.5,
+   0.612
+  ],
+  "DoorHinge_FL": [
+   0.981,
+   0.8,
+   1.162
+  ]
+ },
+ "textures": {},
+ "materials": [
+  "DrivWheel",
+  "aluminium",
+  "backOrangeLight",
+  "backRedLight",
+  "backWhiteLight",
+  "blackPlastic",
+  "bord",
+  "bottomCar",
+  "frontLight",
+  "glass",
+  "metal",
+  "mirror",
+  "wheelBlack",
+  "wheelMetal"
+ ],
+ "surfaces": 22,
+ "file": "/home/claude/agents/vehicles/out/civ_504_break.glb",
+ "file_mb": 0.7
+}

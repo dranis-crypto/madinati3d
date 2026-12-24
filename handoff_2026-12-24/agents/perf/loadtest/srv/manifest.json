@@ -1,0 +1,1 @@
+{"format": 1, "engine": "4.8", "min_app_code": 1, "packs": [{"name": "hospital", "version": 1, "title_ar": "المستشفى", "file": "hospital-1.zip", "size": 9437434, "sha256": "aba888be769248427ca598217f2861433267759224795e5554fa889a52973de3", "url": "http://127.0.0.1:8765/hospital-1.zip", "requires": []}]}

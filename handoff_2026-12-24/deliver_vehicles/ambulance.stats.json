@@ -1,0 +1,138 @@
+{
+ "id": "ambulance",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    0.995,
+    0.36,
+    2.332
+   ],
+   "radius": 0.361
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.925,
+    0.36,
+    -1.292
+   ],
+   "radius": 0.361
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.995,
+    0.36,
+    2.332
+   ],
+   "radius": 0.361
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.925,
+    0.36,
+    -1.292
+   ],
+   "radius": 0.361
+  }
+ },
+ "tris_source": 33228,
+ "tris": {
+  "Body": 18066,
+  "Glass": 686,
+  "Wheel_FL": 1139,
+  "Wheel_FR": 1139,
+  "Wheel_RL": 1610,
+  "Wheel_RR": 1610
+ },
+ "tris_total": 24250,
+ "dims_m": {
+  "width_x": 2.947,
+  "length": 6.6,
+  "height": 2.919
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.619,
+   0.75,
+   1.782
+  ],
+  "DoorHinge_FL": [
+   1.473,
+   1.05,
+   2.332
+  ]
+ },
+ "textures": {
+  "ambulance_Image_12.png": [
+   1024,
+   1024
+  ],
+  "ambulance_Image_3.png": [
+   1024,
+   1024
+  ],
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_10": [
+   512,
+   512
+  ],
+  "Image_11": [
+   512,
+   512
+  ],
+  "Image_13": [
+   1024,
+   1024
+  ],
+  "Image_14": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "Image_6": [
+   512,
+   512
+  ],
+  "Image_7": [
+   512,
+   512
+  ],
+  "Image_8": [
+   512,
+   512
+  ],
+  "Image_9": [
+   512,
+   512
+  ]
+ },
+ "materials": [
+  "Glass_Mat",
+  "Sprinter_413_Body_Back_Mat",
+  "Sprinter_413_Body_Front_Mat",
+  "Sprinter_413_Body_Interior_Mat",
+  "Sprinter_413_Wheel_Front_Mat",
+  "Sprinter_413_Wheel_Rear_Mat"
+ ],
+ "surfaces": 11,
+ "file": "/home/claude/agents/vehicles/out/ambulance.glb",
+ "file_mb": 3.61
+}

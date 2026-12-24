@@ -1,0 +1,18 @@
+{
+ "name": "bush",
+ "source": "island_tree_03_1k.gltf",
+ "root": "island_tree_03_LOD0",
+ "height_m": 2.615,
+ "crown_w_m": 3.226,
+ "trunk_r_m": 0.6,
+ "card": {
+  "view_w_m": 3.851,
+  "view_h_m": 2.407,
+  "z_bottom_m": 0.314,
+  "px": [
+   1024,
+   320
+  ]
+ },
+ "tris_source": 1708346
+}

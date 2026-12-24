@@ -1,0 +1,18 @@
+{
+ "name": "broadleaf",
+ "source": "tree_small_02_1k.gltf",
+ "root": "tree_small_02_LOD0",
+ "height_m": 4.557,
+ "crown_w_m": 4.544,
+ "trunk_r_m": 0.134,
+ "card": {
+  "view_w_m": 6.136,
+  "view_h_m": 4.602,
+  "z_bottom_m": 0.0,
+  "px": [
+   1024,
+   384
+  ]
+ },
+ "tris_source": 1777278
+}

@@ -1,0 +1,142 @@
+{
+  "_doc": "Farmer (مزارع) side job: rent an arable plot, plough, sow, water, wait, harvest with a tractor; pick crates on foot in public harvest fields; BUY seeds and SELL the harvest at the farm market (owner decision 2026-12-23). No duty, no salary. Godot WORLD coords; plot polygons come from design/zones.json. Module: farm_job.gd (+ shared harvest/sell helpers). Spec: systems/JOBS_SPEC.md section 8.",
+  "version": 1,
+  "job": "farmer",
+  "module": "farm_job.gd",
+  "depends_on": ["jobs_common.json", "inventory.gd (new shared, JOBS_SPEC 2.6)", "countryside pack (CITY_PLAN step 10)"],
+  "job_def": {
+    "name_ar": "مزارع",
+    "kind": "side",
+    "exclusive": false,
+    "duty": "none",
+    "sites": ["farm_office_tuscany"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.farmer",
+      "label_ar": "مكتب مزارع توسكانا",
+      "pos": [2140.0, 0.0, 560.0],
+      "r": 3.0,
+      "requirements": []
+    },
+    "ranks": [
+      {"id": "novice", "name_ar": "مزارع مبتدئ", "name_f_ar": "مزارعة مبتدئة", "xp": 0, "auto": true,
+       "unlocks_ar": ["قطعة أرض واحدة", "جرار صغير", "قمح وبطاطا", "القطف في الحقول الجاهزة"]},
+      {"id": "farmer", "name_ar": "مزارع", "name_f_ar": "مزارعة", "xp": 80, "auto": true,
+       "unlocks_ar": ["بصل وطماطم", "بيك آب المزرعة", "السقي الثاني (+20% محصول)"]},
+      {"id": "skilled_farmer", "name_ar": "مزارع ماهر", "name_f_ar": "مزارعة ماهرة", "xp": 225, "auto": true,
+       "unlocks_ar": ["قطعتان", "جرار كبير", "دلاع"]},
+      {"id": "expert_farmer", "name_ar": "فلاح خبير", "name_f_ar": "فلاحة خبيرة", "xp": 415, "auto": true,
+       "unlocks_ar": ["آلة الحصاد للقمح (+25%)", "قطف الزيتون"]},
+      {"id": "estate_owner", "name_ar": "صاحب مستثمرة فلاحية", "name_f_ar": "صاحبة مستثمرة فلاحية", "xp": 640, "auto": true,
+       "unlocks_ar": ["ثلاث قطع", "بذور محسنة (+15% محصول)"]}
+    ],
+    "perms": {
+      "rent_plot": "novice",
+      "small_tractor": "novice",
+      "pick_fields": "novice",
+      "farm_pickup": "farmer",
+      "second_watering": "farmer",
+      "big_tractor": "skilled_farmer",
+      "combine": "expert_farmer",
+      "pick_olives": "expert_farmer",
+      "improved_seeds": "estate_owner"
+    },
+    "duty_perms": [],
+    "vehicles": {
+      "small_tractor": {"name_ar": "جرار صغير مع مقطورة", "min_rank": "novice", "duty": false, "deposit_key": "fees.deposit.small_tractor", "cargo_capacity": 20, "implement_width_m": 8.0, "v_cap_mps": 9},
+      "farm_pickup": {"name_ar": "بيك آب المزرعة", "min_rank": "farmer", "duty": false, "deposit_key": "fees.deposit.farm_pickup", "cargo_capacity": 30, "v_cap_mps": 30},
+      "big_tractor": {"name_ar": "جرار كبير", "min_rank": "skilled_farmer", "duty": false, "deposit_key": "fees.deposit.big_tractor", "cargo_capacity": 30, "implement_width_m": 12.0, "v_cap_mps": 10},
+      "combine": {"name_ar": "آلة الحصاد", "min_rank": "expert_farmer", "duty": false, "deposit_key": "fees.deposit.combine", "cargo_capacity": 40, "implement_width_m": 12.0, "v_cap_mps": 7, "crops": ["wheat"]}
+    }
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "مرآب المزرعة", "pos": [2150.0, 0.0, 575.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [2160.0, 0.0, 580.0], "ry": 0.0},
+    "market": {
+      "id": "farm_market",
+      "label_ar": "سوق الفلاحة",
+      "pos": [1530.0, 0.0, 100.0],
+      "r": 14.0,
+      "buys": ["wheat", "potatoes", "tomatoes", "onions", "watermelon", "olives"],
+      "sells_seeds": ["wheat", "potatoes", "tomatoes", "onions", "watermelon"],
+      "sells_items": ["ice_crate"],
+      "unload_hold_s_per_10": 2.0,
+      "note": "Owner decision: farming has its own market where seeds are bought and the harvest is sold. Building = design/buildings.json s_produce (Docklands Trade Yard)."
+    },
+    "plots": {
+      "source": "design/zones.json areas type=arable_plot (32)",
+      "cell_m": 10.0,
+      "coverage_needed": 0.85,
+      "max_plots_by_rank": {"novice": 1, "farmer": 1, "skilled_farmer": 2, "expert_farmer": 2, "estate_owner": 3},
+      "rent_key": "fees.plot_rent.farmer",
+      "claim_idle_release_s": 3600.0,
+      "states": ["free", "claimed", "ploughed", "sown", "growing", "ripe", "withered", "fallow"],
+      "transitions": {
+        "free>claimed": "rent at the farm office (pays rent_key)",
+        "claimed>ploughed": "drive a tractor over the plot until coverage >= coverage_needed",
+        "ploughed>sown": "seeds for the whole plot in inventory (1 seed bag per plot), coverage pass again",
+        "sown>growing": "first watering: hold at the plot's irrigation valve water_hold_s",
+        "growing>ripe": "server time >= t_sown + grow_s(crop) * (second watering ? 1 : 1)",
+        "ripe>harvest": "coverage pass with a tractor (or combine for wheat); crates go into the vehicle cargo up to capacity, remainder stays on the plot as 'crates left'",
+        "ripe>withered": "server time > t_ripe + wither_after_s: remaining yield * withered_yield_mult",
+        "harvested>fallow": "after the last crate is taken",
+        "fallow>free": "after fallow_s; claim released"
+      },
+      "water_hold_s": 6.0,
+      "second_watering_window": [0.3, 0.7],
+      "second_watering_yield_mult": 1.2,
+      "improved_seeds_yield_mult": 1.15,
+      "wither_after_s": 7200.0,
+      "withered_yield_mult": 0.3,
+      "fallow_s": 600.0,
+      "valve_point": "plot polygon centroid moved to the nearest edge on a farm track (precomputed, calibrate)",
+      "yield_formula": "crates = floor(base_yield(crop) * water_mult * seed_mult * (combine and crop==wheat ? 1.25 : 1))"
+    },
+    "crops": [
+      {"id": "wheat", "name_ar": "قمح", "unit_ar": "كيس", "min_rank": "novice", "grow_s": 1200, "base_yield": 24, "fresh": null},
+      {"id": "potatoes", "name_ar": "بطاطا", "unit_ar": "صندوق", "min_rank": "novice", "grow_s": 1500, "base_yield": 22, "fresh": null},
+      {"id": "onions", "name_ar": "بصل", "unit_ar": "صندوق", "min_rank": "farmer", "grow_s": 1500, "base_yield": 22, "fresh": null},
+      {"id": "tomatoes", "name_ar": "طماطم", "unit_ar": "صندوق", "min_rank": "farmer", "grow_s": 1800, "base_yield": 20, "fresh": {"fresh_s": 1800, "spoil_s": 7200, "fresh_min": 0.5}},
+      {"id": "watermelon", "name_ar": "دلاع", "unit_ar": "صندوق", "min_rank": "skilled_farmer", "grow_s": 2100, "base_yield": 14, "fresh": {"fresh_s": 2400, "spoil_s": 9000, "fresh_min": 0.5}},
+      {"id": "olives", "name_ar": "زيتون", "unit_ar": "صندوق", "min_rank": "expert_farmer", "grow_s": null, "base_yield": null, "fresh": null, "harvest_fields_only": true}
+    ],
+    "harvest_fields": {
+      "source": "design/zones.json areas type=harvest_field (15), each has a crop",
+      "sections_per_field": 6,
+      "crates_per_section": 4,
+      "pick_hold_s": 3.0,
+      "carry": "hands: 1 crate; load into own vehicle within load_radius_m",
+      "load_radius_m": 15.0,
+      "load_hold_s": 1.0,
+      "section_respawn_s": 900.0,
+      "public": true,
+      "claim_lock_s": 60
+    },
+    "rate_limits": {"pick_per_min": 15, "sell_per_min": 6, "rent_per_h": 6}
+  },
+  "economy_fallback": {
+    "prices": {
+      "crops": {"wheat": 70, "potatoes": 80, "onions": 75, "tomatoes": 95, "watermelon": 140, "olives": 110},
+      "seeds": {"wheat": 300, "potatoes": 350, "onions": 350, "tomatoes": 450, "watermelon": 500},
+      "items": {"ice_crate": 100}
+    },
+    "activities": {"farmer": {
+      "plough": {"xp": 6}, "sow": {"xp": 6}, "water": {"xp": 3}, "harvest_plot": {"xp": 15}, "pick_crate": {"xp": 1}, "sell_batch": {"xp": 2}
+    }},
+    "caps": {"farmer": {"crops": {"soft": 120, "hard": 240, "market_ref": 600}}},
+    "fees": {"licence": {"farmer": 0}, "plot_rent": {"farmer": 200}, "deposit": {"small_tractor": 500, "farm_pickup": 500, "big_tractor": 800, "combine": 1000}}
+  },
+  "server_checks": [
+    "FARM-S1 plot actions only by the claim owner; others get «هذه الأرض مستأجرة من طرف شخص آخر» (theft is an RP crime later, blocked in v1).",
+    "FARM-S2 coverage is computed by the server from the vehicle's accepted positions sampled at 2 Hz inside the polygon (cells visited), not from a client percentage.",
+    "FARM-S3 growth uses server time; client clock ignored online. Single-player uses the save's monotonic play clock (Time.get_ticks) plus wall time capped at grow_s to stop clock tricks giving more than one cycle.",
+    "FARM-S4 crates are minted by the server with provenance (plot/section id); sold once (jobs_common.items).",
+    "FARM-S5 sell applies jobs_common.anti_farm with caps.farmer.crops and travel plausibility.",
+    "FARM-S6 seed purchase debits the wallet before the bag is minted; sowing consumes one bag uid."
+  ],
+  "_notes": {
+    "owner_decision_2026_12_23": "Seeds bought and harvest sold at the farm market (1530, 100). The farm office only gives the licence, rents plots and lends vehicles.",
+    "pacing": "One plot cycle ~ 3 coverage passes of ~3 min + 20-35 min growth (do something else) + travel; ~1500-2000 DZD net per plot at novice. Several plots in parallel at higher tiers."
+  },
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "Office, garage, valves are calibrate; plots come from zones.json."}
+}

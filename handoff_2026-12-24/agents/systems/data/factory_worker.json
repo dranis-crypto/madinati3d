@@ -1,0 +1,174 @@
+{
+  "_doc": "Factory worker (عامل مصنع) main job: ONE job (owner decision 2026-12-23), one site: Factory Docklands 1. Work cycles at stations: take raw material, machine timing, quality check, pack, ship to the dock; forklift pallets and machine maintenance at higher ranks; shift quota bonus. Godot WORLD coords; y = 0.0 = snap, all calibrate. Module: factory_job.gd. Spec: systems/JOBS_SPEC.md section 6.",
+  "version": 1,
+  "job": "factory_worker",
+  "module": "factory_job.gd",
+  "depends_on": ["jobs_common.json", "factory yard props or interior (CITY_PLAN 2.4: job sites interior 'later')"],
+  "job_def": {
+    "name_ar": "عامل مصنع",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["factory_docklands_1"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.factory_worker",
+      "label_ar": "مكتب المصنع",
+      "pos": [1424.0, 0.0, 234.5],
+      "r": 3.0,
+      "requirements": []
+    },
+    "duty_point": {"label_ar": "مكتب المصنع - المناوبة", "pos": [1426.0, 0.0, 237.0], "r": 3.0, "duty_here": true, "via_npc": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "عامل متربص", "name_f_ar": "عاملة متربصة", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["خط التعبئة البسيط (مواد غذائية)", "حمل الصناديق"], "uniform": {"model": ""}},
+      {"id": "operator", "name_ar": "عامل إنتاج", "name_f_ar": "عاملة إنتاج", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["خط الخشب (أثاث)"], "uniform": {"model": ""}},
+      {"id": "machine_operator", "name_ar": "مشغّل آلة", "name_f_ar": "مشغّلة آلة", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["خط المعادن (قطع معدنية)", "آلة بثلاث نقرات توقيت"], "uniform": {"model": ""}},
+      {"id": "forklift_operator", "name_ar": "سائق رافعة شوكية", "name_f_ar": "سائقة رافعة شوكية", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"units": 60},
+       "unlocks_ar": ["الرافعة الشوكية", "نقل المنصات إلى رصيف الشحن (مكافأة)"], "uniform": {"model": ""}},
+      {"id": "quality_inspector", "name_ar": "مراقب الجودة", "name_f_ar": "مراقبة الجودة", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["محطة مراقبة الجودة", "مكافأة على كشف العيوب"], "uniform": {"model": ""}},
+      {"id": "maintenance_tech", "name_ar": "تقني صيانة", "name_f_ar": "تقنية صيانة", "salary": 480, "xp": 790, "auto": true,
+       "req_stats": {"units": 200},
+       "unlocks_ar": ["إصلاح الآلات المتوقفة (عطل يظهر أثناء المناوبة)"], "uniform": {"model": ""}},
+      {"id": "line_lead", "name_ar": "مسؤول خط الإنتاج", "name_f_ar": "مسؤولة خط الإنتاج", "salary": 520, "xp": 1055, "auto": true,
+       "unlocks_ar": ["خط التعليب (سمك ومحاصيل)", "حصة الوردية ×1.2 بمكافأة أكبر"], "uniform": {"model": ""}},
+      {"id": "team_lead", "name_ar": "رئيس فريق", "name_f_ar": "رئيسة فريق", "salary": 570, "xp": 1350, "auto": true,
+       "unlocks_ar": ["مرافقة المتربصين (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "shift_supervisor", "name_ar": "مشرف الوردية", "name_f_ar": "مشرفة الوردية", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["مكافأة الفريق عند بلوغ الحصة الجماعية (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "plant_manager", "name_ar": "مدير المصنع", "name_f_ar": "مديرة المصنع", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "line_food_pack": "trainee",
+      "line_wood": "operator",
+      "line_metal": "machine_operator",
+      "forklift": "forklift_operator",
+      "qc_station": "quality_inspector",
+      "maintenance": "maintenance_tech",
+      "line_cannery": "line_lead",
+      "mentor": "team_lead",
+      "team_quota": "shift_supervisor",
+      "hire": "plant_manager",
+      "fire": "plant_manager"
+    },
+    "duty_perms": ["line_food_pack", "line_wood", "line_metal", "forklift", "qc_station", "maintenance", "line_cannery"],
+    "vehicles": {
+      "forklift": {"name_ar": "رافعة شوكية", "min_rank": "forklift_operator", "duty": true, "area_only": "factory_yard", "v_cap_mps": 5}
+    },
+    "uniform_direction": "grey work overalls, safety shoes, hard hat on the metal line; team lead+ orange vest"
+  },
+  "npc": {
+    "id": "npc_factory_foreman",
+    "name_ar": "السيدة نادية",
+    "role_ar": "مسؤولة الإنتاج",
+    "gender": "f",
+    "model": "",
+    "office": {"label_ar": "مكتب المصنع", "map_icon": "factory", "building": "design/buildings.json Factory Docklands 1 (1424, 234.5)"},
+    "pos": [1426.0, 0.0, 237.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "Licence and duty on/off are opened from this NPC's menu (replaces the separate workers' room duty point).",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "مرحبا. المصنع يحتاج يد عاملة. تحب تخدم معانا؟",
+      "licence_given": "مرحبا بيك في الفريق. السلامة أولاً، والجودة ثانياً.",
+      "greet_off_duty": "البس الخوذة وابدأ المناوبة.",
+      "greet_on_duty": "الخطوط خدامة. وين تحب تخدم اليوم؟",
+      "mission_accept": "روح للخط، المواد الخام في الرصيف.",
+      "mission_none": "الخطوط عامرة دروك، ارجع بعد شوية.",
+      "busy": "كمّل حصتك قبل.",
+      "radio_breakdown": "آلة %s حبست! نحتاج تقني صيانة.",
+      "report_ok": "حصة كاملة وجودة ممتازة. هذي المكافأة.",
+      "report_late": "الحصة ناقصة، المكافأة ناقصة.",
+      "report_fail": "بزاف من القطع رميناها. ما كاش مكافأة.",
+      "refuse_rank": "هذا الخط يحتاج رتبة أعلى.",
+      "promotion": "ولّيتي %s، مبروك."
+    },
+    "missions": [
+      {"id": "quota_food", "title_ar": "حصة التعبئة", "desc_ar": "10 وحدات في خط المواد الغذائية", "min_rank": "trainee", "tasks": 10, "line": "food_pack"},
+      {"id": "quota_wood", "title_ar": "حصة الأثاث", "desc_ar": "10 وحدات في خط الخشب", "min_rank": "operator", "tasks": 10, "line": "wood"},
+      {"id": "quota_metal", "title_ar": "حصة المعادن", "desc_ar": "10 وحدات في خط المعادن", "min_rank": "machine_operator", "tasks": 10, "line": "metal"},
+      {"id": "forklift_shift", "title_ar": "وردية الرافعة", "desc_ar": "نقل 6 منصات إلى رصيف الشحن", "min_rank": "forklift_operator", "tasks": 6, "activity": "forklift_task"},
+      {"id": "qc_shift", "title_ar": "مراقبة الجودة", "desc_ar": "فحص 15 وحدة", "min_rank": "quality_inspector", "tasks": 15, "activity": "qc"},
+      {"id": "maintenance_shift", "title_ar": "مناوبة الصيانة", "desc_ar": "إصلاح الآلات المتوقفة لمدة 15 دقيقة", "min_rank": "maintenance_tech", "activity": "machine_breakdown", "window_s": 900.0},
+      {"id": "quota_cannery", "title_ar": "حصة التعليب", "desc_ar": "20 وحدة في 30 دقيقة", "min_rank": "line_lead", "tasks": 20, "line": "cannery"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each unit pays at ship. The quota bonus (activities.factory_worker.quota) is paid at the NPC report, if the mission's units were shipped within shift_quota.window_s.", "report_window_s": 600.0}
+  },
+  "activity": {
+    "yard": {"id": "factory_yard", "center": [1425.0, 0.0, 236.0], "half_size": [40.0, 30.0], "note": "forklift despawns if it leaves this box"},
+    "stations": [
+      {"id": "input_bay", "label_ar": "رصيف المواد الخام", "pos": [1405.0, 0.0, 222.0], "r": 2.5},
+      {"id": "machine_food", "label_ar": "آلة التعبئة", "pos": [1415.0, 0.0, 228.0], "r": 2.0, "line": "food_pack"},
+      {"id": "machine_wood", "label_ar": "آلة النجارة", "pos": [1420.0, 0.0, 232.0], "r": 2.0, "line": "wood"},
+      {"id": "machine_metal", "label_ar": "آلة المعادن", "pos": [1425.0, 0.0, 236.0], "r": 2.0, "line": "metal"},
+      {"id": "machine_cannery", "label_ar": "آلة التعليب", "pos": [1430.0, 0.0, 240.0], "r": 2.0, "line": "cannery"},
+      {"id": "qc", "label_ar": "محطة مراقبة الجودة", "pos": [1438.0, 0.0, 244.0], "r": 2.0},
+      {"id": "pack", "label_ar": "محطة التغليف", "pos": [1442.0, 0.0, 248.0], "r": 2.0},
+      {"id": "output_dock", "label_ar": "رصيف المنتجات", "pos": [1448.0, 0.0, 252.0], "r": 3.0},
+      {"id": "loading_dock", "label_ar": "رصيف الشحن", "pos": [1455.0, 0.0, 236.0], "r": 4.0}
+    ],
+    "lines": [
+      {"id": "food_pack", "name_ar": "تعبئة المواد الغذائية", "min_rank": "trainee", "raw_ar": "صندوق مواد غذائية", "product_ar": "علبة طعام", "taps": 2, "weight": 3},
+      {"id": "wood", "name_ar": "خط الأثاث", "min_rank": "operator", "raw_ar": "ألواح خشب", "product_ar": "قطعة أثاث", "taps": 2, "weight": 3},
+      {"id": "metal", "name_ar": "خط القطع المعدنية", "min_rank": "machine_operator", "raw_ar": "سبائك معدن", "product_ar": "قطعة معدنية", "taps": 3, "weight": 2},
+      {"id": "cannery", "name_ar": "خط التعليب", "min_rank": "line_lead", "raw_ar": "سمك ومحاصيل", "product_ar": "معلبات", "taps": 3, "weight": 2}
+    ],
+    "cycle": {
+      "steps": ["take_raw", "machine", "qc", "pack", "ship"],
+      "take_raw_hold_s": 2.0,
+      "carry_max_m": 40.0,
+      "carry_walk_only": true,
+      "machine": {
+        "doc": "A needle sweeps a bar; the player taps when it is inside the green zone. 'taps' hits per unit.",
+        "sweep_s": 1.6,
+        "green_frac": 0.22,
+        "perfect_frac": 0.08,
+        "miss_limit": 3,
+        "accuracy_formula": "acc = (hits_perfect * 1.0 + hits_green * 0.8) / taps; a miss costs one retry; miss_limit misses = unit scrapped"
+      },
+      "qc": {"defect_chance": 0.15, "doc": "Unit shows a defect icon or not; player taps قبول or رفض. Correct reject = qc bonus; wrong accept = defect shipped (quality 0.5)."},
+      "pack_hold_s": 2.0,
+      "ship_hold_s": 1.0,
+      "unit_pay_formula": "pay = round(base_line * rank_mult(r) * quality)",
+      "quality_formula": "quality = max(0.3, acc) * (defect_shipped ? 0.5 : 1)",
+      "min_cycle_s": 18.0
+    },
+    "forklift_task": {"pallet_units": 4, "pick_hold_s": 2.0, "drop_hold_s": 2.0, "from": "output_dock", "to": "loading_dock", "pay_key": "activities.factory_worker.pallet.pay"},
+    "machine_breakdown": {"chance_per_unit": 0.04, "fix_steps": ["inspect", "replace_part", "test"], "step_hold_s": 1.4, "blocks_line_until_fixed": true, "pay_key": "activities.factory_worker.repair.pay", "sp_auto_fix_s": 90.0},
+    "shift_quota": {"units": 20, "window_s": 1800.0, "bonus_key": "activities.factory_worker.quota.pay", "line_lead_units_mult": 1.2, "line_lead_bonus_mult": 1.5},
+    "mentor_bonus": {"radius_m": 10.0, "pay_mult_for_mentor": 0.1, "needs_trainee_rank_below": "machine_operator"},
+    "rate_limits": {"take_raw_per_min": 4, "ship_per_min": 4, "qc_per_min": 6}
+  },
+  "economy_fallback": {
+    "salaries": {"factory_worker": {"trainee": 300, "operator": 330, "machine_operator": 360, "forklift_operator": 400, "quality_inspector": 440, "maintenance_tech": 480, "line_lead": 520, "team_lead": 570, "shift_supervisor": 620, "plant_manager": 700}},
+    "activities": {"factory_worker": {
+      "food_pack": {"pay": 60, "xp": 4},
+      "wood": {"pay": 70, "xp": 5},
+      "metal": {"pay": 85, "xp": 6},
+      "cannery": {"pay": 95, "xp": 7},
+      "qc_reject": {"pay": 30, "xp": 2},
+      "pallet": {"pay": 90, "xp": 5},
+      "repair": {"pay": 200, "xp": 10},
+      "quota": {"pay": 600, "xp": 20}
+    }},
+    "fees": {"licence": {"factory_worker": 0}}
+  },
+  "server_checks": [
+    "FAC-S1 each step needs the previous one in order for the same unit uid; skipping is refused.",
+    "FAC-S2 station proximity from server positions; take_raw/pack holds checked (SC3).",
+    "FAC-S3 machine taps: the server owns the needle phase (seeded, start time); client sends tap timestamps; server scores them. Taps < 0.15 s apart are ignored.",
+    "FAC-S4 a full cycle faster than min_cycle_s is refused (SC8 analogue).",
+    "FAC-S5 forklift only inside the yard box; pallets need 4 shipped units owned by the factory pool.",
+    "FAC-S6 one unit carried at a time; carrying while in a vehicle is refused."
+  ],
+  "_notes": {
+    "owner_decision_2026_12_23": "Only one factory/warehouse job. Factory Docklands 2 (1508.7, 1044) and the 3 warehouses get no job; they stay map icons and trucker destinations. If the owner later wants more sites, add them to sites[] with their own stations; the module is site-agnostic.",
+    "calibrate": "Stations are laid out in the yard around the factory icon until the interior exists."
+  },
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions are calibrate."}
+}

@@ -1,0 +1,4579 @@
+{
+ "note": "Docklands NE buildings. Factory interaction points: factory_interaction_points.json.",
+ "total_tris": 110756,
+ "boxes": 209,
+ "tris_by_kind": {
+  "residential": 62102,
+  "workshop": 4534,
+  "warehouse": 4584,
+  "office": 27918,
+  "fuel": 392,
+  "sawmill": 2052,
+  "yard_shed": 1636,
+  "port_shed": 1688,
+  "carpark": 470,
+  "ore_bays": 180,
+  "factory": 3856,
+  "showroom": 1344
+ },
+ "count_by_kind": {
+  "residential": 32,
+  "workshop": 16,
+  "warehouse": 8,
+  "office": 15,
+  "fuel": 2,
+  "sawmill": 1,
+  "yard_shed": 6,
+  "port_shed": 4,
+  "carpark": 1,
+  "ore_bays": 1,
+  "factory": 1,
+  "showroom": 1
+ },
+ "converted_lowrise_lots": [
+  [
+   "D047",
+   [
+    [
+     "lowrise",
+     "r03837",
+     1400
+    ]
+   ]
+  ],
+  [
+   "D078",
+   [
+    [
+     "lowrise",
+     "r03825",
+     1902
+    ],
+    [
+     "lowrise",
+     "r03866",
+     1811
+    ]
+   ]
+  ],
+  [
+   "D079",
+   [
+    [
+     "lowrise",
+     "r03865",
+     1412
+    ]
+   ]
+  ],
+  [
+   "D084",
+   [
+    [
+     "lowrise",
+     "r04035",
+     1424
+    ]
+   ]
+  ]
+ ],
+ "checks": {},
+ "buildings": [
+  {
+   "id": "DK000",
+   "kind": "residential",
+   "footprint": [
+    [
+     1646.85,
+     -361.7
+    ],
+    [
+     1636.26,
+     -370.84
+    ],
+    [
+     1674.48,
+     -415.13
+    ],
+    [
+     1685.08,
+     -405.98
+    ]
+   ],
+   "area_m2": 818.8,
+   "block": "D000",
+   "plan_lots": [
+    "r03815",
+    "r03829",
+    "r03858",
+    "r03854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.67,
+    5.85
+   ],
+   "tris": 2250,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 0,
+    "windows": 114,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK001",
+   "kind": "residential",
+   "footprint": [
+    [
+     1603.4,
+     -311.35
+    ],
+    [
+     1592.81,
+     -320.5
+    ],
+    [
+     1631.03,
+     -364.79
+    ],
+    [
+     1641.63,
+     -355.64
+    ]
+   ],
+   "area_m2": 819.0,
+   "block": "D000",
+   "plan_lots": [
+    "r03815",
+    "r03829",
+    "r03858",
+    "r03854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.84,
+    5.89
+   ],
+   "tris": 2934,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 0,
+    "windows": 118,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK002",
+   "kind": "residential",
+   "footprint": [
+    [
+     1630.96,
+     -375.42
+    ],
+    [
+     1620.36,
+     -384.57
+    ],
+    [
+     1658.58,
+     -428.85
+    ],
+    [
+     1669.18,
+     -419.7
+    ]
+   ],
+   "area_m2": 819.1,
+   "block": "D000",
+   "plan_lots": [
+    "r03815",
+    "r03829",
+    "r03858",
+    "r03854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.71,
+    6.02
+   ],
+   "tris": 2264,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 28,
+    "windows": 78,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK003",
+   "kind": "residential",
+   "footprint": [
+    [
+     1587.51,
+     -325.08
+    ],
+    [
+     1576.91,
+     -334.22
+    ],
+    [
+     1615.13,
+     -378.51
+    ],
+    [
+     1625.73,
+     -369.36
+    ]
+   ],
+   "area_m2": 818.9,
+   "block": "D000",
+   "plan_lots": [
+    "r03815",
+    "r03829",
+    "r03858",
+    "r03854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.65,
+    6.19
+   ],
+   "tris": 2280,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 28,
+    "windows": 74,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK004",
+   "kind": "residential",
+   "footprint": [
+    [
+     1659.6,
+     -347.39
+    ],
+    [
+     1652.79,
+     -353.27
+    ],
+    [
+     1678.27,
+     -382.79
+    ],
+    [
+     1685.09,
+     -376.91
+    ]
+   ],
+   "area_m2": 351.0,
+   "block": "D000",
+   "plan_lots": [
+    "r03815",
+    "r03829",
+    "r03858",
+    "r03854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.51,
+    5.85
+   ],
+   "tris": 1542,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 20,
+    "windows": 52,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK005",
+   "kind": "residential",
+   "footprint": [
+    [
+     1288.72,
+     -421.95
+    ],
+    [
+     1302.12,
+     -430.69
+    ],
+    [
+     1316.87,
+     -408.07
+    ],
+    [
+     1303.46,
+     -399.33
+    ]
+   ],
+   "area_m2": 432.1,
+   "block": "D001",
+   "plan_lots": [
+    "r03840"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.89,
+    6.0
+   ],
+   "tris": 1632,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 16,
+    "windows": 44,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK006",
+   "kind": "residential",
+   "footprint": [
+    [
+     1401.33,
+     -428.17
+    ],
+    [
+     1409.85,
+     -414.63
+    ],
+    [
+     1364.15,
+     -385.87
+    ],
+    [
+     1355.63,
+     -399.41
+    ]
+   ],
+   "area_m2": 863.8,
+   "block": "D002",
+   "plan_lots": [
+    "r03857"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.92,
+    6.2
+   ],
+   "tris": 2966,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 0,
+    "windows": 118,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK007",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1555.7,
+     -406.12
+    ],
+    [
+     1538.62,
+     -393.9
+    ],
+    [
+     1529.32,
+     -406.92
+    ],
+    [
+     1546.4,
+     -419.13
+    ]
+   ],
+   "area_m2": 335.9,
+   "block": "D003",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.42,
+    5.51
+   ],
+   "tris": 278,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "anthracite",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK008",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1277.61,
+     -386.97
+    ],
+    [
+     1260.23,
+     -375.18
+    ],
+    [
+     1247.31,
+     -394.2
+    ],
+    [
+     1264.69,
+     -406.0
+    ]
+   ],
+   "area_m2": 483.0,
+   "block": "D004",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.96,
+    6.03
+   ],
+   "tris": 278,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "off-white",
+    "eave": 11.6,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK009",
+   "kind": "residential",
+   "footprint": [
+    [
+     1336.41,
+     -388.73
+    ],
+    [
+     1345.29,
+     -375.42
+    ],
+    [
+     1324.5,
+     -361.54
+    ],
+    [
+     1315.62,
+     -374.85
+    ]
+   ],
+   "area_m2": 400.0,
+   "block": "D006",
+   "plan_lots": [
+    "r03872"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.72,
+    6.32
+   ],
+   "tris": 1346,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 0,
+    "windows": 60,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK010",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1388.74,
+     -354.57
+    ],
+    [
+     1380.75,
+     -367.26
+    ],
+    [
+     1423.06,
+     -393.9
+    ],
+    [
+     1431.05,
+     -381.21
+    ]
+   ],
+   "area_m2": 749.8,
+   "block": "D007",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.0,
+    6.44
+   ],
+   "tris": 668,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "anthracite",
+    "eave": 11.5,
+    "dock_high": true,
+    "docks": 7,
+    "doors": 12,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK011",
+   "kind": "residential",
+   "footprint": [
+    [
+     1473.86,
+     -375.45
+    ],
+    [
+     1487.73,
+     -383.42
+    ],
+    [
+     1503.67,
+     -355.67
+    ],
+    [
+     1489.8,
+     -347.7
+    ]
+   ],
+   "area_m2": 511.9,
+   "block": "D008",
+   "plan_lots": [
+    "r04045"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.82,
+    6.42
+   ],
+   "tris": 1512,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 18,
+    "windows": 50,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK012",
+   "kind": "residential",
+   "footprint": [
+    [
+     1296.21,
+     -364.5
+    ],
+    [
+     1305.34,
+     -351.36
+    ],
+    [
+     1284.81,
+     -337.09
+    ],
+    [
+     1275.68,
+     -350.23
+    ]
+   ],
+   "area_m2": 400.0,
+   "block": "D010",
+   "plan_lots": [
+    "r03855"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.98,
+    6.05
+   ],
+   "tris": 2212,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 4,
+    "shops": 0,
+    "windows": 85,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK013",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1369.46,
+     -340.26
+    ],
+    [
+     1363.69,
+     -336.29
+    ],
+    [
+     1353.48,
+     -351.11
+    ],
+    [
+     1359.24,
+     -355.08
+    ]
+   ],
+   "area_m2": 126.0,
+   "block": "D011",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.83,
+    6.22
+   ],
+   "tris": 236,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "anthracite",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK014",
+   "kind": "residential",
+   "footprint": [
+    [
+     1413.49,
+     -317.41
+    ],
+    [
+     1405.55,
+     -331.3
+    ],
+    [
+     1450.69,
+     -357.11
+    ],
+    [
+     1458.63,
+     -343.22
+    ]
+   ],
+   "area_m2": 831.9,
+   "block": "D012",
+   "plan_lots": [
+    "r03828"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.04,
+    6.44
+   ],
+   "tris": 2290,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 0,
+    "windows": 112,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK015",
+   "kind": "residential",
+   "footprint": [
+    [
+     1255.13,
+     -338.51
+    ],
+    [
+     1264.19,
+     -325.32
+    ],
+    [
+     1241.11,
+     -309.47
+    ],
+    [
+     1232.06,
+     -322.66
+    ]
+   ],
+   "area_m2": 447.9,
+   "block": "D014",
+   "plan_lots": [
+    "r03839"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.89,
+    6.47
+   ],
+   "tris": 1806,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 0,
+    "windows": 66,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK016",
+   "kind": "office",
+   "footprint": [
+    [
+     1310.59,
+     -301.18
+    ],
+    [
+     1300.54,
+     -316.11
+    ],
+    [
+     1320.45,
+     -329.51
+    ],
+    [
+     1330.5,
+     -314.58
+    ]
+   ],
+   "area_m2": 431.9,
+   "block": "D015",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.03,
+    6.07
+   ],
+   "tris": 2454,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 6,
+    "shops": 16,
+    "windows": 96,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK017",
+   "kind": "residential",
+   "footprint": [
+    [
+     1519.74,
+     -298.01
+    ],
+    [
+     1512.0,
+     -314.26
+    ],
+    [
+     1543.59,
+     -329.31
+    ],
+    [
+     1551.34,
+     -313.06
+    ]
+   ],
+   "area_m2": 630.0,
+   "block": "D016",
+   "plan_lots": [
+    "r03871"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.62,
+    5.92
+   ],
+   "tris": 1902,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 20,
+    "windows": 52,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK018",
+   "kind": "residential",
+   "footprint": [
+    [
+     1502.07,
+     -320.6
+    ],
+    [
+     1499.06,
+     -326.92
+    ],
+    [
+     1518.92,
+     -336.38
+    ],
+    [
+     1521.93,
+     -330.07
+    ]
+   ],
+   "area_m2": 153.9,
+   "block": "D016",
+   "plan_lots": [
+    "r03871"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.73,
+    5.95
+   ],
+   "tris": 814,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 0,
+    "windows": 38,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK019",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1670.03,
+     -322.05
+    ],
+    [
+     1684.03,
+     -322.05
+    ],
+    [
+     1684.03,
+     -310.05
+    ],
+    [
+     1670.03,
+     -310.05
+    ]
+   ],
+   "area_m2": 168.0,
+   "block": "D017",
+   "plan_lots": [
+    "b00854"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.8,
+    5.92
+   ],
+   "tris": 206,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "silver grey",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 3,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK020",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1372.19,
+     -292.68
+    ],
+    [
+     1361.65,
+     -308.49
+    ],
+    [
+     1382.45,
+     -322.36
+    ],
+    [
+     1392.99,
+     -306.55
+    ]
+   ],
+   "area_m2": 475.0,
+   "block": "D018",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.83,
+    6.02
+   ],
+   "tris": 338,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "silver grey",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK021",
+   "kind": "residential",
+   "footprint": [
+    [
+     1479.35,
+     -316.29
+    ],
+    [
+     1486.5,
+     -301.98
+    ],
+    [
+     1439.1,
+     -278.28
+    ],
+    [
+     1431.94,
+     -292.59
+    ]
+   ],
+   "area_m2": 847.9,
+   "block": "D019",
+   "plan_lots": [
+    "r03870"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.82,
+    6.56
+   ],
+   "tris": 2642,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 26,
+    "windows": 76,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK022",
+   "kind": "office",
+   "footprint": [
+    [
+     1267.35,
+     -272.02
+    ],
+    [
+     1257.16,
+     -286.86
+    ],
+    [
+     1281.89,
+     -303.85
+    ],
+    [
+     1292.08,
+     -289.01
+    ]
+   ],
+   "area_m2": 540.1,
+   "block": "D020",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.92,
+    6.57
+   ],
+   "tris": 924,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "ribbon",
+    "wall": "stone",
+    "floors": 4,
+    "shops": 18,
+    "windows": 8,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK023",
+   "kind": "residential",
+   "footprint": [
+    [
+     1210.08,
+     -286.48
+    ],
+    [
+     1221.59,
+     -294.45
+    ],
+    [
+     1244.36,
+     -261.56
+    ],
+    [
+     1232.85,
+     -253.59
+    ]
+   ],
+   "area_m2": 560.0,
+   "block": "D022",
+   "plan_lots": [
+    "r04044"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.9,
+    7.11
+   ],
+   "tris": 2414,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 4,
+    "shops": 0,
+    "windows": 123,
+    "balconies": 4,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK024",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1333.38,
+     -267.94
+    ],
+    [
+     1323.42,
+     -282.93
+    ],
+    [
+     1343.4,
+     -296.22
+    ],
+    [
+     1353.37,
+     -281.23
+    ]
+   ],
+   "area_m2": 432.0,
+   "block": "D023",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.97,
+    6.08
+   ],
+   "tris": 278,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "steel blue",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK025",
+   "kind": "residential",
+   "footprint": [
+    [
+     1395.54,
+     -257.88
+    ],
+    [
+     1386.86,
+     -271.32
+    ],
+    [
+     1408.7,
+     -285.43
+    ],
+    [
+     1417.38,
+     -271.99
+    ]
+   ],
+   "area_m2": 416.0,
+   "block": "D025",
+   "plan_lots": [
+    "r03853"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.09,
+    6.59
+   ],
+   "tris": 1834,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 16,
+    "windows": 66,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK026",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1289.41,
+     -239.81
+    ],
+    [
+     1279.94,
+     -253.93
+    ],
+    [
+     1304.86,
+     -270.64
+    ],
+    [
+     1314.32,
+     -256.52
+    ]
+   ],
+   "area_m2": 510.0,
+   "block": "D026",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.72,
+    6.07
+   ],
+   "tris": 332,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "off-white",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK027",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1464.35,
+     -246.62
+    ],
+    [
+     1457.76,
+     -260.1
+    ],
+    [
+     1500.88,
+     -281.19
+    ],
+    [
+     1507.47,
+     -267.72
+    ]
+   ],
+   "area_m2": 720.1,
+   "block": "D027",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.96,
+    7.06
+   ],
+   "tris": 638,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "silver grey",
+    "eave": 8.5,
+    "dock_high": true,
+    "docks": 6,
+    "doors": 11,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK028",
+   "kind": "residential",
+   "footprint": [
+    [
+     1421.05,
+     -223.32
+    ],
+    [
+     1412.6,
+     -238.08
+    ],
+    [
+     1433.42,
+     -250.01
+    ],
+    [
+     1441.88,
+     -235.26
+    ]
+   ],
+   "area_m2": 408.2,
+   "block": "D032",
+   "plan_lots": [
+    "r04043"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.41,
+    7.07
+   ],
+   "tris": 2142,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 4,
+    "shops": 0,
+    "windows": 80,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK029",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1310.44,
+     -209.01
+    ],
+    [
+     1301.9,
+     -222.53
+    ],
+    [
+     1327.27,
+     -238.55
+    ],
+    [
+     1335.81,
+     -225.03
+    ]
+   ],
+   "area_m2": 479.8,
+   "block": "D033",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.94,
+    6.16
+   ],
+   "tris": 332,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "off-white",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK030",
+   "kind": "fuel",
+   "footprint": [
+    [
+     1666.27,
+     -255.06
+    ],
+    [
+     1682.27,
+     -255.06
+    ],
+    [
+     1682.27,
+     -209.06
+    ],
+    [
+     1666.27,
+     -209.06
+    ]
+   ],
+   "area_m2": 736.0,
+   "block": "D034",
+   "plan_lots": [
+    "r03852",
+    "b00790"
+   ],
+   "plan_lot": "b00790",
+   "terrain_y": [
+    5.48,
+    5.93
+   ],
+   "tris": 196,
+   "boxes": 12,
+   "info": {
+    "kind": "fuel",
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.3
+   }
+  },
+  {
+   "id": "DK031",
+   "kind": "residential",
+   "footprint": [
+    [
+     1678.27,
+     -199.06
+    ],
+    [
+     1684.27,
+     -199.06
+    ],
+    [
+     1684.27,
+     -181.06
+    ],
+    [
+     1678.27,
+     -181.06
+    ]
+   ],
+   "area_m2": 108.0,
+   "block": "D034",
+   "plan_lots": [
+    "r03852",
+    "b00790"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.35,
+    5.78
+   ],
+   "tris": 658,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 3,
+    "shops": 0,
+    "windows": 30,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK032",
+   "kind": "residential",
+   "footprint": [
+    [
+     1378.6,
+     -201.27
+    ],
+    [
+     1370.72,
+     -215.19
+    ],
+    [
+     1391.61,
+     -227.01
+    ],
+    [
+     1399.49,
+     -213.08
+    ]
+   ],
+   "area_m2": 384.0,
+   "block": "D035",
+   "plan_lots": [
+    "r03838"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.09,
+    6.29
+   ],
+   "tris": 1586,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 4,
+    "shops": 0,
+    "windows": 80,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK033",
+   "kind": "residential",
+   "footprint": [
+    [
+     1278.88,
+     -198.95
+    ],
+    [
+     1284.67,
+     -202.88
+    ],
+    [
+     1303.77,
+     -174.75
+    ],
+    [
+     1297.97,
+     -170.82
+    ]
+   ],
+   "area_m2": 238.1,
+   "block": "D037",
+   "plan_lots": [
+    "r04042"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.09,
+    7.19
+   ],
+   "tris": 1522,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 14,
+    "windows": 51,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK034",
+   "kind": "residential",
+   "footprint": [
+    [
+     1255.28,
+     -233.7
+    ],
+    [
+     1261.07,
+     -237.63
+    ],
+    [
+     1280.17,
+     -209.5
+    ],
+    [
+     1274.38,
+     -205.57
+    ]
+   ],
+   "area_m2": 237.9,
+   "block": "D037",
+   "plan_lots": [
+    "r04042"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.74,
+    6.81
+   ],
+   "tris": 1486,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 0,
+    "windows": 69,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK035",
+   "kind": "office",
+   "footprint": [
+    [
+     1252.75,
+     -178.2
+    ],
+    [
+     1260.55,
+     -184.46
+    ],
+    [
+     1282.14,
+     -157.55
+    ],
+    [
+     1274.34,
+     -151.29
+    ]
+   ],
+   "area_m2": 345.1,
+   "block": "D038",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    7.09,
+    7.69
+   ],
+   "tris": 1614,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 18,
+    "windows": 48,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.11
+   }
+  },
+  {
+   "id": "DK036",
+   "kind": "office",
+   "footprint": [
+    [
+     1224.91,
+     -212.92
+    ],
+    [
+     1232.71,
+     -219.17
+    ],
+    [
+     1254.29,
+     -192.26
+    ],
+    [
+     1246.49,
+     -186.0
+    ]
+   ],
+   "area_m2": 344.9,
+   "block": "D038",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.94,
+    7.72
+   ],
+   "tris": 926,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "ribbon",
+    "wall": "concrete",
+    "floors": 5,
+    "shops": 18,
+    "windows": 12,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK037",
+   "kind": "residential",
+   "footprint": [
+    [
+     1523.45,
+     -195.23
+    ],
+    [
+     1532.11,
+     -182.98
+    ],
+    [
+     1515.78,
+     -171.44
+    ],
+    [
+     1507.12,
+     -183.68
+    ]
+   ],
+   "area_m2": 299.9,
+   "block": "D040",
+   "plan_lots": [
+    "r03850"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.93,
+    7.12
+   ],
+   "tris": 1422,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 4,
+    "shops": 0,
+    "windows": 69,
+    "balconies": 4,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK038",
+   "kind": "residential",
+   "footprint": [
+    [
+     1484.87,
+     -170.88
+    ],
+    [
+     1494.48,
+     -158.09
+    ],
+    [
+     1472.1,
+     -141.26
+    ],
+    [
+     1462.49,
+     -154.05
+    ]
+   ],
+   "area_m2": 448.0,
+   "block": "D042",
+   "plan_lots": [
+    "r04039"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.17,
+    6.56
+   ],
+   "tris": 2234,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 4,
+    "shops": 16,
+    "windows": 69,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK039",
+   "kind": "residential",
+   "footprint": [
+    [
+     1608.03,
+     -163.26
+    ],
+    [
+     1596.49,
+     -152.18
+    ],
+    [
+     1575.02,
+     -174.54
+    ],
+    [
+     1586.56,
+     -185.62
+    ]
+   ],
+   "area_m2": 495.9,
+   "block": "D043",
+   "plan_lots": [
+    "r03849"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.51,
+    6.34
+   ],
+   "tris": 1894,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 4,
+    "shops": 0,
+    "windows": 96,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.13
+   }
+  },
+  {
+   "id": "DK040",
+   "kind": "residential",
+   "footprint": [
+    [
+     1633.57,
+     -128.01
+    ],
+    [
+     1624.19,
+     -119.0
+    ],
+    [
+     1614.49,
+     -129.1
+    ],
+    [
+     1623.87,
+     -138.1
+    ]
+   ],
+   "area_m2": 182.0,
+   "block": "D043",
+   "plan_lots": [
+    "r03849"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.54,
+    6.05
+   ],
+   "tris": 1356,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 4,
+    "shops": 10,
+    "windows": 36,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK041",
+   "kind": "office",
+   "footprint": [
+    [
+     1442.29,
+     -144.7
+    ],
+    [
+     1453.94,
+     -128.44
+    ],
+    [
+     1427.1,
+     -109.23
+    ],
+    [
+     1415.46,
+     -125.49
+    ]
+   ],
+   "area_m2": 660.0,
+   "block": "D047",
+   "plan_lots": [
+    "r03837"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.3,
+    6.6
+   ],
+   "tris": 898,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "ribbon",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 20,
+    "windows": 8,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK042",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1607.65,
+     -102.14
+    ],
+    [
+     1593.43,
+     -88.08
+    ],
+    [
+     1537.18,
+     -144.97
+    ],
+    [
+     1551.41,
+     -159.04
+    ]
+   ],
+   "area_m2": 1600.4,
+   "block": "D048",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.57,
+    6.42
+   ],
+   "tris": 770,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "anthracite",
+    "eave": 11.5,
+    "dock_high": true,
+    "docks": 8,
+    "doors": 13,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK043",
+   "kind": "office",
+   "footprint": [
+    [
+     1657.03,
+     -87.73
+    ],
+    [
+     1642.27,
+     -101.23
+    ],
+    [
+     1653.74,
+     -113.77
+    ],
+    [
+     1668.5,
+     -100.28
+    ]
+   ],
+   "area_m2": 340.0,
+   "block": "D049",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.44,
+    5.66
+   ],
+   "tris": 1184,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 14,
+    "windows": 36,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK044",
+   "kind": "sawmill",
+   "footprint": [
+    [
+     1575.58,
+     -68.87
+    ],
+    [
+     1542.63,
+     -35.36
+    ],
+    [
+     1480.6,
+     -96.36
+    ],
+    [
+     1513.56,
+     -129.87
+    ]
+   ],
+   "area_m2": 4088.7,
+   "block": "D053",
+   "plan_lots": [
+    "r03826",
+    "r03869",
+    "s_sawmill"
+   ],
+   "plan_lot": [
+    "s_sawmill"
+   ],
+   "terrain_y": [
+    6.11,
+    7.28
+   ],
+   "tris": 2052,
+   "boxes": 35,
+   "info": {
+    "kind": "sawmill",
+    "logs": 54,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK045",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1386.33,
+     -73.34
+    ],
+    [
+     1380.34,
+     -81.34
+    ],
+    [
+     1405.55,
+     -100.22
+    ],
+    [
+     1411.55,
+     -92.21
+    ]
+   ],
+   "area_m2": 315.0,
+   "block": "D054",
+   "plan_lots": [
+    "r03820"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.78,
+    7.6
+   ],
+   "tris": 300,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "off-white",
+    "eave": 6.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 5,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK046",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1354.7,
+     -49.67
+    ],
+    [
+     1348.71,
+     -57.67
+    ],
+    [
+     1373.93,
+     -76.55
+    ],
+    [
+     1379.92,
+     -68.54
+    ]
+   ],
+   "area_m2": 314.9,
+   "block": "D054",
+   "plan_lots": [
+    "r03820"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.92,
+    7.78
+   ],
+   "tris": 296,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "silver grey",
+    "eave": 7.1,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 5,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK047",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1383.39,
+     -28.77
+    ],
+    [
+     1398.56,
+     -46.06
+    ],
+    [
+     1418.85,
+     -28.25
+    ],
+    [
+     1403.68,
+     -10.96
+    ]
+   ],
+   "area_m2": 621.0,
+   "block": "D058",
+   "plan_lots": [
+    "b00834"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    7.12,
+    7.39
+   ],
+   "tris": 328,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "silver grey",
+    "eave": 7.1,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK048",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1453.03,
+     4.97
+    ],
+    [
+     1443.99,
+     15.66
+    ],
+    [
+     1425.67,
+     0.15
+    ],
+    [
+     1434.72,
+     -10.54
+    ]
+   ],
+   "area_m2": 336.1,
+   "block": "D063",
+   "plan_lots": [
+    "b00835"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.95,
+    7.15
+   ],
+   "tris": 342,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "anthracite",
+    "eave": 6.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK049",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1245.33,
+     13.04
+    ],
+    [
+     1257.35,
+     -1.68
+    ],
+    [
+     1271.29,
+     9.7
+    ],
+    [
+     1259.28,
+     24.42
+    ]
+   ],
+   "area_m2": 342.0,
+   "block": "D064",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.68,
+    7.37
+   ],
+   "tris": 280,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "steel blue",
+    "eave": 7.1,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK050",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1541.04,
+     26.92
+    ],
+    [
+     1530.65,
+     17.54
+    ],
+    [
+     1546.73,
+     -0.27
+    ],
+    [
+     1557.12,
+     9.11
+    ]
+   ],
+   "area_m2": 335.9,
+   "block": "D066",
+   "plan_lots": [],
+   "plan_lot": [],
+   "terrain_y": [
+    6.81,
+    6.92
+   ],
+   "tris": 242,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "steel blue",
+    "eave": 8.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK051",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1464.15,
+     25.99
+    ],
+    [
+     1469.35,
+     19.91
+    ],
+    [
+     1485.31,
+     33.55
+    ],
+    [
+     1480.11,
+     39.63
+    ]
+   ],
+   "area_m2": 168.0,
+   "block": "D067",
+   "plan_lots": [],
+   "plan_lot": [],
+   "terrain_y": [
+    6.69,
+    6.92
+   ],
+   "tris": 242,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "anthracite",
+    "eave": 8.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK052",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1565.4,
+     49.1
+    ],
+    [
+     1557.19,
+     41.79
+    ],
+    [
+     1570.48,
+     26.84
+    ],
+    [
+     1578.7,
+     34.15
+    ]
+   ],
+   "area_m2": 220.0,
+   "block": "D069",
+   "plan_lots": [],
+   "plan_lot": [],
+   "terrain_y": [
+    7.03,
+    7.16
+   ],
+   "tris": 242,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "off-white",
+    "eave": 8.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK053",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1532.12,
+     48.14
+    ],
+    [
+     1520.03,
+     61.48
+    ],
+    [
+     1504.47,
+     47.37
+    ],
+    [
+     1516.57,
+     34.03
+    ]
+   ],
+   "area_m2": 378.2,
+   "block": "D070",
+   "plan_lots": [],
+   "plan_lot": [],
+   "terrain_y": [
+    6.51,
+    6.74
+   ],
+   "tris": 278,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "off-white",
+    "eave": 8.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK054",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1313.35,
+     44.32
+    ],
+    [
+     1326.11,
+     55.56
+    ],
+    [
+     1310.91,
+     72.82
+    ],
+    [
+     1298.15,
+     61.59
+    ]
+   ],
+   "area_m2": 391.1,
+   "block": "D071",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    7.13,
+    7.3
+   ],
+   "tris": 278,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "steel blue",
+    "eave": 7.1,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK055",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1546.7,
+     64.07
+    ],
+    [
+     1556.97,
+     70.29
+    ],
+    [
+     1551.27,
+     79.7
+    ],
+    [
+     1541.01,
+     73.49
+    ]
+   ],
+   "area_m2": 132.0,
+   "block": "D072",
+   "plan_lots": [],
+   "plan_lot": [],
+   "terrain_y": [
+    6.65,
+    6.91
+   ],
+   "tris": 206,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "steel blue",
+    "eave": 8.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 3,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK056",
+   "kind": "office",
+   "footprint": [
+    [
+     1244.84,
+     122.0
+    ],
+    [
+     1231.33,
+     111.69
+    ],
+    [
+     1251.94,
+     84.66
+    ],
+    [
+     1265.46,
+     94.97
+    ]
+   ],
+   "area_m2": 577.9,
+   "block": "D075",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.82,
+    7.28
+   ],
+   "tris": 1080,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "ribbon",
+    "wall": "concrete",
+    "floors": 5,
+    "shops": 20,
+    "windows": 12,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK057",
+   "kind": "port_shed",
+   "footprint": [
+    [
+     1428.11,
+     129.65
+    ],
+    [
+     1416.43,
+     145.89
+    ],
+    [
+     1340.13,
+     90.99
+    ],
+    [
+     1351.81,
+     74.75
+    ]
+   ],
+   "area_m2": 1880.3,
+   "block": "D076",
+   "plan_lots": [
+    "b00840"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.3,
+    8.13
+   ],
+   "tris": 526,
+   "boxes": 1,
+   "info": {
+    "kind": "port_shed",
+    "clad": "anthracite",
+    "eave": 9.7,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 11,
+    "containers": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK058",
+   "kind": "office",
+   "footprint": [
+    [
+     1271.33,
+     144.23
+    ],
+    [
+     1283.46,
+     128.32
+    ],
+    [
+     1321.63,
+     157.43
+    ],
+    [
+     1309.5,
+     173.33
+    ]
+   ],
+   "area_m2": 960.1,
+   "block": "D078",
+   "plan_lots": [
+    "r03825",
+    "r03866"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.8,
+    7.74
+   ],
+   "tris": 2974,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "punched",
+    "wall": "tile",
+    "floors": 5,
+    "shops": 26,
+    "windows": 114,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK059",
+   "kind": "office",
+   "footprint": [
+    [
+     1254.77,
+     180.94
+    ],
+    [
+     1246.59,
+     189.72
+    ],
+    [
+     1229.76,
+     174.04
+    ],
+    [
+     1237.94,
+     165.26
+    ]
+   ],
+   "area_m2": 276.0,
+   "block": "D079",
+   "plan_lots": [
+    "r03865"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.12,
+    6.33
+   ],
+   "tris": 1264,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 12,
+    "windows": 40,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK060",
+   "kind": "office",
+   "footprint": [
+    [
+     1278.91,
+     203.43
+    ],
+    [
+     1270.73,
+     212.21
+    ],
+    [
+     1253.9,
+     196.54
+    ],
+    [
+     1262.08,
+     187.76
+    ]
+   ],
+   "area_m2": 275.9,
+   "block": "D079",
+   "plan_lots": [
+    "r03865"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.19,
+    6.89
+   ],
+   "tris": 806,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "ribbon",
+    "wall": "concrete",
+    "floors": 6,
+    "shops": 12,
+    "windows": 16,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK061",
+   "kind": "fuel",
+   "footprint": [
+    [
+     1362.38,
+     217.59
+    ],
+    [
+     1329.17,
+     188.73
+    ],
+    [
+     1352.13,
+     162.31
+    ],
+    [
+     1385.34,
+     191.18
+    ]
+   ],
+   "area_m2": 1540.0,
+   "block": "D080",
+   "plan_lots": [
+    "b00791"
+   ],
+   "plan_lot": "b00791",
+   "terrain_y": [
+    7.04,
+    8.11
+   ],
+   "tris": 196,
+   "boxes": 12,
+   "info": {
+    "kind": "fuel",
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.3
+   }
+  },
+  {
+   "id": "DK062",
+   "kind": "carpark",
+   "footprint": [
+    [
+     1459.33,
+     178.38
+    ],
+    [
+     1477.38,
+     150.76
+    ],
+    [
+     1520.91,
+     179.2
+    ],
+    [
+     1502.86,
+     206.82
+    ]
+   ],
+   "area_m2": 1715.6,
+   "block": "D081",
+   "plan_lots": [
+    "r03817",
+    "b00829"
+   ],
+   "plan_lot": "b00829",
+   "terrain_y": [
+    6.23,
+    7.08
+   ],
+   "tris": 470,
+   "boxes": 1,
+   "info": {
+    "kind": "carpark",
+    "style": "garage",
+    "wall": "concrete",
+    "floors": 2,
+    "shops": 0,
+    "windows": 0,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK063",
+   "kind": "ore_bays",
+   "footprint": [
+    [
+     1605.07,
+     -28.09
+    ],
+    [
+     1621.07,
+     -28.09
+    ],
+    [
+     1621.07,
+     86.91
+    ],
+    [
+     1605.07,
+     86.91
+    ]
+   ],
+   "area_m2": 1840.0,
+   "block": "D082",
+   "plan_lots": [
+    "r03819",
+    "r03848",
+    "r04032",
+    "r03868",
+    "s_ore",
+    "b00844",
+    "b00843"
+   ],
+   "plan_lot": "s_ore",
+   "terrain_y": [
+    6.86,
+    9.31
+   ],
+   "tris": 180,
+   "boxes": 10,
+   "info": {
+    "kind": "ore_bays",
+    "bays": 8,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.36
+   }
+  },
+  {
+   "id": "DK064",
+   "kind": "yard_shed",
+   "footprint": [
+    [
+     1639.57,
+     36.91
+    ],
+    [
+     1658.07,
+     36.91
+    ],
+    [
+     1658.07,
+     86.91
+    ],
+    [
+     1639.57,
+     86.91
+    ]
+   ],
+   "area_m2": 925.0,
+   "block": "D082",
+   "plan_lots": [
+    "r03819",
+    "r03848",
+    "r04032",
+    "r03868",
+    "s_ore",
+    "b00844",
+    "b00843"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    8.39,
+    9.47
+   ],
+   "tris": 426,
+   "boxes": 1,
+   "info": {
+    "kind": "yard_shed",
+    "clad": "silver grey",
+    "eave": 9.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 8,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK065",
+   "kind": "office",
+   "footprint": [
+    [
+     1632.07,
+     -34.09
+    ],
+    [
+     1664.07,
+     -34.09
+    ],
+    [
+     1664.07,
+     26.91
+    ],
+    [
+     1632.07,
+     26.91
+    ]
+   ],
+   "area_m2": 1952.0,
+   "block": "D082",
+   "plan_lots": [
+    "r03819",
+    "r03848",
+    "r04032",
+    "r03868",
+    "s_ore",
+    "b00844",
+    "b00843"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    5.83,
+    9.53
+   ],
+   "tris": 4152,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 36,
+    "windows": 162,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.11
+   }
+  },
+  {
+   "id": "DK066",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1217.89,
+     192.28
+    ],
+    [
+     1225.58,
+     200.15
+    ],
+    [
+     1217.71,
+     207.84
+    ],
+    [
+     1210.03,
+     199.97
+    ]
+   ],
+   "area_m2": 121.0,
+   "block": "D083",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.49,
+    6.64
+   ],
+   "tris": 186,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "anthracite",
+    "eave": 7.1,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 3,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK067",
+   "kind": "office",
+   "footprint": [
+    [
+     1344.29,
+     235.63
+    ],
+    [
+     1336.86,
+     249.8
+    ],
+    [
+     1294.35,
+     227.52
+    ],
+    [
+     1301.78,
+     213.35
+    ]
+   ],
+   "area_m2": 767.9,
+   "block": "D084",
+   "plan_lots": [
+    "r04035"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.28,
+    7.04
+   ],
+   "tris": 2394,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 24,
+    "windows": 76,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK068",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1240.82,
+     218.4
+    ],
+    [
+     1249.92,
+     227.68
+    ],
+    [
+     1221.37,
+     255.7
+    ],
+    [
+     1212.27,
+     246.42
+    ]
+   ],
+   "area_m2": 519.9,
+   "block": "D085",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.61,
+    7.51
+   ],
+   "tris": 518,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "silver grey",
+    "eave": 11.5,
+    "dock_high": true,
+    "docks": 5,
+    "doors": 8,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK069",
+   "kind": "factory",
+   "footprint": [
+    [
+     1461.73,
+     235.6
+    ],
+    [
+     1439.85,
+     267.88
+    ],
+    [
+     1392.67,
+     235.89
+    ],
+    [
+     1414.56,
+     203.62
+    ]
+   ],
+   "area_m2": 2222.6,
+   "block": "D087",
+   "plan_lots": [
+    "b00787",
+    "b00788"
+   ],
+   "plan_lot": "b00788",
+   "terrain_y": [
+    6.59,
+    8.03
+   ],
+   "tris": 3856,
+   "boxes": 57,
+   "info": {
+    "kind": "factory",
+    "hall_m": [
+     44.0,
+     29.993909780887492
+    ],
+    "wing_depth_m": 9.0,
+    "floor_y": 8.18,
+    "docks": 3,
+    "workstations": 13,
+    "fence_segments": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK070",
+   "kind": "showroom",
+   "footprint": [
+    [
+     1452.85,
+     273.65
+    ],
+    [
+     1472.17,
+     244.46
+    ],
+    [
+     1502.19,
+     264.33
+    ],
+    [
+     1482.87,
+     293.51
+    ]
+   ],
+   "area_m2": 1259.9,
+   "block": "D087",
+   "plan_lots": [
+    "b00787",
+    "b00788"
+   ],
+   "plan_lot": "b00787",
+   "terrain_y": [
+    6.48,
+    7.44
+   ],
+   "tris": 1344,
+   "boxes": 1,
+   "info": {
+    "kind": "showroom",
+    "style": "curtain",
+    "wall": "stone",
+    "floors": 3,
+    "shops": 28,
+    "windows": 8,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK071",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1257.02,
+     262.14
+    ],
+    [
+     1273.41,
+     243.26
+    ],
+    [
+     1311.16,
+     276.04
+    ],
+    [
+     1294.78,
+     294.92
+    ]
+   ],
+   "area_m2": 1249.9,
+   "block": "D088",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.8,
+    7.19
+   ],
+   "tris": 668,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "steel blue",
+    "eave": 10.0,
+    "dock_high": true,
+    "docks": 7,
+    "doors": 12,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK072",
+   "kind": "residential",
+   "footprint": [
+    [
+     1406.92,
+     275.0
+    ],
+    [
+     1397.89,
+     288.21
+    ],
+    [
+     1364.46,
+     265.34
+    ],
+    [
+     1373.5,
+     252.13
+    ]
+   ],
+   "area_m2": 648.2,
+   "block": "D089",
+   "plan_lots": [
+    "r03818"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.27,
+    6.96
+   ],
+   "tris": 1930,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 3,
+    "shops": 22,
+    "windows": 60,
+    "balconies": 2,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK073",
+   "kind": "residential",
+   "footprint": [
+    [
+     1446.95,
+     302.39
+    ],
+    [
+     1437.91,
+     315.59
+    ],
+    [
+     1404.49,
+     292.72
+    ],
+    [
+     1413.52,
+     279.52
+    ]
+   ],
+   "area_m2": 647.8,
+   "block": "D089",
+   "plan_lots": [
+    "r03818"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.42,
+    8.35
+   ],
+   "tris": 2866,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 22,
+    "windows": 93,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK074",
+   "kind": "office",
+   "footprint": [
+    [
+     1230.31,
+     321.58
+    ],
+    [
+     1215.69,
+     307.92
+    ],
+    [
+     1241.63,
+     280.15
+    ],
+    [
+     1256.25,
+     293.8
+    ]
+   ],
+   "area_m2": 760.3,
+   "block": "D090",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.78,
+    7.35
+   ],
+   "tris": 2658,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 5,
+    "shops": 22,
+    "windows": 96,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK075",
+   "kind": "residential",
+   "footprint": [
+    [
+     1387.78,
+     316.77
+    ],
+    [
+     1378.81,
+     327.52
+    ],
+    [
+     1338.87,
+     294.23
+    ],
+    [
+     1347.83,
+     283.48
+    ]
+   ],
+   "area_m2": 727.9,
+   "block": "D091",
+   "plan_lots": [
+    "r04034",
+    "r03864"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.04,
+    6.85
+   ],
+   "tris": 1446,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 2,
+    "shops": 26,
+    "windows": 34,
+    "balconies": 1,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK076",
+   "kind": "residential",
+   "footprint": [
+    [
+     1366.65,
+     342.12
+    ],
+    [
+     1357.69,
+     352.87
+    ],
+    [
+     1317.74,
+     319.58
+    ],
+    [
+     1326.7,
+     308.83
+    ]
+   ],
+   "area_m2": 727.7,
+   "block": "D091",
+   "plan_lots": [
+    "r04034",
+    "r03864"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.06,
+    6.45
+   ],
+   "tris": 1446,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "tile",
+    "floors": 2,
+    "shops": 26,
+    "windows": 34,
+    "balconies": 1,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK077",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1547.24,
+     317.34
+    ],
+    [
+     1538.42,
+     330.68
+    ],
+    [
+     1523.4,
+     320.76
+    ],
+    [
+     1532.22,
+     307.41
+    ]
+   ],
+   "area_m2": 288.0,
+   "block": "D092",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.76,
+    7.15
+   ],
+   "tris": 280,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "off-white",
+    "eave": 7.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 6,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK078",
+   "kind": "residential",
+   "footprint": [
+    [
+     1475.16,
+     343.43
+    ],
+    [
+     1484.48,
+     329.21
+    ],
+    [
+     1532.98,
+     361.02
+    ],
+    [
+     1523.65,
+     375.24
+    ]
+   ],
+   "area_m2": 986.2,
+   "block": "D094",
+   "plan_lots": [
+    "r03847"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.11,
+    7.72
+   ],
+   "tris": 3434,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "plaster",
+    "floors": 3,
+    "shops": 0,
+    "windows": 140,
+    "balconies": 3,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK079",
+   "kind": "office",
+   "footprint": [
+    [
+     1289.92,
+     380.69
+    ],
+    [
+     1274.87,
+     367.52
+    ],
+    [
+     1303.18,
+     335.16
+    ],
+    [
+     1318.23,
+     348.33
+    ]
+   ],
+   "area_m2": 859.9,
+   "block": "D095",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    5.99,
+    6.46
+   ],
+   "tris": 2364,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 24,
+    "windows": 76,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK080",
+   "kind": "residential",
+   "footprint": [
+    [
+     1224.09,
+     380.66
+    ],
+    [
+     1210.09,
+     380.66
+    ],
+    [
+     1210.09,
+     351.66
+    ],
+    [
+     1224.09,
+     351.66
+    ]
+   ],
+   "area_m2": 406.0,
+   "block": "D096",
+   "plan_lots": [
+    "r04030"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.26,
+    7.34
+   ],
+   "tris": 2040,
+   "boxes": 1,
+   "info": {
+    "kind": "residential",
+    "style": "resi",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 18,
+    "windows": 71,
+    "balconies": 4,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK081",
+   "kind": "port_shed",
+   "footprint": [
+    [
+     1421.76,
+     382.89
+    ],
+    [
+     1421.76,
+     436.89
+    ],
+    [
+     1367.26,
+     436.89
+    ],
+    [
+     1367.26,
+     382.89
+    ]
+   ],
+   "area_m2": 2943.0,
+   "block": "D098",
+   "plan_lots": [
+    "r03816",
+    "r03814",
+    "r04031",
+    "r03823",
+    "r03846"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.2,
+    7.75
+   ],
+   "tris": 400,
+   "boxes": 1,
+   "info": {
+    "kind": "port_shed",
+    "clad": "steel blue",
+    "eave": 9.6,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 8,
+    "containers": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK082",
+   "kind": "port_shed",
+   "footprint": [
+    [
+     1488.26,
+     382.89
+    ],
+    [
+     1488.26,
+     436.89
+    ],
+    [
+     1433.76,
+     436.89
+    ],
+    [
+     1433.76,
+     382.89
+    ]
+   ],
+   "area_m2": 2943.0,
+   "block": "D098",
+   "plan_lots": [
+    "r03816",
+    "r03814",
+    "r04031",
+    "r03823",
+    "r03846"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.03,
+    11.77
+   ],
+   "tris": 400,
+   "boxes": 1,
+   "info": {
+    "kind": "port_shed",
+    "clad": "anthracite",
+    "eave": 9.7,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 8,
+    "containers": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.51
+   }
+  },
+  {
+   "id": "DK083",
+   "kind": "port_shed",
+   "footprint": [
+    [
+     1546.26,
+     407.89
+    ],
+    [
+     1546.26,
+     436.89
+    ],
+    [
+     1503.26,
+     436.89
+    ],
+    [
+     1503.26,
+     407.89
+    ]
+   ],
+   "area_m2": 1247.0,
+   "block": "D098",
+   "plan_lots": [
+    "r03816",
+    "r03814",
+    "r04031",
+    "r03823",
+    "r03846"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.18,
+    11.02
+   ],
+   "tris": 362,
+   "boxes": 1,
+   "info": {
+    "kind": "port_shed",
+    "clad": "anthracite",
+    "eave": 9.7,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 7,
+    "containers": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK084",
+   "kind": "office",
+   "footprint": [
+    [
+     1458.32,
+     358.34
+    ],
+    [
+     1458.86,
+     370.33
+    ],
+    [
+     1410.91,
+     372.51
+    ],
+    [
+     1410.37,
+     360.52
+    ]
+   ],
+   "area_m2": 576.1,
+   "block": "D098",
+   "plan_lots": [
+    "r03816",
+    "r03814",
+    "r04031",
+    "r03823",
+    "r03846"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.41,
+    7.66
+   ],
+   "tris": 2226,
+   "boxes": 1,
+   "info": {
+    "kind": "office",
+    "style": "grid",
+    "wall": "concrete",
+    "floors": 4,
+    "shops": 22,
+    "windows": 72,
+    "balconies": 0,
+    "blocked_s3": 0,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.1
+   }
+  },
+  {
+   "id": "DK085",
+   "kind": "workshop",
+   "footprint": [
+    [
+     1268.91,
+     432.24
+    ],
+    [
+     1268.91,
+     439.24
+    ],
+    [
+     1247.91,
+     439.24
+    ],
+    [
+     1247.91,
+     432.24
+    ]
+   ],
+   "area_m2": 147.0,
+   "block": "D099",
+   "plan_lots": [],
+   "plan_lot": null,
+   "terrain_y": [
+    6.37,
+    6.48
+   ],
+   "tris": 244,
+   "boxes": 1,
+   "info": {
+    "kind": "workshop",
+    "clad": "steel blue",
+    "eave": 6.2,
+    "dock_high": false,
+    "docks": 0,
+    "doors": 4,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK086",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1528.49,
+     223.52
+    ],
+    [
+     1548.18,
+     193.39
+    ],
+    [
+     1577.49,
+     212.53
+    ],
+    [
+     1557.8,
+     242.67
+    ]
+   ],
+   "area_m2": 1260.2,
+   "block": "D081",
+   "plan_lots": [
+    "r03817",
+    "b00829"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.01,
+    7.05
+   ],
+   "tris": 490,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "off-white",
+    "eave": 10.0,
+    "dock_high": true,
+    "docks": 4,
+    "doors": 9,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  },
+  {
+   "id": "DK087",
+   "kind": "warehouse",
+   "footprint": [
+    [
+     1648.28,
+     101.33
+    ],
+    [
+     1677.2,
+     131.78
+    ],
+    [
+     1654.0,
+     153.82
+    ],
+    [
+     1625.08,
+     123.37
+    ]
+   ],
+   "area_m2": 1343.8,
+   "block": "D082",
+   "plan_lots": [
+    "r03819",
+    "r03848",
+    "r04032",
+    "r03868",
+    "s_ore",
+    "b00844",
+    "b00843"
+   ],
+   "plan_lot": null,
+   "terrain_y": [
+    6.39,
+    10.5
+   ],
+   "tris": 554,
+   "boxes": 1,
+   "info": {
+    "kind": "warehouse",
+    "clad": "anthracite",
+    "eave": 8.5,
+    "dock_high": true,
+    "docks": 5,
+    "doors": 10,
+    "blocked": 0
+   },
+   "checks": {
+    "road": 0,
+    "deck": 0,
+    "existing": 0,
+    "finite": true,
+    "base_minus_terrain_min": -0.5
+   }
+  }
+ ]
+}

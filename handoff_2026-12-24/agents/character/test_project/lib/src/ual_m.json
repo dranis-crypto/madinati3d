@@ -1,0 +1,42 @@
+{
+ "drive": {
+  "src": "UAL:Driving_Loop",
+  "mode": "loop",
+  "frames": 50,
+  "length": 1.6667,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.9765
+ },
+ "interact": {
+  "src": "UAL:Interact",
+  "mode": "oneshot",
+  "frames": 61,
+  "length": 2.0,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.9765
+ },
+ "sit_enter_ual": {
+  "src": "UAL:Sitting_Enter",
+  "mode": "oneshot",
+  "frames": 40,
+  "length": 1.3,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.9765
+ },
+ "sit_exit_ual": {
+  "src": "UAL:Sitting_Exit",
+  "mode": "oneshot",
+  "frames": 32,
+  "length": 1.0333,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.9765
+ }
+}

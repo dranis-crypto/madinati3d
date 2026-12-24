@@ -1,0 +1,1517 @@
+{
+ "district": "soho",
+ "rule": "owner: former offices become gardens (unless reused as a functional place)",
+ "count": 116,
+ "area_m2": 163275,
+ "district_buildings_total": 324,
+ "gardens": [
+  {
+   "bld_id": "r02646",
+   "source": "plateau:53394621:tbfd1528",
+   "area_m2": 16944.2,
+   "floors": 18,
+   "height_m": 63.1,
+   "frontage": "street",
+   "centroid": [
+    249.7,
+    -831.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02639",
+   "source": "plateau:53394621:tbfd1535",
+   "area_m2": 8739.6,
+   "floors": 40,
+   "height_m": 143.4,
+   "frontage": "street",
+   "centroid": [
+    340.9,
+    -971.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02581",
+   "source": "plateau:53394621:tbfd1551",
+   "area_m2": 8617.0,
+   "floors": 16,
+   "height_m": 56.4,
+   "frontage": "street",
+   "centroid": [
+    420.2,
+    -726.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02643",
+   "source": "plateau:53394621:tbfd1917",
+   "area_m2": 5564.6,
+   "floors": 54,
+   "height_m": 194.1,
+   "frontage": "street",
+   "centroid": [
+    391.3,
+    -869.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02656",
+   "source": "plateau:53394611:tbfd0807",
+   "area_m2": 5348.5,
+   "floors": 49,
+   "height_m": 176.8,
+   "frontage": "street",
+   "centroid": [
+    455.4,
+    -249.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02577",
+   "source": "plateau:53394621:tbfd1534",
+   "area_m2": 4870.4,
+   "floors": 10,
+   "height_m": 37.7,
+   "frontage": "street",
+   "centroid": [
+    393.5,
+    -804.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02653",
+   "source": "plateau:53394612:tbfd1575",
+   "area_m2": 4683.6,
+   "floors": 34,
+   "height_m": 122.1,
+   "frontage": "street",
+   "centroid": [
+    528.2,
+    -386.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02655",
+   "source": "plateau:53394611:tbfd0769",
+   "area_m2": 4178.0,
+   "floors": 50,
+   "height_m": 181.0,
+   "frontage": "street",
+   "centroid": [
+    500.3,
+    -307.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02644",
+   "source": "plateau:53394621:tbfd1413",
+   "area_m2": 3275.3,
+   "floors": 33,
+   "height_m": 117.8,
+   "frontage": "street",
+   "centroid": [
+    548.7,
+    -867.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02608",
+   "source": "plateau:53394622:tbfd1708",
+   "area_m2": 2854.1,
+   "floors": 13,
+   "height_m": 47.5,
+   "frontage": "street",
+   "centroid": [
+    769.6,
+    -464.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02650",
+   "source": "plateau:53394622:tbfd1584",
+   "area_m2": 2706.8,
+   "floors": 25,
+   "height_m": 90.7,
+   "frontage": "street",
+   "centroid": [
+    815.7,
+    -531.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02603",
+   "source": "plateau:53394621:tbfd1558",
+   "area_m2": 2651.6,
+   "floors": 12,
+   "height_m": 42.6,
+   "frontage": "street",
+   "centroid": [
+    321.3,
+    -494.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02572",
+   "source": "plateau:53394621:tbfd1916",
+   "area_m2": 2539.7,
+   "floors": 15,
+   "height_m": 55.1,
+   "frontage": "street",
+   "centroid": [
+    340.2,
+    -856.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02648",
+   "source": "plateau:53394621:tbfd1540",
+   "area_m2": 2330.5,
+   "floors": 19,
+   "height_m": 67.6,
+   "frontage": "street",
+   "centroid": [
+    327.3,
+    -704.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02638",
+   "source": "plateau:53394621:tbfd1405",
+   "area_m2": 2319.1,
+   "floors": 19,
+   "height_m": 67.8,
+   "frontage": "street",
+   "centroid": [
+    428.3,
+    -1026.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02611",
+   "source": "plateau:53394611:tbfd1576",
+   "area_m2": 2276.1,
+   "floors": 12,
+   "height_m": 42.5,
+   "frontage": "street",
+   "centroid": [
+    521.5,
+    -446.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02640",
+   "source": "plateau:53394621:tbfd1378",
+   "area_m2": 2261.4,
+   "floors": 35,
+   "height_m": 125.3,
+   "frontage": "street",
+   "centroid": [
+    521.7,
+    -949.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02619",
+   "source": "plateau:53394611:tbfd0873",
+   "area_m2": 2241.1,
+   "floors": 12,
+   "height_m": 44.8,
+   "frontage": "street",
+   "centroid": [
+    390.3,
+    -369.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02645",
+   "source": "plateau:53394621:tbfd1412",
+   "area_m2": 2225.5,
+   "floors": 30,
+   "height_m": 108.5,
+   "frontage": "street",
+   "centroid": [
+    490.6,
+    -843.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02652",
+   "source": "plateau:53394611:tbfd0954",
+   "area_m2": 2216.6,
+   "floors": 29,
+   "height_m": 103.7,
+   "frontage": "street",
+   "centroid": [
+    276.7,
+    -418.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02605",
+   "source": "plateau:53394611:tbfd1563",
+   "area_m2": 2193.1,
+   "floors": 12,
+   "height_m": 45.0,
+   "frontage": "street",
+   "centroid": [
+    418.7,
+    -484.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02649",
+   "source": "plateau:53394621:tbfd1918",
+   "area_m2": 2138.7,
+   "floors": 18,
+   "height_m": 65.5,
+   "frontage": "street",
+   "centroid": [
+    481.6,
+    -664.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02641",
+   "source": "plateau:53394621:tbfd1380",
+   "area_m2": 2130.3,
+   "floors": 30,
+   "height_m": 108.9,
+   "frontage": "street",
+   "centroid": [
+    464.9,
+    -919.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02657",
+   "source": "plateau:53394611:tbfd0849",
+   "area_m2": 2079.7,
+   "floors": 19,
+   "height_m": 68.6,
+   "frontage": "street",
+   "centroid": [
+    300.8,
+    -255.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02647",
+   "source": "plateau:53394621:tbfd1411",
+   "area_m2": 1852.9,
+   "floors": 22,
+   "height_m": 80.7,
+   "frontage": "street",
+   "centroid": [
+    511.5,
+    -783.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02583",
+   "source": "plateau:53394621:tbfd1906",
+   "area_m2": 1834.1,
+   "floors": 15,
+   "height_m": 53.1,
+   "frontage": "street",
+   "centroid": [
+    279.1,
+    -701.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02625",
+   "source": "plateau:53394611:tbfd0855",
+   "area_m2": 1806.4,
+   "floors": 16,
+   "height_m": 57.8,
+   "frontage": "street",
+   "centroid": [
+    357.4,
+    -295.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02588",
+   "source": "plateau:53394621:tbfd1550",
+   "area_m2": 1771.7,
+   "floors": 12,
+   "height_m": 44.9,
+   "frontage": "street",
+   "centroid": [
+    438.3,
+    -662.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02651",
+   "source": "plateau:53394611:tbfd1562",
+   "area_m2": 1768.6,
+   "floors": 19,
+   "height_m": 66.7,
+   "frontage": "street",
+   "centroid": [
+    405.2,
+    -439.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02591",
+   "source": "plateau:53394621:tbfd2085",
+   "area_m2": 1735.0,
+   "floors": 12,
+   "height_m": 45.0,
+   "frontage": "street",
+   "centroid": [
+    335.6,
+    -640.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02612",
+   "source": "plateau:53394612:tbfd1699",
+   "area_m2": 1621.9,
+   "floors": 13,
+   "height_m": 45.2,
+   "frontage": "street",
+   "centroid": [
+    658.5,
+    -437.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02642",
+   "source": "plateau:53394622:tbfd1414",
+   "area_m2": 1515.3,
+   "floors": 25,
+   "height_m": 89.2,
+   "frontage": "street",
+   "centroid": [
+    664.0,
+    -912.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02654",
+   "source": "plateau:53394612:tbfd1696",
+   "area_m2": 1467.6,
+   "floors": 26,
+   "height_m": 92.6,
+   "frontage": "street",
+   "centroid": [
+    612.4,
+    -347.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02562",
+   "source": "plateau:53394622:tbfd1373",
+   "area_m2": 1419.7,
+   "floors": 14,
+   "height_m": 51.1,
+   "frontage": "street",
+   "centroid": [
+    610.4,
+    -987.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02560",
+   "source": "plateau:53394622:tbfd1375",
+   "area_m2": 1389.3,
+   "floors": 13,
+   "height_m": 48.2,
+   "frontage": "street",
+   "centroid": [
+    575.6,
+    -1028.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02587",
+   "source": "plateau:53394622:tbfd2039",
+   "area_m2": 1365.2,
+   "floors": 16,
+   "height_m": 56.2,
+   "frontage": "street",
+   "centroid": [
+    687.9,
+    -664.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02590",
+   "source": "plateau:53394622:tbfd1450",
+   "area_m2": 1351.6,
+   "floors": 14,
+   "height_m": 48.7,
+   "frontage": "street",
+   "centroid": [
+    562.9,
+    -637.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02556",
+   "source": "plateau:53394621:tbfd1377",
+   "area_m2": 1272.2,
+   "floors": 11,
+   "height_m": 40.6,
+   "frontage": "street",
+   "centroid": [
+    494.5,
+    -1072.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02604",
+   "source": "plateau:53394622:tbfd1573",
+   "area_m2": 1237.4,
+   "floors": 15,
+   "height_m": 53.2,
+   "frontage": "street",
+   "centroid": [
+    564.6,
+    -477.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02554",
+   "source": "plateau:53394622:tbfd1392",
+   "area_m2": 1230.4,
+   "floors": 16,
+   "height_m": 59.1,
+   "frontage": "street",
+   "centroid": [
+    603.8,
+    -1083.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02614",
+   "source": "plateau:53394612:tbfd1703",
+   "area_m2": 1201.5,
+   "floors": 12,
+   "height_m": 43.7,
+   "frontage": "street",
+   "centroid": [
+    729.4,
+    -401.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02634",
+   "source": "plateau:53394612:tbfd1689",
+   "area_m2": 1179.5,
+   "floors": 13,
+   "height_m": 48.6,
+   "frontage": "street",
+   "centroid": [
+    635.3,
+    -201.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02606",
+   "source": "plateau:53394612:tbfd1695",
+   "area_m2": 1150.8,
+   "floors": 13,
+   "height_m": 45.2,
+   "frontage": "street",
+   "centroid": [
+    680.5,
+    -474.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02543",
+   "source": "plateau:53394621:tbfd1231",
+   "area_m2": 1053.5,
+   "floors": 15,
+   "height_m": 53.9,
+   "frontage": "street",
+   "centroid": [
+    384.9,
+    -1139.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02555",
+   "source": "plateau:53394621:tbfd1346",
+   "area_m2": 1047.8,
+   "floors": 11,
+   "height_m": 40.8,
+   "frontage": "street",
+   "centroid": [
+    340.4,
+    -1078.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02576",
+   "source": "plateau:53394621:tbfd1470",
+   "area_m2": 1047.4,
+   "floors": 13,
+   "height_m": 45.8,
+   "frontage": "street",
+   "centroid": [
+    573.5,
+    -811.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02566",
+   "source": "plateau:53394622:tbfd1391",
+   "area_m2": 1029.8,
+   "floors": 13,
+   "height_m": 48.1,
+   "frontage": "street",
+   "centroid": [
+    650.6,
+    -960.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02599",
+   "source": "plateau:53394621:tbfd1961",
+   "area_m2": 979.7,
+   "floors": 12,
+   "height_m": 44.7,
+   "frontage": "street",
+   "centroid": [
+    312.1,
+    -562.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02574",
+   "source": "plateau:53394622:tbfd1418",
+   "area_m2": 966.4,
+   "floors": 15,
+   "height_m": 52.5,
+   "frontage": "street",
+   "centroid": [
+    633.4,
+    -832.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02547",
+   "source": "plateau:53394622:tbfd1393",
+   "area_m2": 936.9,
+   "floors": 11,
+   "height_m": 38.0,
+   "frontage": "street",
+   "centroid": [
+    595.4,
+    -1112.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02559",
+   "source": "plateau:53394621:tbfd1325",
+   "area_m2": 935.9,
+   "floors": 11,
+   "height_m": 40.7,
+   "frontage": "street",
+   "centroid": [
+    268.4,
+    -1048.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02600",
+   "source": "plateau:53394621:tbfd1569",
+   "area_m2": 923.4,
+   "floors": 14,
+   "height_m": 50.0,
+   "frontage": "street",
+   "centroid": [
+    447.4,
+    -525.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02636",
+   "source": "plateau:53394612:tbfd2243",
+   "area_m2": 919.1,
+   "floors": 15,
+   "height_m": 53.3,
+   "frontage": "street",
+   "centroid": [
+    621.3,
+    -174.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02561",
+   "source": "plateau:53394622:tbfd1389",
+   "area_m2": 883.6,
+   "floors": 12,
+   "height_m": 42.3,
+   "frontage": "street",
+   "centroid": [
+    642.5,
+    -1000.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02615",
+   "source": "plateau:53394612:tbfd1698",
+   "area_m2": 874.0,
+   "floors": 14,
+   "height_m": 50.6,
+   "frontage": "street",
+   "centroid": [
+    637.3,
+    -399.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02637",
+   "source": "plateau:53394622:tbfd1376",
+   "area_m2": 861.8,
+   "floors": 21,
+   "height_m": 75.2,
+   "frontage": "street",
+   "centroid": [
+    618.9,
+    -1045.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02593",
+   "source": "plateau:53394622:tbfd0022",
+   "area_m2": 854.8,
+   "floors": 11,
+   "height_m": 41.3,
+   "frontage": "street",
+   "centroid": [
+    832.4,
+    -628.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02545",
+   "source": "plateau:53394621:tbfd1319",
+   "area_m2": 833.8,
+   "floors": 13,
+   "height_m": 48.3,
+   "frontage": "street",
+   "centroid": [
+    241.2,
+    -1122.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02557",
+   "source": "plateau:53394621:tbfd1395",
+   "area_m2": 819.6,
+   "floors": 12,
+   "height_m": 42.5,
+   "frontage": "street",
+   "centroid": [
+    552.7,
+    -1067.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02622",
+   "source": "plateau:53394611:tbfd0872",
+   "area_m2": 817.9,
+   "floors": 12,
+   "height_m": 44.8,
+   "frontage": "street",
+   "centroid": [
+    379.5,
+    -342.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02596",
+   "source": "plateau:53394621:tbfd1544",
+   "area_m2": 794.5,
+   "floors": 13,
+   "height_m": 48.0,
+   "frontage": "street",
+   "centroid": [
+    467.6,
+    -608.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02570",
+   "source": "plateau:53394621:tbfd1536",
+   "area_m2": 781.7,
+   "floors": 12,
+   "height_m": 44.1,
+   "frontage": "street",
+   "centroid": [
+    162.3,
+    -913.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02589",
+   "source": "plateau:53394621:tbfd2086",
+   "area_m2": 777.9,
+   "floors": 13,
+   "height_m": 47.6,
+   "frontage": "street",
+   "centroid": [
+    270.1,
+    -653.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02609",
+   "source": "plateau:53394611:tbfd1561",
+   "area_m2": 761.7,
+   "floors": 15,
+   "height_m": 53.1,
+   "frontage": "street",
+   "centroid": [
+    361.7,
+    -459.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02623",
+   "source": "plateau:53394612:tbfd1702",
+   "area_m2": 719.0,
+   "floors": 12,
+   "height_m": 44.3,
+   "frontage": "street",
+   "centroid": [
+    687.9,
+    -322.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02551",
+   "source": "plateau:53394621:tbfd1328",
+   "area_m2": 718.7,
+   "floors": 11,
+   "height_m": 39.7,
+   "frontage": "street",
+   "centroid": [
+    328.3,
+    -1102.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02629",
+   "source": "plateau:53394612:tbfd2241",
+   "area_m2": 713.9,
+   "floors": 11,
+   "height_m": 40.6,
+   "frontage": "street",
+   "centroid": [
+    641.8,
+    -243.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02607",
+   "source": "plateau:53394611:tbfd1565",
+   "area_m2": 691.0,
+   "floors": 11,
+   "height_m": 39.2,
+   "frontage": "street",
+   "centroid": [
+    459.5,
+    -476.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02579",
+   "source": "plateau:53394621:tbfd1523",
+   "area_m2": 651.4,
+   "floors": 12,
+   "height_m": 43.3,
+   "frontage": "street",
+   "centroid": [
+    518.9,
+    -753.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02602",
+   "source": "plateau:53394621:tbfd1572",
+   "area_m2": 602.3,
+   "floors": 12,
+   "height_m": 43.1,
+   "frontage": "street",
+   "centroid": [
+    374.1,
+    -498.2
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02616",
+   "source": "plateau:53394612:tbfd1709",
+   "area_m2": 535.9,
+   "floors": 12,
+   "height_m": 43.3,
+   "frontage": "street",
+   "centroid": [
+    748.6,
+    -390.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02610",
+   "source": "plateau:53394611:tbfd1566",
+   "area_m2": 509.5,
+   "floors": 12,
+   "height_m": 41.6,
+   "frontage": "street",
+   "centroid": [
+    447.9,
+    -452.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02618",
+   "source": "plateau:53394612:tbfd1697",
+   "area_m2": 492.7,
+   "floors": 12,
+   "height_m": 43.1,
+   "frontage": "street",
+   "centroid": [
+    637.6,
+    -378.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02550",
+   "source": "plateau:53394621:tbfd1394",
+   "area_m2": 478.1,
+   "floors": 10,
+   "height_m": 37.5,
+   "frontage": "street",
+   "centroid": [
+    568.5,
+    -1103.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02564",
+   "source": "plateau:53394621:tbfd1532",
+   "area_m2": 476.8,
+   "floors": 12,
+   "height_m": 42.8,
+   "frontage": "street",
+   "centroid": [
+    223.9,
+    -968.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02584",
+   "source": "plateau:53394622:tbfd1434",
+   "area_m2": 460.3,
+   "floors": 13,
+   "height_m": 46.3,
+   "frontage": "street",
+   "centroid": [
+    695.7,
+    -687.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02578",
+   "source": "plateau:53394622:tbfd1422",
+   "area_m2": 456.9,
+   "floors": 12,
+   "height_m": 41.5,
+   "frontage": "street",
+   "centroid": [
+    689.1,
+    -797.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02585",
+   "source": "plateau:53394621:tbfd2075",
+   "area_m2": 448.8,
+   "floors": 10,
+   "height_m": 36.3,
+   "frontage": "street",
+   "centroid": [
+    536.9,
+    -681.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02621",
+   "source": "plateau:53394612:tbfd2149",
+   "area_m2": 435.6,
+   "floors": 10,
+   "height_m": 36.5,
+   "frontage": "street",
+   "centroid": [
+    701.6,
+    -342.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02552",
+   "source": "plateau:53394622:tbfd1397",
+   "area_m2": 433.9,
+   "floors": 12,
+   "height_m": 41.7,
+   "frontage": "street",
+   "centroid": [
+    550.3,
+    -1096.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02558",
+   "source": "plateau:53394621:tbfd1409",
+   "area_m2": 430.9,
+   "floors": 13,
+   "height_m": 47.9,
+   "frontage": "street",
+   "centroid": [
+    432.5,
+    -1053.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02630",
+   "source": "plateau:53394612:tbfd0418",
+   "area_m2": 412.5,
+   "floors": 12,
+   "height_m": 44.7,
+   "frontage": "street",
+   "centroid": [
+    668.1,
+    -241.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02542",
+   "source": "plateau:53394621:tbfd1193",
+   "area_m2": 394.1,
+   "floors": 13,
+   "height_m": 46.4,
+   "frontage": "street",
+   "centroid": [
+    538.9,
+    -1152.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02628",
+   "source": "plateau:53394612:tbfd1607",
+   "area_m2": 380.4,
+   "floors": 13,
+   "height_m": 46.3,
+   "frontage": "street",
+   "centroid": [
+    779.8,
+    -252.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02568",
+   "source": "plateau:53394621:tbfd1538",
+   "area_m2": 368.3,
+   "floors": 11,
+   "height_m": 40.3,
+   "frontage": "street",
+   "centroid": [
+    154.0,
+    -939.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02627",
+   "source": "plateau:53394612:tbfd1596",
+   "area_m2": 361.5,
+   "floors": 11,
+   "height_m": 40.0,
+   "frontage": "street",
+   "centroid": [
+    727.0,
+    -294.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02624",
+   "source": "plateau:53394611:tbfd0856",
+   "area_m2": 347.7,
+   "floors": 12,
+   "height_m": 44.2,
+   "frontage": "street",
+   "centroid": [
+    377.0,
+    -316.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02601",
+   "source": "plateau:53394621:tbfd1556",
+   "area_m2": 346.5,
+   "floors": 11,
+   "height_m": 41.0,
+   "frontage": "street",
+   "centroid": [
+    299.0,
+    -522.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02571",
+   "source": "plateau:53394621:tbfd1410",
+   "area_m2": 343.3,
+   "floors": 12,
+   "height_m": 43.2,
+   "frontage": "street",
+   "centroid": [
+    467.0,
+    -881.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02620",
+   "source": "plateau:53394611:tbfd0946",
+   "area_m2": 342.8,
+   "floors": 13,
+   "height_m": 48.1,
+   "frontage": "street",
+   "centroid": [
+    270.3,
+    -352.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02553",
+   "source": "plateau:53394621:tbfd1983",
+   "area_m2": 319.4,
+   "floors": 15,
+   "height_m": 52.3,
+   "frontage": "street",
+   "centroid": [
+    530.5,
+    -1087.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02565",
+   "source": "plateau:53394621:tbfd1381",
+   "area_m2": 319.2,
+   "floors": 17,
+   "height_m": 61.3,
+   "frontage": "street",
+   "centroid": [
+    437.9,
+    -963.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02598",
+   "source": "plateau:53394621:tbfd2087",
+   "area_m2": 317.7,
+   "floors": 13,
+   "height_m": 45.7,
+   "frontage": "street",
+   "centroid": [
+    266.6,
+    -573.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02548",
+   "source": "plateau:53394621:tbfd1223",
+   "area_m2": 309.4,
+   "floors": 13,
+   "height_m": 45.2,
+   "frontage": "street",
+   "centroid": [
+    438.1,
+    -1114.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02595",
+   "source": "plateau:53394622:tbfd1439",
+   "area_m2": 295.9,
+   "floors": 12,
+   "height_m": 42.2,
+   "frontage": "street",
+   "centroid": [
+    665.8,
+    -610.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02546",
+   "source": "plateau:53394621:tbfd1216",
+   "area_m2": 291.7,
+   "floors": 11,
+   "height_m": 39.7,
+   "frontage": "street",
+   "centroid": [
+    470.5,
+    -1117.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02563",
+   "source": "plateau:53394621:tbfd1407",
+   "area_m2": 282.4,
+   "floors": 10,
+   "height_m": 37.6,
+   "frontage": "street",
+   "centroid": [
+    431.8,
+    -978.8
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02613",
+   "source": "plateau:53394611:tbfd0874",
+   "area_m2": 282.3,
+   "floors": 12,
+   "height_m": 41.4,
+   "frontage": "street",
+   "centroid": [
+    324.2,
+    -408.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02549",
+   "source": "plateau:53394621:tbfd1229",
+   "area_m2": 273.1,
+   "floors": 13,
+   "height_m": 47.7,
+   "frontage": "street",
+   "centroid": [
+    386.4,
+    -1104.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02544",
+   "source": "plateau:53394621:tbfd1205",
+   "area_m2": 269.5,
+   "floors": 12,
+   "height_m": 41.7,
+   "frontage": "street",
+   "centroid": [
+    516.6,
+    -1134.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02567",
+   "source": "plateau:53394621:tbfd1903",
+   "area_m2": 261.1,
+   "floors": 11,
+   "height_m": 39.5,
+   "frontage": "street",
+   "centroid": [
+    171.9,
+    -949.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02597",
+   "source": "plateau:53394622:tbfd1468",
+   "area_m2": 248.7,
+   "floors": 13,
+   "height_m": 46.8,
+   "frontage": "street",
+   "centroid": [
+    576.2,
+    -593.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02592",
+   "source": "plateau:53394622:tbfd0023",
+   "area_m2": 245.2,
+   "floors": 12,
+   "height_m": 42.9,
+   "frontage": "street",
+   "centroid": [
+    798.1,
+    -628.1
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02626",
+   "source": "plateau:53394612:tbfd2143",
+   "area_m2": 239.6,
+   "floors": 10,
+   "height_m": 37.6,
+   "frontage": "street",
+   "centroid": [
+    685.8,
+    -294.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02573",
+   "source": "plateau:53394622:tbfd1421",
+   "area_m2": 235.3,
+   "floors": 11,
+   "height_m": 37.9,
+   "frontage": "street",
+   "centroid": [
+    684.1,
+    -835.9
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02632",
+   "source": "plateau:53394612:tbfd1691",
+   "area_m2": 233.0,
+   "floors": 10,
+   "height_m": 36.1,
+   "frontage": "street",
+   "centroid": [
+    571.6,
+    -242.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02580",
+   "source": "plateau:53394621:tbfd1454",
+   "area_m2": 225.4,
+   "floors": 11,
+   "height_m": 39.3,
+   "frontage": "street",
+   "centroid": [
+    516.1,
+    -736.7
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02631",
+   "source": "plateau:53394612:tbfd1608",
+   "area_m2": 221.2,
+   "floors": 16,
+   "height_m": 57.5,
+   "frontage": "street",
+   "centroid": [
+    789.3,
+    -241.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02594",
+   "source": "plateau:53394622:tbfd1716",
+   "area_m2": 217.4,
+   "floors": 12,
+   "height_m": 42.1,
+   "frontage": "street",
+   "centroid": [
+    687.6,
+    -613.6
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02633",
+   "source": "plateau:53394612:tbfd0417",
+   "area_m2": 213.3,
+   "floors": 13,
+   "height_m": 46.2,
+   "frontage": "street",
+   "centroid": [
+    668.3,
+    -230.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02575",
+   "source": "plateau:53394622:tbfd1427",
+   "area_m2": 207.7,
+   "floors": 12,
+   "height_m": 41.9,
+   "frontage": "street",
+   "centroid": [
+    687.5,
+    -822.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02586",
+   "source": "plateau:53394621:tbfd2081",
+   "area_m2": 204.5,
+   "floors": 12,
+   "height_m": 41.7,
+   "frontage": "street",
+   "centroid": [
+    538.6,
+    -669.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02569",
+   "source": "plateau:53394621:tbfd1539",
+   "area_m2": 182.0,
+   "floors": 14,
+   "height_m": 50.7,
+   "frontage": "street",
+   "centroid": [
+    143.6,
+    -930.0
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02635",
+   "source": "plateau:53394612:tbfd0398",
+   "area_m2": 152.2,
+   "floors": 13,
+   "height_m": 46.1,
+   "frontage": "street",
+   "centroid": [
+    730.3,
+    -195.3
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02617",
+   "source": "plateau:53394611:tbfd0875",
+   "area_m2": 115.4,
+   "floors": 13,
+   "height_m": 47.5,
+   "frontage": "street",
+   "centroid": [
+    317.0,
+    -386.4
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  },
+  {
+   "bld_id": "r02582",
+   "source": "plateau:53394621:tbfd2073",
+   "area_m2": 101.7,
+   "floors": 13,
+   "height_m": 45.2,
+   "frontage": "street",
+   "centroid": [
+    544.0,
+    -714.5
+   ],
+   "garden_kind": "garden (lawn + trees)"
+  }
+ ]
+}

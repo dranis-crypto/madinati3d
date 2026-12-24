@@ -1,0 +1,243 @@
+{
+ "MeetChair": {
+  "count": 40,
+  "seat_h": 0.445,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 0.433,
+  "depth": 0.577,
+  "height": 0.973,
+  "seats": 1,
+  "seat_area": 0.037,
+  "aabb_lo": [
+   -0.217,
+   0.0,
+   -0.289
+  ],
+  "aabb_hi": [
+   0.217,
+   0.974,
+   0.288
+  ],
+  "node_rot": [
+   0,
+   -1,
+   0,
+   4.371138828673793e-08
+  ],
+  "node_scale": null,
+  "parent": null
+ },
+ "OfficeChair": {
+  "count": 9,
+  "seat_h": 0.595,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 0.76,
+  "depth": 0.653,
+  "height": 1.12,
+  "seats": 1,
+  "seat_area": 0.091,
+  "aabb_lo": [
+   -0.38,
+   -0.001,
+   -0.327
+  ],
+  "aabb_hi": [
+   0.38,
+   1.12,
+   0.326
+  ],
+  "node_rot": null,
+  "node_scale": null,
+  "parent": null
+ },
+ "Bench": {
+  "count": 8,
+  "seat_h": 0.455,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 2.452,
+  "depth": 0.67,
+  "height": 0.867,
+  "seats": 4,
+  "seat_area": 0.72,
+  "aabb_lo": [
+   -1.226,
+   0.0,
+   -0.335
+  ],
+  "aabb_hi": [
+   1.226,
+   0.867,
+   0.335
+  ],
+  "node_rot": null,
+  "node_scale": null,
+  "parent": null
+ },
+ "Sofa": {
+  "count": 8,
+  "seat_h": 0.405,
+  "front_local": [
+   0,
+   0,
+   -1
+  ],
+  "width": 1.807,
+  "depth": 0.818,
+  "height": 0.709,
+  "seats": 3,
+  "seat_area": 0.173,
+  "aabb_lo": [
+   -0.904,
+   0.0,
+   -0.409
+  ],
+  "aabb_hi": [
+   0.904,
+   0.709,
+   0.409
+  ],
+  "node_rot": [
+   0,
+   0.7071068286895752,
+   0,
+   0.7071068286895752
+  ],
+  "node_scale": null,
+  "parent": null
+ },
+ "ArmChair": {
+  "count": 7,
+  "seat_h": 0.405,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 0.82,
+  "depth": 0.987,
+  "height": 1.023,
+  "seats": 1,
+  "seat_area": 0.252,
+  "aabb_lo": [
+   -0.41,
+   -0.0,
+   -0.493
+  ],
+  "aabb_hi": [
+   0.41,
+   1.023,
+   0.494
+  ],
+  "node_rot": [
+   0,
+   -0.9971888661384583,
+   0,
+   0.07492968440055847
+  ],
+  "node_scale": null,
+  "parent": null
+ },
+ "HChair": {
+  "count": 6,
+  "seat_h": 0.305,
+  "front_local": [
+   1,
+   0,
+   0
+  ],
+  "width": 0.524,
+  "depth": 0.451,
+  "height": 0.735,
+  "seats": 1,
+  "seat_area": 0.157,
+  "aabb_lo": [
+   -0.226,
+   -0.0,
+   -0.262
+  ],
+  "aabb_hi": [
+   0.225,
+   0.735,
+   0.262
+  ],
+  "node_rot": [
+   0,
+   -1,
+   0,
+   4.371138828673793e-08
+  ],
+  "node_scale": null,
+  "parent": null
+ },
+ "Lounge": {
+  "count": 3,
+  "seat_h": 0.415,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 1.009,
+  "depth": 1.19,
+  "height": 1.169,
+  "seats": 1,
+  "seat_area": 0.035,
+  "aabb_lo": [
+   -0.504,
+   0.0,
+   -0.595
+  ],
+  "aabb_hi": [
+   0.504,
+   1.169,
+   0.595
+  ],
+  "node_rot": [
+   0,
+   -0.510183572769165,
+   0,
+   0.8600655198097229
+  ],
+  "node_scale": null,
+  "parent": null
+ },
+ "LeatherChair": {
+  "count": 1,
+  "seat_h": 0.565,
+  "front_local": [
+   0,
+   0,
+   1
+  ],
+  "width": 0.777,
+  "depth": 0.697,
+  "height": 1.18,
+  "seats": 1,
+  "seat_area": 0.057,
+  "aabb_lo": [
+   -0.388,
+   0.0,
+   -0.349
+  ],
+  "aabb_hi": [
+   0.389,
+   1.18,
+   0.348
+  ],
+  "node_rot": null,
+  "node_scale": null,
+  "parent": null
+ }
+}

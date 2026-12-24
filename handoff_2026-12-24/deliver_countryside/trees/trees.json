@@ -1,0 +1,281 @@
+{
+ "note": "Countryside trees. trees.bin = float32 records [x, y, z, yaw, scale, narrow, species, variant], tree id = record index. Height of a tree = scale * cards[variant].height_m. Loggable trees can be cut (logging job) and regrow after regrow_s.",
+ "columns": [
+  "x",
+  "y",
+  "z",
+  "yaw",
+  "scale",
+  "narrow",
+  "species",
+  "variant"
+ ],
+ "count": 25941,
+ "species": [
+  {
+   "name": "spruce",
+   "cards": [
+    "spruce_a",
+    "spruce_b",
+    "spruce_c"
+   ],
+   "h": [
+    17,
+    27
+   ],
+   "trunk_r": 0.3,
+   "loggable": true,
+   "wood": "softwood",
+   "regrow_s": 10800,
+   "narrow": 1.0,
+   "bark": "bark_conifer"
+  },
+  {
+   "name": "oak",
+   "cards": [
+    "oak"
+   ],
+   "h": [
+    11,
+    16
+   ],
+   "trunk_r": 0.38,
+   "loggable": true,
+   "wood": "hardwood",
+   "regrow_s": 14400,
+   "narrow": 1.0,
+   "bark": "bark_broadleaf"
+  },
+  {
+   "name": "broadleaf",
+   "cards": [
+    "broadleaf"
+   ],
+   "h": [
+    9,
+    14
+   ],
+   "trunk_r": 0.28,
+   "loggable": true,
+   "wood": "hardwood",
+   "regrow_s": 10800,
+   "narrow": 1.0,
+   "bark": "bark_broadleaf"
+  },
+  {
+   "name": "cypress",
+   "cards": [
+    "spruce_a",
+    "spruce_b"
+   ],
+   "h": [
+    9,
+    13
+   ],
+   "trunk_r": 0.22,
+   "loggable": true,
+   "wood": "softwood",
+   "regrow_s": 10800,
+   "narrow": 0.42,
+   "bark": "bark_conifer"
+  },
+  {
+   "name": "olive",
+   "cards": [
+    "olive"
+   ],
+   "h": [
+    4.2,
+    6.0
+   ],
+   "trunk_r": 0.3,
+   "loggable": false,
+   "fruit": "olives",
+   "regrow_s": 21600,
+   "narrow": 1.0,
+   "bark": "bark_olive"
+  },
+  {
+   "name": "fruit",
+   "cards": [
+    "broadleaf"
+   ],
+   "h": [
+    3.8,
+    5.2
+   ],
+   "trunk_r": 0.14,
+   "loggable": false,
+   "fruit": "fruit",
+   "regrow_s": 14400,
+   "narrow": 1.0,
+   "bark": "bark_broadleaf"
+  },
+  {
+   "name": "bush",
+   "cards": [
+    "bush"
+   ],
+   "h": [
+    1.8,
+    3.2
+   ],
+   "trunk_r": 0.0,
+   "loggable": false,
+   "regrow_s": 7200,
+   "narrow": 1.0,
+   "bark": null
+  }
+ ],
+ "cards": {
+  "broadleaf": {
+   "name": "broadleaf",
+   "source": "tree_small_02_1k.gltf",
+   "root": "tree_small_02_LOD0",
+   "height_m": 4.557,
+   "crown_w_m": 4.544,
+   "trunk_r_m": 0.134,
+   "card": {
+    "view_w_m": 6.136,
+    "view_h_m": 4.602,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     384
+    ]
+   },
+   "tris_source": 1777278
+  },
+  "bush": {
+   "name": "bush",
+   "source": "island_tree_03_1k.gltf",
+   "root": "island_tree_03_LOD0",
+   "height_m": 2.615,
+   "crown_w_m": 3.226,
+   "trunk_r_m": 0.6,
+   "card": {
+    "view_w_m": 3.851,
+    "view_h_m": 2.407,
+    "z_bottom_m": 0.314,
+    "px": [
+     1024,
+     320
+    ]
+   },
+   "tris_source": 1708346
+  },
+  "oak": {
+   "name": "oak",
+   "source": "island_tree_01_1k.gltf",
+   "root": "island_tree_01_LOD0",
+   "height_m": 5.027,
+   "crown_w_m": 4.09,
+   "trunk_r_m": 0.6,
+   "card": {
+    "view_w_m": 5.078,
+    "view_h_m": 5.078,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     512
+    ]
+   },
+   "tris_source": 1303928
+  },
+  "olive": {
+   "name": "olive",
+   "source": "island_tree_02_1k.gltf",
+   "root": "island_tree_02_LOD0",
+   "height_m": 3.407,
+   "crown_w_m": 5.183,
+   "trunk_r_m": 0.499,
+   "card": {
+    "view_w_m": 6.001,
+    "view_h_m": 3.751,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     320
+    ]
+   },
+   "tris_source": 874494
+  },
+  "spruce_a": {
+   "name": "spruce_a",
+   "source": "fir_sapling_medium_1k.gltf",
+   "root": "fir_sapling_medium_a_LOD0",
+   "height_m": 8.826,
+   "crown_w_m": 5.888,
+   "trunk_r_m": 0.6,
+   "card": {
+    "view_w_m": 7.924,
+    "view_h_m": 8.915,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     576
+    ]
+   },
+   "tris_source": 779700
+  },
+  "spruce_b": {
+   "name": "spruce_b",
+   "source": "fir_sapling_medium_1k.gltf",
+   "root": "fir_sapling_medium_b_LOD0",
+   "height_m": 7.795,
+   "crown_w_m": 5.004,
+   "trunk_r_m": 0.6,
+   "card": {
+    "view_w_m": 6.58,
+    "view_h_m": 8.224,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     640
+    ]
+   },
+   "tris_source": 479822
+  },
+  "spruce_c": {
+   "name": "spruce_c",
+   "source": "fir_sapling_medium_1k.gltf",
+   "root": "fir_sapling_medium_c_LOD0",
+   "height_m": 5.907,
+   "crown_w_m": 4.127,
+   "trunk_r_m": 0.6,
+   "card": {
+    "view_w_m": 5.987,
+    "view_h_m": 5.987,
+    "z_bottom_m": 0.0,
+    "px": [
+     1024,
+     512
+    ]
+   },
+   "tris_source": 487585
+  }
+ },
+ "counts_by_species": {
+  "oak": 3823,
+  "broadleaf": 3012,
+  "spruce": 16988,
+  "bush": 969,
+  "cypress": 182,
+  "fruit": 828,
+  "olive": 139
+ },
+ "counts_by_source": {
+  "copse": 3817,
+  "forest": 19559,
+  "stream": 197,
+  "hedgerow": 1219,
+  "tree_line": 182,
+  "orchard_00": 238,
+  "orchard_02": 229,
+  "orchard_01": 361,
+  "olive_grove_00": 47,
+  "olive_grove_01": 43,
+  "olive_grove_02": 49
+ },
+ "sources": "CC0: Poly Haven fir_sapling_medium, island_tree_01, island_tree_02, island_tree_03, tree_small_02 (rendered to cards with Blender)"
+}

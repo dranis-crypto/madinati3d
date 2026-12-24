@@ -1,0 +1,37 @@
+{
+ "meta": {
+  "title": "Madinati3D - main job offices, city-wide register",
+  "date": "2026-12-23",
+  "owner_rule": "every main job has its own office building with its job icon and an NPC desk inside, where the player gets the work licence (رخصة العمل) and takes missions. Offices spread across districts, not clustered.",
+  "desk_rule": "npc_desk = entrance - 4.0 m along the door normal; npc_stand = 0.8 m further in, facing the door; player_spot = desk + 1.2 m towards the door. Interior template 'job_office_small' (counter, NPC, mission board) for all of them",
+  "legend": "all under الوظائف الرئيسية, one entry per job, job icon = office icon",
+  "owner_decisions_2026_12_23": ["ONE factory = b00788 (Docklands); b00789 -> decor", "café (مقهى) added under المتاجر", "barbers kept under المتاجر"],
+  "status_values": {"planned": "placed in a district plan with entrance, desk and vehicle spawn", "existing": "site exists in buildings.json; desk/spawn to be detailed in that district's plan", "to_place": "no site yet; search rule given"}
+ },
+ "offices": [
+  {"job_id": "taxi_driver", "job_ar": "سائق سيارة أجرة", "district": "midtown", "place_id": "mt_taxi", "bld_id": "b01362", "icon_pos": [79.5, 4.4], "status": "planned",
+   "entrance": [89.7, 14.6], "npc_desk": [86.2, 12.7], "vehicle_spawn": "6 TAXI ONLY kerb bays, east street (96.5,-6)->(83,30)", "plan": "PLAN_MIDTOWN.md"},
+  {"job_id": "bus_driver", "job_ar": "سائق حافلة", "district": "midtown", "place_id": "mt_bus_terminal", "bld_id": "new building on the cut plot of b01345 (rev3: b01345 was cut by the wider roads)", "icon_pos": "auto (plot centroid)", "status": "planned (auto door/desk/kerb row)",
+   "entrance": "auto", "npc_desk": "auto", "vehicle_spawn": "3 bus bays x 15 m on the kerb lane in front of the door, computed from the WKB (midtown_places_final.json)", "plan": "PLAN_MIDTOWN.md"},
+  {"job_id": "electrician", "job_ar": "كهربائي", "district": "midtown", "place_id": "mt_electric", "bld_id": "b01516", "icon_pos": [97.0, -490.0], "status": "planned",
+   "entrance": [97.5, -502.7], "npc_desk": [96.3, -498.9], "vehicle_spawn": "4 van bays in the east yard (123.3,-490.7)->(115.7,-465.8), heading 163 (rev3: the north forecourt shrank to ~2 m)", "plan": "PLAN_MIDTOWN.md"},
+  {"job_id": "fire (faction)", "job_ar": "الحماية المدنية", "district": "midtown", "place_id": "mt_civil_protection", "bld_id": "new 2-storey station on the cut plot of b01347 (rev3)", "status": "planned (auto door/desk)", "note": "faction, listed here because it has the same NPC-desk office"},
+  {"job_id": "scooter_delivery", "job_ar": "عامل توصيل", "district": "soho", "place_id": "so_scooter", "bld_id": "r02059 (picked by district_plans.py, survives the Soho roads)", "status": "planned (building auto-picked)",
+   "entrance": "auto", "npc_desk": "auto", "vehicle_spawn": "rack of 8 scooters on the sidewalk, 3 m out from the door", "plan": "PLAN_SOHO.md"},
+  {"job_id": "courier", "job_ar": "موزع الطرود", "district": "manhattan", "bld_id": "post office", "icon_pos": [-506.8, -550.2], "status": "existing",
+   "todo": "Manhattan plan: desk inside the post office, 6 parcel-van bays at the rear"},
+  {"job_id": "mechanic", "job_ar": "ميكانيكي", "district": "docklands", "bld_id": "b00823", "icon_pos": [1025.5, -8.7], "status": "existing",
+   "todo": "Docklands plan: desk in the workshop office, tow-truck + 4 repair bays"},
+  {"job_id": "trucker", "job_ar": "سائق شاحنة", "district": "docklands", "bld_id": "truck depot", "icon_pos": [1172.5, -307.6], "status": "existing",
+   "todo": "Docklands plan: desk in the depot office, 6 truck + trailer bays (16 x 4 m)"},
+  {"job_id": "factory_worker", "job_ar": "عامل مصنع", "district": "docklands", "bld_id": "b00788", "icon_pos": [1424.0, 234.5], "status": "existing - APPROVED by the owner 2026-12-23 as THE one factory",
+   "todo": "b00789 (1508.7,1044) becomes a plain decor building (no icon, not in the legend). Docklands plan details the desk and the forklift spawn"},
+  {"job_id": "garbage_collector", "job_ar": "عامل النظافة", "district": "brooklyn (proposed)", "status": "to_place",
+   "search_rule": "a yard >= 2,500 m2 (new lot or freed land) on an avenue, >= 400 m from every other job office, at the city edge; search centre (1300, -800) in east Brooklyn, between the truck depot (1172,-308, 500 m) and the north residential areas the bins serve. Office 1-2 floors + 4 garbage-truck bays (10 x 3.5 m) + truck wash",
+   "why_not_midtown_soho": "needs an industrial yard and heavy trucks; Midtown is the civic/spawn core and Soho is a dense shopping quarter"}
+ ],
+ "spread_check": "Midtown: taxi (79,4), bus (93,224), electrician (97,-490) are 220-720 m apart; Soho: scooter (central-west); Manhattan: courier; Docklands: mechanic, trucker, factory 300-500 m apart; Brooklyn: garbage. No two job offices within 200 m.",
+ "questions": [
+  "Port docker, fishmonger and warehouse worker were jobs in CITY_PLAN v4 but are not in the owner's new main-job list. Proposed: the fish market becomes the fish depot (side job sell point), the 3 warehouses become decor (owner rule), and the port job is dropped unless the owner wants it back"
+ ]
+}

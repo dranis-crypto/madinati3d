@@ -1,0 +1,207 @@
+{
+  "_doc": "Taxi driver (سائق سيارة أجرة) main job: NPC passengers from stands and street hails, server-computed meter, comfort, collective taxi line, premium rides, player passengers with a clamped fare. Godot WORLD coords; y = 0.0 = snap to ground, all calibrate. Module: taxi_job.gd. Spec: systems/JOBS_SPEC.md section 4.",
+  "version": 1,
+  "job": "taxi",
+  "module": "taxi_job.gd",
+  "depends_on": ["jobs_common.json", "vehicles array refactor (DESIGN phase 2)", "NPC pedestrian placeholder (same as EMS downed-NPC placeholder)"],
+  "job_def": {
+    "name_ar": "سائق سيارة أجرة",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["taxi_company"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.taxi",
+      "label_ar": "مكتب سيارات الأجرة",
+      "pos": [-74.1, 0.0, 520.7],
+      "r": 3.0,
+      "requirements": [
+        {"id": "driving_licence", "text_ar": "رخصة السياقة", "enforced": false, "note": "no driving licence system yet: shown as met"},
+        {"id": "clean_record_days", "text_ar": "سجل نظيف (بلا جنحة سير حديثة)", "enforced": false, "note": "enforce when the criminal record exists"}
+      ]
+    },
+    "duty_point": {"label_ar": "مكتب سيارات الأجرة - المناوبة", "pos": [-74.1, 0.0, 520.7], "r": 3.0, "duty_here": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee_driver", "name_ar": "سائق أجرة متربص", "name_f_ar": "سائقة أجرة متربصة", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["سيارة الأجرة", "زبائن المحطات القريبة (حتى 1.5 كم)"], "uniform": {"model": ""}},
+      {"id": "driver", "name_ar": "سائق أجرة", "name_f_ar": "سائقة أجرة", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["إشارة الزبائن من الرصيف", "مشاوير حتى 3 كم"], "uniform": {"model": ""}},
+      {"id": "licensed_driver", "name_ar": "سائق أجرة معتمد", "name_f_ar": "سائقة أجرة معتمدة", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["نقل اللاعبين بالعداد", "موقف المحطة المركزية"], "uniform": {"model": ""}},
+      {"id": "senior_driver", "name_ar": "سائق أجرة أول", "name_f_ar": "سائقة أجرة أولى", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"fares": 40},
+       "unlocks_ar": ["موقف المستشفى", "مشاوير طويلة دون حد"], "uniform": {"model": ""}},
+      {"id": "city_expert", "name_ar": "سائق خبير بالمدينة", "name_f_ar": "سائقة خبيرة بالمدينة", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["مشاوير إلى الأرياف (ساحة التجارة، المنجم، المزارع)", "بقشيش أعلى +5%"], "uniform": {"model": ""}},
+      {"id": "collective_driver", "name_ar": "سائق أجرة جماعية", "name_f_ar": "سائقة أجرة جماعية", "salary": 480, "xp": 790, "auto": true,
+       "req_stats": {"fares": 120},
+       "unlocks_ar": ["الأجرة الجماعية (خط بين المحطات، 4 ركاب)"], "uniform": {"model": ""}},
+      {"id": "premium_driver", "name_ar": "سائق سيارة فاخرة", "name_f_ar": "سائقة سيارة فاخرة", "salary": 520, "xp": 1055, "auto": true,
+       "req_stats": {"avg_comfort_x100": 85},
+       "unlocks_ar": ["سيارة فاخرة", "زبائن كبار (أجرة ×1.6، راحة أشد)"], "uniform": {"model": ""}},
+      {"id": "instructor", "name_ar": "مدرّب السائقين", "name_f_ar": "مدرّبة السائقين", "salary": 570, "xp": 1350, "auto": true,
+       "unlocks_ar": ["مرافقة متربص (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "dispatcher", "name_ar": "مسؤول التوزيع", "name_f_ar": "مسؤولة التوزيع", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["رؤية طلبات اللاعبين وتوجيهها للسائقين (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "company_manager", "name_ar": "مدير شركة الأجرة", "name_f_ar": "مديرة شركة الأجرة", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "taxi_city": "trainee_driver",
+      "street_hail": "driver",
+      "player_fare": "licensed_driver",
+      "stand_station": "licensed_driver",
+      "stand_hospital": "senior_driver",
+      "rural_fares": "city_expert",
+      "collective_taxi": "collective_driver",
+      "premium_car": "premium_driver",
+      "mentor": "instructor",
+      "dispatch": "dispatcher",
+      "hire": "company_manager",
+      "fire": "company_manager"
+    },
+    "duty_perms": ["taxi_city", "street_hail", "player_fare", "collective_taxi", "premium_car"],
+    "vehicles": {
+      "taxi_city": {"name_ar": "سيارة أجرة", "min_rank": "trainee_driver", "duty": true, "deposit_key": "fees.deposit.taxi_city", "seats": 3},
+      "collective_taxi": {"name_ar": "أجرة جماعية (سيارة كبيرة)", "min_rank": "collective_driver", "duty": true, "deposit_key": "fees.deposit.collective_taxi", "seats": 4},
+      "premium_car": {"name_ar": "سيارة فاخرة سوداء", "min_rank": "premium_driver", "duty": true, "deposit_key": "fees.deposit.premium_car", "seats": 3}
+    },
+    "uniform_direction": "own clothes; taxi roof sign + yellow body, no brand. Premium: dark suit optional."
+  },
+  "npc": {
+    "id": "npc_taxi_dispatcher",
+    "name_ar": "سي كمال",
+    "role_ar": "مسؤول المحطة",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مكتب سيارات الأجرة", "map_icon": "taxi", "building": "design/buildings.json b01519"},
+    "pos": [-72.0, 0.0, 522.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "Licence and duty on/off are opened from this NPC's menu.",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "السلام! تحب تخدم طاكسي؟ لازم تعرف المدينة مليح.",
+      "licence_given": "مبروك! السيارة الصفراء في الموقف. احترم الزبون وما تجريش بزاف.",
+      "greet_off_duty": "ابدأ المناوبة وخذ السيارة.",
+      "greet_on_duty": "الزبائن كاين بزاف اليوم. اختار وردية.",
+      "mission_accept": "نبعثلك الزبائن في الراديو. بالتوفيق.",
+      "radio_offer": "زبون في %s · %s",
+      "mission_none": "المحطة هادئة دروك، ارجع بعد شوية.",
+      "busy": "كمّل الوردية اللي عندك قبل.",
+      "report_ok": "الزبائن راضين عليك. هذي مكافأة الوردية.",
+      "report_late": "زبائن نزلوا مقلقين. المكافأة ناقصة.",
+      "report_fail": "ما خدمتش الوردية، ما كاش مكافأة.",
+      "refuse_rank": "هذي الوردية تحتاج رتبة أعلى.",
+      "promotion": "ولّيت %s، مبروك."
+    },
+    "missions": [
+      {"id": "shift_stands", "title_ar": "وردية المحطات", "desc_ar": "5 زبائن من المحطات القريبة", "min_rank": "trainee_driver", "tasks": 5, "activity": "passengers"},
+      {"id": "shift_street", "title_ar": "وردية الشارع", "desc_ar": "8 زبائن من المحطات والرصيف", "min_rank": "driver", "tasks": 8, "activity": "passengers"},
+      {"id": "shift_long", "title_ar": "المشاوير الطويلة", "desc_ar": "5 مشاوير بلا حد للمسافة، الأرياف من رتبة خبير", "min_rank": "senior_driver", "tasks": 5, "activity": "passengers"},
+      {"id": "shift_players", "title_ar": "نقل اللاعبين", "desc_ar": "تفعيل العداد للاعبين لمدة 20 دقيقة", "min_rank": "licensed_driver", "activity": "player_fares", "window_s": 1200.0},
+      {"id": "collective_run", "title_ar": "الأجرة الجماعية", "desc_ar": "3 رحلات على خط بين محطتين", "min_rank": "collective_driver", "tasks": 3, "activity": "collective"},
+      {"id": "premium_shift", "title_ar": "الزبائن الكبار", "desc_ar": "4 زبائن بالسيارة الفاخرة", "min_rank": "premium_driver", "tasks": 4, "activity": "premium"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Fares pay at drop-off. The shift bonus needs the shift done, the taxi parked at the company and a report at the NPC within report_window_s.", "report_window_s": 600.0}
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "موقف سيارات الشركة", "pos": [-66.0, 0.0, 512.0], "r": 4.0},
+    "vehicle_spawn": {"pos": [-60.0, 0.0, 505.0], "ry": 0.0},
+    "stands": [
+      {"id": "stand_company", "label_ar": "موقف الشركة", "pos": [-62.0, 0.0, 500.0], "min_rank": "trainee_driver", "weight": 2},
+      {"id": "stand_bus", "label_ar": "محطة الحافلات", "pos": [93.0, 0.0, 236.0], "min_rank": "trainee_driver", "weight": 3},
+      {"id": "stand_station", "label_ar": "المحطة المركزية", "pos_from": "design/buildings.json type=central_station icon_pos", "min_rank": "licensed_driver", "weight": 3},
+      {"id": "stand_hospital", "label_ar": "أمام المستشفى", "pos": [22.0, 0.0, -101.0], "min_rank": "senior_driver", "weight": 2},
+      {"id": "stand_plaza", "label_ar": "الساحة المركزية", "pos_from": "design/buildings.json areas id=plaza centroid", "min_rank": "trainee_driver", "weight": 2}
+    ],
+    "passengers": {
+      "first_delay_s": [10.0, 25.0],
+      "offer_interval_s": [25.0, 60.0],
+      "offer_timeout_s": 25.0,
+      "pickup_radius_m": 12.0,
+      "pickup_max_speed_mps": 1.5,
+      "board_s": 2.5,
+      "dropoff_radius_m": 15.0,
+      "dropoff_max_speed_mps": 1.5,
+      "max_trip_m_by_rank": {"trainee_driver": 1500, "driver": 3000, "licensed_driver": 3000, "senior_driver": -1},
+      "min_trip_m": 400,
+      "destination_pool": "design/buildings.json: every building with icon tier >= 1 plus a random 10% of homes (door point = footprint edge facing the nearest road, precomputed); rural destinations only if perm rural_fares",
+      "street_hail": {"spawn_dist_m": [60.0, 200.0], "interval_s": [40.0, 90.0], "needs_light_free": true},
+      "wait_patience_s": 180.0,
+      "time_limit_formula": "t_limit = 25 + trip_m / 9.0 (seconds; 9 m/s average city speed)"
+    },
+    "meter": {
+      "doc": "Shown live on the HUD; the authority recomputes it at drop-off.",
+      "fare_formula": "fare = round(flag_fall + per_km * d_bill_km + per_wait_min * t_wait_min)",
+      "d_bill_formula": "d_bill = min(d_driven, d_straight * road_factor * detour_cap)",
+      "road_factor": 1.3,
+      "detour_cap": 1.15,
+      "wait_speed_mps": 1.0,
+      "wait_bill_max_s": 120.0,
+      "pay_formula_npc": "pay = round(fare * rank_mult(r) * comfort_mult) + tip",
+      "comfort_mult_formula": "comfort_mult = comfort >= 50 ? 1 : 0.5 + comfort / 100",
+      "tip_formula": "tip = comfort >= tip_min_comfort and t_used <= t_limit ? round(fare * tip_max * (comfort - tip_min_comfort) / (100 - tip_min_comfort)) : 0",
+      "tip_min_comfort": 70,
+      "tip_max": 0.25
+    },
+    "comfort": {
+      "start": 100.0,
+      "collision_impulse_min": 1500.0,
+      "per_collision": 15.0,
+      "speed_limit_mps": 19.5,
+      "per_s_over_limit": 1.5,
+      "hard_brake_decel_mps2": 8.0,
+      "per_hard_brake": 4.0,
+      "exit_below": 20.0,
+      "exit_rule": "passenger asks to stop; on the next stop (speed < 1.5) leaves and pays fare_so_far * 0.5, no tip; outcome angry_exit",
+      "premium_mult_penalties": 1.5
+    },
+    "collective": {
+      "doc": "Fixed line between two stands. NPCs board at the stands (up to seats). Departs when seats_min reached or depart_after_s passed. Per-seat fixed fare per leg.",
+      "lines": [
+        {"id": "line_bus_station", "a": "stand_bus", "b": "stand_station"},
+        {"id": "line_bus_hospital", "a": "stand_bus", "b": "stand_hospital"}
+      ],
+      "seats_min": 2,
+      "depart_after_s": 90.0,
+      "board_s_per_seat": 2.0
+    },
+    "premium": {"fare_mult": 1.6, "weight": 1, "offer_only_in_premium_car": true},
+    "player_fares": {
+      "doc": "A real player gets in the taxi. Driver starts the meter; at the end the passenger gets a confirm dialog with the server fare. Refusal = no money moves, both get an audit line (RP dispute).",
+      "fare": "same fare_formula with the server's d_driven; no comfort, no rank_mult, no tip (passenger may tip later with a gift RPC, out of scope)",
+      "company_cut_key": "rates.taxi.company_cut",
+      "max_fare_formula": "fare <= flag_fall + per_km * (d_straight * road_factor * detour_cap) + per_wait_min * 2",
+      "xp_cap_per_pair_per_h": 2,
+      "confirm_timeout_s": 45.0
+    },
+    "mentor_bonus": {"radius_m": 3.0, "rule": "instructor driving with a trainee_driver in the passenger seat gets pay_mult +0.1 on that fare", "pay_mult_for_mentor": 0.1},
+    "rate_limits": {"accept_offer_per_min": 6, "start_meter_per_min": 4, "player_fare_per_min": 2}
+  },
+  "economy_fallback": {
+    "salaries": {"taxi": {"trainee_driver": 300, "driver": 330, "licensed_driver": 360, "senior_driver": 400, "city_expert": 440, "collective_driver": 480, "premium_driver": 520, "instructor": 570, "dispatcher": 620, "company_manager": 700}},
+    "activities": {"taxi": {
+      "fare": {"flag_fall": 100, "per_km": 100, "per_wait_min": 10, "xp": 8, "xp_per_km": 4},
+      "collective": {"seat_fare": 60, "xp_per_leg": 10},
+      "player_fare": {"xp": 6},
+      "shift_bonus": {"pay": 200, "xp": 8}
+    }},
+    "rates": {"taxi": {"company_cut": 0.1}},
+    "fees": {"licence": {"taxi": 0}, "deposit": {"taxi_city": 0, "collective_taxi": 0, "premium_car": 0}}
+  },
+  "server_checks": [
+    "TAXI-S1 accept: offer exists, not expired, rank allows stand/distance, player in a company taxi of the right kind, on duty.",
+    "TAXI-S2 pickup: taxi within pickup_radius_m of the NPC and speed <= pickup_max_speed_mps for board_s.",
+    "TAXI-S3 meter: d_driven integrates server-accepted positions only; d_bill clamps it (SC7). Wait time counts only while speed < wait_speed_mps and is capped.",
+    "TAXI-S4 drop-off: within dropoff_radius_m of the destination door, speed <= dropoff_max_speed_mps; min time = trip_m / 30 (SC8).",
+    "TAXI-S5 comfort: collisions and speed are read from the server's vehicle snapshot (impulses reported by the client are capped at 3 per second and cross-checked with the speed drop).",
+    "TAXI-S6 player fare: the server computes the fare; the driver cannot type a price; passenger confirm required; audit (SC9); xp pair cap (SC10).",
+    "TAXI-S7 one passenger job at a time (collective: one line run at a time)."
+  ],
+  "_notes": {
+    "illegal_taxi": "WORLD_BIBLE 9 lists the unlicensed taxi (clandestin) as an offence. Only company taxis show the meter and get NPC offers, so a private car can carry players only by RP agreement, which police can fine.",
+    "calibrate": "Company/stand positions are guesses near design/buildings.json b01519 (-74.1, 520.7), bus terminal (93, 224), hospital front avenue h_front (z -99)."
+  },
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions are calibrate."}
+}

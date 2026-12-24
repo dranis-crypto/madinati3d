@@ -1,0 +1,18 @@
+{
+ "name": "oak",
+ "source": "island_tree_01_1k.gltf",
+ "root": "island_tree_01_LOD0",
+ "height_m": 5.027,
+ "crown_w_m": 4.09,
+ "trunk_r_m": 0.6,
+ "card": {
+  "view_w_m": 5.078,
+  "view_h_m": 5.078,
+  "z_bottom_m": 0.0,
+  "px": [
+   1024,
+   512
+  ]
+ },
+ "tris_source": 1303928
+}

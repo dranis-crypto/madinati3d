@@ -1,0 +1,9 @@
+Countryside terrain textures (all CC0 1.0, public domain):
+- grass: ambientCG Grass004 (CC0)
+- forest: ambientCG Ground048 (CC0)
+- rock: ambientCG Rock030 (CC0)
+- dirt: Poly Haven forest_ground_04 (CC0)
+- farmland: Poly Haven farm_soil (CC0)
+- sand: Poly Haven dense_sand (CC0)
+ambientCG.com and polyhaven.com. Terrain meshes generated from the Madinati3D design height map.
+Countryside trees (CC0 1.0): Poly Haven models fir_sapling_medium, island_tree_01, island_tree_02, island_tree_03, tree_small_02 (polyhaven.com), rendered to tree cards; bark textures from the same models.

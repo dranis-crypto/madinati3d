@@ -1,0 +1,168 @@
+{
+  "_doc": "Garbage collector (عامل النظافة - جمع القمامة) main job, added by the owner 2026-12-23: municipal garbage truck route through district bins, unload at the landfill, return to the depot. Neither the depot nor the landfill exists in CITY_PLAN v4: both are PROPOSED sites for level-designer. Godot WORLD coords; y = 0.0 = snap, all calibrate. Module: garbage_job.gd. Spec: systems/JOBS_SPEC.md section 12.",
+  "version": 1,
+  "job": "garbage_collector",
+  "module": "garbage_job.gd",
+  "depends_on": ["jobs_common.json", "bin props placed on kerbs (precomputed from design/roads.json)", "new sites: municipal depot + landfill (level-designer)"],
+  "job_def": {
+    "name_ar": "عامل النظافة",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["sanitation_depot"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.garbage_collector",
+      "label_ar": "مستودع النظافة البلدي",
+      "pos": [1480.0, 0.0, -150.0],
+      "pos_status": "proposed",
+      "r": 3.0,
+      "requirements": []
+    },
+    "duty_point": {"label_ar": "غرفة العمال - المناوبة", "pos": [1480.0, 0.0, -150.0], "r": 3.0, "duty_here": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "عامل نظافة متربص", "name_f_ar": "عاملة نظافة متربصة", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["شاحنة قمامة صغيرة", "جولة قصيرة (8 حاويات) في حي واحد"], "uniform": {"model": ""}},
+      {"id": "collector", "name_ar": "عامل جمع", "name_f_ar": "عاملة جمع", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["جولات من 10 حاويات", "الركوب خلف الشاحنة مع زميل (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "driver", "name_ar": "سائق شاحنة القمامة", "name_f_ar": "سائقة شاحنة القمامة", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["الشاحنة الكبيرة", "جولات من 14 حاوية"], "uniform": {"model": ""}},
+      {"id": "route_driver", "name_ar": "سائق جولة كاملة", "name_f_ar": "سائقة جولة كاملة", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"bins": 150},
+       "unlocks_ar": ["جولات في حيين متجاورين", "مكافأة الجولة ×1.2"], "uniform": {"model": ""}},
+      {"id": "recycling_collector", "name_ar": "عامل الفرز وإعادة التدوير", "name_f_ar": "عاملة الفرز وإعادة التدوير", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["حاويات إعادة التدوير (ورق، بلاستيك، زجاج)", "محطة الفرز في المستودع"], "uniform": {"model": ""}},
+      {"id": "bulky_waste", "name_ar": "عامل النفايات الكبيرة", "name_f_ar": "عاملة النفايات الكبيرة", "salary": 480, "xp": 790, "auto": true,
+       "req_stats": {"bins": 400},
+       "unlocks_ar": ["شاحنة برافعة", "رفع الأثاث القديم والنفايات الكبيرة"], "uniform": {"model": ""}},
+      {"id": "night_crew", "name_ar": "طاقم الليل", "name_f_ar": "طاقم الليل", "salary": 520, "xp": 1055, "auto": true,
+       "unlocks_ar": ["جولات الليل في وسط المدينة (أجر ×1.25)"], "uniform": {"model": ""}},
+      {"id": "crew_chief", "name_ar": "رئيس الطاقم", "name_f_ar": "رئيسة الطاقم", "salary": 570, "xp": 1350, "auto": true,
+       "unlocks_ar": ["مرافقة المتربصين (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "sector_supervisor", "name_ar": "مشرف القطاع", "name_f_ar": "مشرفة القطاع", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["توزيع الأحياء على الطواقم (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "sanitation_manager", "name_ar": "مدير مصلحة النظافة", "name_f_ar": "مديرة مصلحة النظافة", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "small_garbage_truck": "trainee",
+      "crew_ride": "collector",
+      "big_garbage_truck": "driver",
+      "two_districts": "route_driver",
+      "recycling": "recycling_collector",
+      "crane_truck": "bulky_waste",
+      "night_routes": "night_crew",
+      "mentor": "crew_chief",
+      "assign_districts": "sector_supervisor",
+      "hire": "sanitation_manager",
+      "fire": "sanitation_manager"
+    },
+    "duty_perms": ["small_garbage_truck", "crew_ride", "big_garbage_truck", "recycling", "crane_truck", "night_routes"],
+    "vehicles": {
+      "small_garbage_truck": {"name_ar": "شاحنة قمامة صغيرة", "min_rank": "trainee", "duty": true, "deposit_key": "fees.deposit.small_garbage_truck", "capacity_bins": 10, "v_cap_mps": 22},
+      "big_garbage_truck": {"name_ar": "شاحنة قمامة كبيرة", "min_rank": "driver", "duty": true, "deposit_key": "fees.deposit.big_garbage_truck", "capacity_bins": 18, "v_cap_mps": 20},
+      "crane_truck": {"name_ar": "شاحنة النفايات الكبيرة برافعة", "min_rank": "bulky_waste", "duty": true, "deposit_key": "fees.deposit.crane_truck", "capacity_items": 6, "v_cap_mps": 20}
+    },
+    "uniform_direction": "green-and-orange high-visibility work suit and gloves, generic city emblem only"
+  },
+  "npc": {
+    "id": "npc_sanitation_chief",
+    "name_ar": "عمي الطاهر",
+    "role_ar": "رئيس فرقة النظافة",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مستودع النظافة البلدي", "map_icon": "sanitation (new icon: truck + bin)", "building": "proposed site, level-designer"},
+    "pos": [1482.0, 0.0, -147.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "Licence and duty on/off are opened from this NPC's menu.",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "مرحبا يا وليدي. المدينة نظيفة بفضل رجالها. تحب تخدم معانا؟",
+      "licence_given": "مرحبا بيك في الفرقة. الخدمة صعيبة بصح شريفة.",
+      "greet_off_duty": "البس البدلة وابدأ المناوبة.",
+      "greet_on_duty": "الحاويات عامرة. اختار الحي.",
+      "mission_accept": "الشاحنة في الساحة. الجولة في جهازك.",
+      "mission_none": "الأحياء نظيفة دروك، ارجع بعد شوية.",
+      "busy": "كمّل الجولة اللي عندك قبل.",
+      "report_ok": "الحي نظيف، يعطيك الصحة. هذي المكافأة.",
+      "report_late": "تأخرت، الناس اشتكات من الريحة. المكافأة ناقصة.",
+      "report_fail": "الجولة ما كملتش، ما كاش مكافأة.",
+      "refuse_rank": "هذي الجولة تحتاج رتبة أعلى.",
+      "promotion": "ولّيت %s، تستاهل."
+    },
+    "missions": [
+      {"id": "route_small", "title_ar": "جولة قصيرة", "desc_ar": "8 حاويات في حي واحد", "min_rank": "trainee", "activity": "route"},
+      {"id": "route_normal", "title_ar": "جولة عادية", "desc_ar": "10 حاويات", "min_rank": "collector", "activity": "route"},
+      {"id": "route_big", "title_ar": "جولة كبيرة", "desc_ar": "14 حاوية بالشاحنة الكبيرة", "min_rank": "driver", "activity": "route"},
+      {"id": "route_two_districts", "title_ar": "جولة حيين", "desc_ar": "18 حاوية في حيين متجاورين", "min_rank": "route_driver", "activity": "route"},
+      {"id": "recycling_route", "title_ar": "إعادة التدوير", "desc_ar": "حاويات الفرز ثم محطة الفرز", "min_rank": "recycling_collector", "activity": "route"},
+      {"id": "bulky_route", "title_ar": "النفايات الكبيرة", "desc_ar": "6 قطع أثاث قديم بالرافعة", "min_rank": "bulky_waste", "activity": "route"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each bin and landfill unload pays in the field. The route bonus needs the truck parked back at the depot and a report at the NPC within report_window_s.", "report_window_s": 900.0}
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "ساحة الشاحنات البلدية", "pos": [1490.0, 0.0, -140.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [1495.0, 0.0, -130.0], "ry": 0.0},
+    "landfill": {"id": "landfill", "label_ar": "مركز الردم التقني", "pos": [2250.0, 0.0, 150.0], "pos_status": "proposed", "r": 20.0, "unload_hold_s": 6.0, "unload_max_speed_mps": 0.5},
+    "sorting_station": {"label_ar": "محطة الفرز", "pos": [1485.0, 0.0, -160.0], "r": 3.0, "min_rank": "recycling_collector"},
+    "bins": {
+      "source": "precomputed: one bin every ~120 m on street/local segments of design/roads.json, kerb side, inside each city district polygon; stored as bins[{id, district, pos}]",
+      "districts": ["Manhattan", "Midtown", "Soho", "Mayfair", "Montmartre", "Brooklyn", "Chelsea", "Marina", "Docklands"],
+      "night_districts": ["Manhattan", "Midtown", "Mayfair"],
+      "kinds": [
+        {"id": "household", "name_ar": "حاوية منزلية", "min_rank": "trainee", "weight": 8, "units": 1},
+        {"id": "recycling", "name_ar": "حاوية إعادة التدوير", "min_rank": "recycling_collector", "weight": 2, "units": 1, "needs_sort": true},
+        {"id": "bulky", "name_ar": "نفايات كبيرة (أثاث)", "min_rank": "bulky_waste", "weight": 1, "units": 0, "needs_vehicle": "crane_truck"}
+      ],
+      "bin_refill_s": 1800.0
+    },
+    "route": {
+      "size_by_rank": {"trainee": 8, "collector": 10, "driver": 14, "route_driver": 18},
+      "generation": "server picks a district (or 2 adjacent for route_driver), then N filled bins by nearest-neighbour from the first; route order shown, any order accepted",
+      "time_limit_formula": "t_limit = 120 + route_m / 8.0 + 30 * bins",
+      "route_m_formula": "route_m = sum of straight legs (depot -> bins -> landfill) * road_factor 1.3"
+    },
+    "pickup": {
+      "truck_stop_radius_m": 8.0,
+      "truck_max_speed_mps": 0.5,
+      "walk_to_bin_radius_m": 2.0,
+      "roll_hold_s": 2.0,
+      "roll_to_truck_m": 5.0,
+      "lift_auto_s": 3.0,
+      "crew": {"online_only": true, "max": 2, "rule": "a collector riding on the rear step does the bin steps while the driver stays in the cab; both get the bin pay; crew bonus 10%", "crew_bonus_mult": 0.1, "ride_radius_m": 4.0}
+    },
+    "sorting": {"items_per_bin": 3, "categories": ["ورق", "بلاستيك", "زجاج"], "tap_s_limit": 2.0, "wrong_penalty": 0.2},
+    "pay": {
+      "bin_formula": "pay_bin = round(base_bin * rank_mult(r) * night_mult)",
+      "unload_formula": "pay_unload = round((base_unload + per_km * route_m / 1000) * rank_mult(r) * time_mult)",
+      "night_mult": 1.25,
+      "route_driver_bonus_mult": 1.2,
+      "full_truck_rule": "if capacity is reached before the route ends, drive to the landfill, unload (pays the leg), then continue the same route"
+    },
+    "rate_limits": {"start_route_per_min": 2, "bin_per_min": 8, "unload_per_min": 2}
+  },
+  "economy_fallback": {
+    "salaries": {"garbage_collector": {"trainee": 300, "collector": 330, "driver": 360, "route_driver": 400, "recycling_collector": 440, "bulky_waste": 480, "night_crew": 520, "crew_chief": 570, "sector_supervisor": 620, "sanitation_manager": 700}},
+    "activities": {"garbage_collector": {
+      "bin": {"pay": 45, "xp": 2},
+      "recycling_bin": {"pay": 60, "xp": 3},
+      "bulky_item": {"pay": 150, "xp": 6},
+      "sort": {"pay": 40, "xp": 2},
+      "unload": {"pay": 250, "per_km": 120, "xp": 12},
+      "route_bonus": {"pay": 200, "xp": 8}
+    }},
+    "fees": {"licence": {"garbage_collector": 0}, "deposit": {"small_garbage_truck": 0, "big_garbage_truck": 0, "crane_truck": 0}}
+  },
+  "server_checks": [
+    "GAR-S1 route and bin list generated by the server; a bin can only be emptied if it is in the player's route and filled.",
+    "GAR-S2 pickup: truck within truck_stop_radius_m and stopped; player on foot at the bin; roll hold (SC3); lift is server-timed.",
+    "GAR-S3 capacity enforced; unload only at the landfill, truck stopped; min time between landfill visits = route leg / 25 (SC8).",
+    "GAR-S4 crew: the rider must be within ride_radius_m of the truck rear at every bin; one crew bonus per bin.",
+    "GAR-S5 night routes only during the in-game night window (once a day/night cycle exists; until then disabled)."
+  ],
+  "_notes": {
+    "new_sites": "Depot (1480, -150) is a placeholder near the Docklands Trade Yard; landfill (2250, 150) is a placeholder by the E6 valley exit, away from homes. Both need level-designer placement and a map icon (category الوظائف الرئيسية: «النظافة»).",
+    "employer": "Narratively the city sanitation service (City Hall), but it is a civilian main job, not a City Hall faction rank."
+  },
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions proposed/calibrate."}
+}

@@ -1,0 +1,130 @@
+--- a/ui/ui_kit.gd	2026-12-23 18:47:42.823703283 +0100
++++ b/ui/ui_kit.gd	2026-12-23 18:47:42.825638152 +0100
+@@ -15,29 +15,31 @@
+ signal ui_sound(event: StringName)     ## "tap", "open", "close", "confirm", "error", "toast". Hook to the audio event system.
+ 
+ const FONT_PATH := "res://fonts/IBMPlexSansArabic-Bold.ttf"
++const FONT_PATH_SB := "res://fonts/IBMPlexSansArabic-SemiBold.ttf"   # UX v2: SemiBold when present, Bold otherwise
+ const MIN_TOUCH := 64.0
+ 
+-# ---- palette (taken from main.gd Hud + jobs_hud.gd; the UX/art spec can override these)
+-const C_PANEL := Color(0.05, 0.07, 0.09, 0.92)
+-const C_CARD := Color(1, 1, 1, 0.06)
++# ---- palette: UX v2 (agents/ux/UX.md 2.2). One accent (ACC cyan), GOLD only for money, RED only for close / errors
++const C_PANEL := Color(14 / 255.0, 16 / 255.0, 19 / 255.0, 0.93)   # graphite glass (panel), tint fallback
++const C_CARD := Color(1, 1, 1, 0.05)
+ const C_ROW := Color(1, 1, 1, 0.045)
+-const C_LINE := Color(1, 1, 1, 0.22)
+-const C_DIM_BG := Color(0, 0, 0, 0.45)
+-const C_TEXT := Color(1, 1, 1, 0.96)
+-const C_TEXT_DIM := Color(1, 1, 1, 0.62)
+-const C_HEAD := Color(1, 0.84, 0.35)            # legend category yellow
+-const C_PRIMARY := Color(0.16, 0.45, 0.55)      # Hud menu teal
+-const C_ACCENT := Color(0.5, 0.3, 0.88)         # map "route" purple
+-const C_DANGER := Color(0.78, 0.16, 0.18)       # map close red
+-const C_PRESSED := Color(1, 0.78, 0.25)         # Hud active gold
+-const C_DISABLED := Color(0.3, 0.3, 0.3, 0.55)
+-const C_GOOD := Color(0.3, 0.85, 0.42)
+-const C_BAD := Color(0.95, 0.35, 0.33)
+-const C_OWNED := Color(0.878, 0.635, 0.106)      # #E0A21B owned-property gold (CITY_PLAN 2.3)
++const C_LINE := Color(1, 1, 1, 0.11)                # hairline
++const C_DIM_BG := Color(0, 0, 0, 0.63)
++const C_TEXT := Color8(0xF2, 0xF5, 0xF7)            # TXT
++const C_TEXT_DIM := Color8(0xA0, 0xAA, 0xB2)        # TXT2
++const C_HEAD := Color8(0x2E, 0xC4, 0xD6)            # ACC (overlines, headings accents)
++const C_PRIMARY := Color8(0x1E, 0x22, 0x26)         # graphite solid buttons
++const C_ACCENT := Color8(0x2E, 0xC4, 0xD6)          # ACC
++const C_DANGER := Color8(0xCC, 0x40, 0x40)          # RED
++const C_PRESSED := Color8(0x0F, 0x5F, 0x69)         # ACC_DEEP pressed tint (+ ACC hairline)
++const C_DISABLED := Color(0.12, 0.13, 0.15, 0.7)
++const C_GOOD := Color8(0x2E, 0xC4, 0xD6)            # ACC (state OK); meaning always also in text
++const C_BAD := Color8(0xCC, 0x40, 0x40)
++const C_OWNED := Color8(0xDE, 0xB8, 0x5C)           # GOLD (money, owned)
++const C_INK := Color8(0x08, 0x14, 0x18)             # glyphs / text on ACC
+ 
+ # ---- motion (defaults until the UX spec gives timings)
+-const T_FADE := 0.14
+-const T_TOAST := 2.6
++const T_FADE := 0.12
++const T_TOAST := 2.5
+ 
+ var font: Font
+ var theme: Theme
+@@ -45,7 +47,7 @@
+ 
+ 
+ func _init(p_font: Font = null, p_reduce_motion := false) -> void:
+-	font = p_font if p_font != null else load(FONT_PATH) as Font
++	font = p_font if p_font != null else load(FONT_PATH_SB if ResourceLoader.exists(FONT_PATH_SB) else FONT_PATH) as Font
+ 	reduce_motion = p_reduce_motion
+ 	theme = _build_theme()
+ 
+@@ -91,19 +93,19 @@
+ func _button_type(th: Theme, type: StringName, bg: Color, fg := C_TEXT) -> void:
+ 	if type != &"Button":
+ 		th.set_type_variation(type, &"Button")
+-	var border := Color(1, 1, 1, 0.3) if bg.a > 0.05 else Color(1, 1, 1, 0.35)
+-	var normal := _box(bg, 12, border, 2)
++	var border := Color(1, 1, 1, 0.11) if bg.a > 0.05 else Color(1, 1, 1, 0.2)
++	var normal := _box(bg, 16, border, 1)
+ 	th.set_stylebox(&"normal", type, normal)
+ 	th.set_stylebox(&"hover", type, normal)                 # touch: no sticky hover after a tap
+-	th.set_stylebox(&"pressed", type, _box(Color(C_PRESSED, 0.8), 12, Color(1, 1, 1, 0.5), 2))
+-	th.set_stylebox(&"hover_pressed", type, _box(Color(C_PRESSED, 0.8), 12, Color(1, 1, 1, 0.5), 2))
+-	th.set_stylebox(&"disabled", type, _box(C_DISABLED, 12, Color(1, 1, 1, 0.12), 2))
+-	var focus := _box(Color(0, 0, 0, 0), 12, Color(C_PRESSED, 0.9), 3)
++	th.set_stylebox(&"pressed", type, _box(C_PRESSED, 16, C_ACCENT, 1))
++	th.set_stylebox(&"hover_pressed", type, _box(C_PRESSED, 16, C_ACCENT, 1))
++	th.set_stylebox(&"disabled", type, _box(C_DISABLED, 16, Color(1, 1, 1, 0.08), 1))
++	var focus := _box(Color(0, 0, 0, 0), 16, C_ACCENT, 2)
+ 	focus.draw_center = false
+ 	th.set_stylebox(&"focus", type, focus)
+ 	for c in [&"font_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
+ 		th.set_color(c, type, fg)
+-	th.set_color(&"font_pressed_color", type, Color(0.1, 0.08, 0.02))
++	th.set_color(&"font_pressed_color", type, C_TEXT)
+ 	th.set_color(&"font_disabled_color", type, Color(1, 1, 1, 0.45))
+ 	th.set_color(&"icon_normal_color", type, fg)
+ 
+@@ -115,32 +117,32 @@
+ 	# labels
+ 	th.set_color(&"font_color", &"Label", C_TEXT)
+ 	for v: Array in [[&"TitleLabel", 28, C_TEXT], [&"HeadLabel", 22, C_HEAD], [&"DimLabel", 18, C_TEXT_DIM],
+-			[&"PriceLabel", 26, C_HEAD], [&"SmallLabel", 18, C_TEXT], [&"BigLabel", 24, C_TEXT]]:
++			[&"PriceLabel", 26, C_OWNED], [&"SmallLabel", 18, C_TEXT], [&"BigLabel", 24, C_TEXT]]:
+ 		th.set_type_variation(v[0], &"Label")
+ 		th.set_font_size(&"font_size", v[0], v[1])
+ 		th.set_color(&"font_color", v[0], v[2])
+ 	# buttons
+ 	_button_type(th, &"Button", C_PRIMARY)
+-	_button_type(th, &"AccentButton", C_ACCENT)
++	_button_type(th, &"AccentButton", C_ACCENT, C_INK)
+ 	_button_type(th, &"DangerButton", C_DANGER)
+ 	_button_type(th, &"GhostButton", Color(1, 1, 1, 0.04))
+-	_button_type(th, &"OwnedButton", Color(C_OWNED, 0.85), Color(0.12, 0.08, 0.0))
++	_button_type(th, &"OwnedButton", Color(C_OWNED, 0.9), C_INK)
+ 	th.set_type_variation(&"TabButton", &"Button")
+-	var tab_off := _box(Color(1, 1, 1, 0.04), 12, Color(1, 1, 1, 0.18), 2)
+-	var tab_on := _box(Color(C_PRIMARY, 0.95), 12, Color(1, 1, 1, 0.45), 2)
++	var tab_off := _box(Color(1, 1, 1, 0.04), 16, Color(1, 1, 1, 0.11), 1)
++	var tab_on := _box(Color(1, 1, 1, 0.13), 16, Color(1, 1, 1, 0.2), 1)
+ 	for s in [&"normal", &"hover", &"disabled"]: th.set_stylebox(s, &"TabButton", tab_off)
+ 	for s in [&"pressed", &"hover_pressed"]: th.set_stylebox(s, &"TabButton", tab_on)
+-	var tfocus := _box(Color(0, 0, 0, 0), 12, Color(C_PRESSED, 0.9), 3); tfocus.draw_center = false
++	var tfocus := _box(Color(0, 0, 0, 0), 16, C_ACCENT, 2); tfocus.draw_center = false
+ 	th.set_stylebox(&"focus", &"TabButton", tfocus)
+ 	for c in [&"font_color", &"font_hover_color", &"font_focus_color"]: th.set_color(c, &"TabButton", C_TEXT_DIM)
+ 	for c in [&"font_pressed_color", &"font_hover_pressed_color"]: th.set_color(c, &"TabButton", C_TEXT)
+ 	# panels
+-	th.set_stylebox(&"panel", &"PanelContainer", _box(C_PANEL, 16, C_LINE, 1, Vector4(20, 16, 20, 18)))
++	th.set_stylebox(&"panel", &"PanelContainer", _box(C_PANEL, 28, C_LINE, 1, Vector4(24, 20, 24, 20)))
+ 	for v: Array in [[&"CardPanel", _box(C_CARD, 14, Color(1, 1, 1, 0.1), 1, Vector4(12, 12, 12, 12))],
+ 			[&"RowPanel", _box(C_ROW, 10, Color(0, 0, 0, 0), 0, Vector4(12, 6, 12, 6))],
+ 			[&"ChipPanel", _box(Color(1, 1, 1, 0.07), 22, Color(1, 1, 1, 0.14), 1, Vector4(16, 6, 16, 6))],
+-			[&"ToastPanel", _box(Color(0.05, 0.07, 0.09, 0.9), 26, Color(1, 1, 1, 0.2), 1, Vector4(22, 10, 22, 10))],
+-			[&"BubblePanel", _box(Color(0.05, 0.07, 0.09, 0.88), 18, Color(1, 1, 1, 0.3), 2, Vector4(14, 6, 20, 6))]]:
++			[&"ToastPanel", _box(Color(14 / 255.0, 16 / 255.0, 19 / 255.0, 0.88), 24, Color(1, 1, 1, 0.11), 1, Vector4(22, 10, 22, 10))],
++			[&"BubblePanel", _box(Color(14 / 255.0, 16 / 255.0, 19 / 255.0, 0.88), 18, Color(1, 1, 1, 0.11), 1, Vector4(14, 6, 20, 6))]]:
+ 		th.set_type_variation(v[0], &"PanelContainer")
+ 		th.set_stylebox(&"panel", v[0], v[1])
+ 	# scroll bars: thin, touch scrolls by dragging the content anyway

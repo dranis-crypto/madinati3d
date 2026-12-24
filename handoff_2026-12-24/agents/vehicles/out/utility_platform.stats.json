@@ -1,0 +1,103 @@
+{
+ "id": "utility_platform",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.761,
+    0.371,
+    2.047
+   ],
+   "radius": 0.371
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.739,
+    0.371,
+    2.047
+   ],
+   "radius": 0.371
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.761,
+    0.371,
+    -1.132
+   ],
+   "radius": 0.371
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.739,
+    0.371,
+    -1.132
+   ],
+   "radius": 0.371
+  }
+ },
+ "tris_source": 2624,
+ "tris": {
+  "Body": 2128,
+  "Wheel_FL": 124,
+  "Wheel_FR": 124,
+  "Wheel_RL": 124,
+  "Wheel_RR": 124,
+  "Livery": 768
+ },
+ "tris_total": 3392,
+ "dims_m": {
+  "width_x": 2.167,
+  "length": 5.36,
+  "height": 2.526
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.455,
+   0.75,
+   0.997
+  ],
+  "DoorHinge_FL": [
+   1.083,
+   1.05,
+   1.547
+  ]
+ },
+ "erased": [],
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   512
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "utility_platform_livery.png": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "utility_platform_livery",
+  "vehicle4"
+ ],
+ "surfaces": 6,
+ "file": "/home/claude/agents/vehicles/out/utility_platform.glb",
+ "file_mb": 1.24
+}

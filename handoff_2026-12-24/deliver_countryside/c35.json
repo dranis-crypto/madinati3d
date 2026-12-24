@@ -1,0 +1,46 @@
+{
+ "name": "c35",
+ "col": 3,
+ "row": 5,
+ "bounds": {
+  "x": [
+   2970,
+   3482
+  ],
+  "z": [
+   845,
+   1375
+  ]
+ },
+ "y_range": [
+  4.27,
+  68.16
+ ],
+ "material": "Terrain_Desert",
+ "special_layer": "sand",
+ "splat": "c35_splat.png",
+ "splat_px": 256,
+ "render": {
+  "file": "c35.glb",
+  "tris": 25283,
+  "verts": 12793
+ },
+ "collision": {
+  "file": "c35_col.glb",
+  "tris": 9694,
+  "verts": 4945
+ },
+ "leaves_by_size_m": {
+  "32": 37,
+  "16": 298,
+  "8": 1553,
+  "4": 4278,
+  "2": 3224
+ },
+ "west_seam_with_city": false,
+ "neighbours": [
+  "c25",
+  "c45",
+  "c34"
+ ]
+}

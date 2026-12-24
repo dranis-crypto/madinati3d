@@ -1,0 +1,97 @@
+{
+  "_doc": "Miner (عامل منجم) side job: helmet required in the pit, mine ore nodes on the Cornwall pit benches with a timing strike mini-game, haul sacks, sell at the ore depot (own depot, owner decision 2026-12-23); blasting a rich vein at the top tier. No duty, no salary. Module: mining_job.gd (shared harvest_node helpers). Spec: systems/JOBS_SPEC.md section 10.",
+  "version": 1,
+  "job": "miner",
+  "module": "mining_job.gd",
+  "depends_on": ["jobs_common.json", "inventory.gd (new shared)", "countryside pack mine pit (CITY_PLAN step 10)"],
+  "job_def": {
+    "name_ar": "عامل منجم",
+    "kind": "side",
+    "exclusive": false,
+    "duty": "none",
+    "sites": ["mine_office"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.miner",
+      "label_ar": "مكتب منجم كورنوال",
+      "pos": [2820.0, 0.0, -60.0],
+      "r": 3.0,
+      "requirements": [
+        {"id": "helmet", "text_ar": "خوذة السلامة (تُشترى من المكتب)", "enforced": true, "applies": "to mining actions, not to the licence"}
+      ]
+    },
+    "ranks": [
+      {"id": "novice", "name_ar": "عامل منجم مبتدئ", "name_f_ar": "عاملة منجم مبتدئة", "xp": 0, "auto": true, "unlocks_ar": ["المعول", "الحجر الكلسي والحديد", "بيك آب المنجم (8 أكياس)"]},
+      {"id": "miner", "name_ar": "عامل منجم", "name_f_ar": "عاملة منجم", "xp": 80, "auto": true, "unlocks_ar": ["الفوسفات", "المصاطب السفلى"]},
+      {"id": "skilled_miner", "name_ar": "عامل منجم ماهر", "name_f_ar": "عاملة منجم ماهرة", "xp": 225, "auto": true, "unlocks_ar": ["المطرقة الهوائية (أسرع)", "النحاس", "قلابة صغيرة (20 كيساً)"]},
+      {"id": "foreman", "name_ar": "رئيس ورشة المنجم", "name_f_ar": "رئيسة ورشة المنجم", "xp": 415, "auto": true, "unlocks_ar": ["فرصة عروق الذهب في أعمق مصطبة"]},
+      {"id": "blaster", "name_ar": "مختص التفجير", "name_f_ar": "مختصة التفجير", "xp": 640, "auto": true, "unlocks_ar": ["تفجير العرق الغني (مرة كل 20 دقيقة)"]}
+    ],
+    "perms": {"pickaxe": "novice", "mine_pickup": "novice", "lower_benches": "miner", "jackhammer": "skilled_miner", "mine_tipper": "skilled_miner", "gold_chance": "foreman", "blasting": "blaster"},
+    "duty_perms": [],
+    "vehicles": {
+      "mine_pickup": {"name_ar": "بيك آب المنجم", "min_rank": "novice", "duty": false, "deposit_key": "fees.deposit.mine_pickup", "cargo_capacity": 8, "v_cap_mps": 28},
+      "mine_tipper": {"name_ar": "قلابة صغيرة", "min_rank": "skilled_miner", "duty": false, "deposit_key": "fees.deposit.mine_tipper", "cargo_capacity": 20, "v_cap_mps": 24}
+    }
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "ساحة المنجم", "pos": [2835.0, 0.0, -70.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [2845.0, 0.0, -75.0], "ry": 0.0},
+    "depot": {"id": "ore_depot", "label_ar": "مستودع المعادن", "pos": [1625.0, 0.0, 40.0], "r": 14.0, "buys": ["limestone", "iron_ore", "phosphate", "copper_ore", "gold_ore"], "unload_hold_s_per_8": 2.0, "building": "design/buildings.json s_ore"},
+    "pit": {"zone": "design/zones.json z_mine_pit", "benches": 5, "upper_benches": [1, 2], "lower_benches": [3, 4], "deepest_bench": 5, "helmet_required_inside": true},
+    "tools": [
+      {"id": "helmet", "name_ar": "خوذة السلامة", "min_rank": "novice", "price_key": "prices.tools.helmet", "required": true},
+      {"id": "pickaxe", "name_ar": "معول", "min_rank": "novice", "price_key": "prices.tools.pickaxe", "hits_mult": 1.0},
+      {"id": "jackhammer", "name_ar": "مطرقة هوائية", "min_rank": "skilled_miner", "price_key": "prices.tools.jackhammer", "hits_mult": 0.6}
+    ],
+    "nodes": {
+      "per_bench": 8,
+      "placement": "seeded points on bench floors (calibrate after the pit mesh exists)",
+      "types": [
+        {"id": "limestone", "name_ar": "حجر كلسي", "item": "limestone", "min_rank": "novice", "benches": [1, 2, 3], "hits": 6, "sacks": [3, 5], "weight": 5},
+        {"id": "iron", "name_ar": "خام الحديد", "item": "iron_ore", "min_rank": "novice", "benches": [1, 2, 3, 4], "hits": 8, "sacks": [2, 4], "weight": 4},
+        {"id": "phosphate", "name_ar": "فوسفات", "item": "phosphate", "min_rank": "miner", "benches": [3, 4], "hits": 8, "sacks": [3, 4], "weight": 3},
+        {"id": "copper", "name_ar": "خام النحاس", "item": "copper_ore", "min_rank": "skilled_miner", "benches": [4, 5], "hits": 10, "sacks": [2, 3], "weight": 2}
+      ],
+      "gold": {"item": "gold_ore", "name_ar": "خام الذهب", "bench": 5, "chance_per_node": 0.03, "min_rank": "foreman", "sacks": [1, 1]},
+      "respawn_s": 900.0,
+      "claim_lock_s": 60,
+      "work_radius_m": 2.5
+    },
+    "strike_minigame": {
+      "doc": "A crack glows on the rock for glow_s at random intervals; tap during the glow = good hit, outside = weak hit (counts 0.4). hits needed = node.hits * tool.hits_mult (rounded up).",
+      "glow_s": 0.5,
+      "gap_s": [0.4, 1.0],
+      "weak_hit_value": 0.4,
+      "sack_drop_rule": "sacks are minted evenly across the node's hit progress (at 1/n, 2/n... of progress)"
+    },
+    "carry": {"hands": "1 sack", "load_radius_m": 8.0, "load_hold_s": 1.0},
+    "blasting": {
+      "cooldown_s": 1200.0,
+      "charge_hold_s": 5.0,
+      "evacuate_radius_m": 25.0,
+      "fuse_s": 10.0,
+      "rule": "Places a charge on a rich vein point on bench 4/5; after the fuse, if nobody (any player) is inside evacuate_radius_m, the vein spawns 12 sacks of the bench's best allowed ore; if someone is inside, blast cancelled (safety) and cooldown halved.",
+      "charge_price_key": "prices.tools.blast_charge"
+    },
+    "rate_limits": {"strike_per_s": 4, "sell_per_min": 6}
+  },
+  "economy_fallback": {
+    "prices": {
+      "ore": {"limestone": 25, "iron_ore": 70, "phosphate": 85, "copper_ore": 110, "gold_ore": 600},
+      "tools": {"helmet": 400, "pickaxe": 700, "jackhammer": 4000, "blast_charge": 600}
+    },
+    "activities": {"miner": {"node_done": {"xp": 4}, "sack": {"xp": 1}, "blast": {"xp": 10}, "sell_batch": {"xp": 2}}},
+    "caps": {"miner": {"ore": {"soft": 140, "hard": 280, "market_ref": 900}, "gold": {"soft": 4, "hard": 8, "market_ref": 20}}},
+    "fees": {"licence": {"miner": 0}, "deposit": {"mine_pickup": 500, "mine_tipper": 1000}}
+  },
+  "server_checks": [
+    "MIN-S1 helmet owned and equipped, inside pit zone, node exists and allowed by bench and rank.",
+    "MIN-S2 strike timing scored server-side from the node's seeded glow schedule; more than strike_per_s taps are dropped.",
+    "MIN-S3 sacks minted by progress; gold roll done by the server once per node spawn (not per hit).",
+    "MIN-S4 blasting: cooldown per player, evacuation check uses server positions of all players.",
+    "MIN-S5 sell: anti_farm caps (gold has its own tiny cap), travel plausibility (SC8)."
+  ],
+  "_notes": {"calibrate": "Office/yard around design/buildings.json s_mine (2820, -60); nodes after the pit mesh exists."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS."}
+}

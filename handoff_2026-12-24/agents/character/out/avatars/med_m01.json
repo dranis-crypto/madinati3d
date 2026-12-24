@@ -1,0 +1,11 @@
+{
+ "name": "Medical_Male_01",
+ "sole_z": -0.0009,
+ "body_rough_mean": 0.807,
+ "head_rough_mean": 0.714,
+ "tris": 7581,
+ "height": 1.806,
+ "hip_h": 0.8961,
+ "leg": 0.7957,
+ "bones": 81
+}

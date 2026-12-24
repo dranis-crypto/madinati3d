@@ -1,0 +1,386 @@
+{
+"cell": 64,
+"icon_half_size_px": 26,
+"icons": {
+"hospital": {
+"rect": [
+0,
+0,
+64,
+64
+],
+"color": "#D92A2E",
+"tier": 1
+},
+"police_hq": {
+"rect": [
+64,
+0,
+64,
+64
+],
+"color": "#1E3F9A",
+"tier": 1
+},
+"fire_station": {
+"rect": [
+128,
+0,
+64,
+64
+],
+"color": "#E0482A",
+"tier": 1
+},
+"city_hall": {
+"rect": [
+192,
+0,
+64,
+64
+],
+"color": "#7354B3",
+"tier": 1
+},
+"post_office": {
+"rect": [
+256,
+0,
+64,
+64
+],
+"color": "#C99A1C",
+"tier": 2
+},
+"central_station": {
+"rect": [
+320,
+0,
+64,
+64
+],
+"color": "#1F7FA8",
+"tier": 1
+},
+"bus_terminal": {
+"rect": [
+384,
+0,
+64,
+64
+],
+"color": "#1F7FA8",
+"tier": 2
+},
+"taxi": {
+"rect": [
+448,
+0,
+64,
+64
+],
+"color": "#D8B21E",
+"tier": 3
+},
+"fuel": {
+"rect": [
+0,
+64,
+64,
+64
+],
+"color": "#ED7F14",
+"tier": 1
+},
+"parking": {
+"rect": [
+64,
+64,
+64,
+64
+],
+"color": "#3A6FD0",
+"tier": 2
+},
+"parking_garage": {
+"rect": [
+128,
+64,
+64,
+64
+],
+"color": "#3A6FD0",
+"tier": 2
+},
+"mechanic": {
+"rect": [
+192,
+64,
+64,
+64
+],
+"color": "#5C6678",
+"tier": 1
+},
+"car_dealer": {
+"rect": [
+256,
+64,
+64,
+64
+],
+"color": "#5C6678",
+"tier": 1
+},
+"bank": {
+"rect": [
+320,
+64,
+64,
+64
+],
+"color": "#0A7A75",
+"tier": 1
+},
+"atm": {
+"rect": [
+384,
+64,
+64,
+64
+],
+"color": "#13948E",
+"tier": 2
+},
+"real_estate": {
+"rect": [
+448,
+64,
+64,
+64
+],
+"color": "#3F8A86",
+"tier": 3
+},
+"clothes": {
+"rect": [
+0,
+128,
+64,
+64
+],
+"color": "#D13D8A",
+"tier": 2
+},
+"barber": {
+"rect": [
+64,
+128,
+64,
+64
+],
+"color": "#6D6D9E",
+"tier": 3
+},
+"gym": {
+"rect": [
+128,
+128,
+64,
+64
+],
+"color": "#2E7D4F",
+"tier": 2
+},
+"cinema": {
+"rect": [
+192,
+128,
+64,
+64
+],
+"color": "#8A3FB0",
+"tier": 2
+},
+"stadium": {
+"rect": [
+256,
+128,
+64,
+64
+],
+"color": "#3C8F3C",
+"tier": 1
+},
+"school": {
+"rect": [
+320,
+128,
+64,
+64
+],
+"color": "#D9A21C",
+"tier": 2
+},
+"mosque": {
+"rect": [
+384,
+128,
+64,
+64
+],
+"color": "#1F8A6E",
+"tier": 2
+},
+"port": {
+"rect": [
+448,
+128,
+64,
+64
+],
+"color": "#2E6E8E",
+"tier": 1
+},
+"fish_market": {
+"rect": [
+0,
+192,
+64,
+64
+],
+"color": "#2E8EA8",
+"tier": 2
+},
+"truck_depot": {
+"rect": [
+64,
+192,
+64,
+64
+],
+"color": "#8A6A3A",
+"tier": 2
+},
+"warehouse": {
+"rect": [
+128,
+192,
+64,
+64
+],
+"color": "#6E6A62",
+"tier": 3
+},
+"factory": {
+"rect": [
+192,
+192,
+64,
+64
+],
+"color": "#7A6E5A",
+"tier": 3
+},
+"shop": {
+"rect": [
+256,
+192,
+64,
+64
+],
+"color": "#2E9E5B",
+"tier": 1
+},
+"farm": {
+"rect": [
+320,
+192,
+64,
+64
+],
+"color": "#8DA331",
+"tier": 1
+},
+"farm_depot": {
+"rect": [
+384,
+192,
+64,
+64
+],
+"color": "#8DA331",
+"tier": 1
+},
+"logging": {
+"rect": [
+448,
+192,
+64,
+64
+],
+"color": "#2F7A3E",
+"tier": 1
+},
+"sawmill": {
+"rect": [
+0,
+256,
+64,
+64
+],
+"color": "#2F7A3E",
+"tier": 1
+},
+"mine": {
+"rect": [
+64,
+256,
+64,
+64
+],
+"color": "#8A6A4A",
+"tier": 1
+},
+"ore_depot": {
+"rect": [
+128,
+256,
+64,
+64
+],
+"color": "#8A6A4A",
+"tier": 1
+},
+"fishing": {
+"rect": [
+192,
+256,
+64,
+64
+],
+"color": "#2E7FA8",
+"tier": 1
+},
+"owned_property": {
+"rect": [
+256,
+256,
+64,
+64
+],
+"color": "#E0A21B",
+"tier": 1
+},
+"viewpoint": {
+"rect": [
+320,
+256,
+64,
+64
+],
+"color": "#4C8C9A",
+"tier": 2
+}
+}
+}

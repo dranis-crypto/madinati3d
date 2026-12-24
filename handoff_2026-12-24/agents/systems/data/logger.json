@@ -1,0 +1,86 @@
+{
+  "_doc": "Logger (حطاب) side job: fell trees near the Black Forest dirt tracks, buck into logs, load, sell at the timber depot (own depot, owner decision 2026-12-23); cork stripping at the top tier; replanting. No duty, no salary. Module: logging_job.gd (shared harvest_node helpers). Spec: systems/JOBS_SPEC.md section 9.",
+  "version": 1,
+  "job": "logger",
+  "module": "logging_job.gd",
+  "depends_on": ["jobs_common.json", "inventory.gd (new shared)", "countryside pack forest MultiMesh (CITY_PLAN step 10)"],
+  "job_def": {
+    "name_ar": "حطاب",
+    "kind": "side",
+    "exclusive": false,
+    "duty": "none",
+    "sites": ["logging_camp"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.logger",
+      "label_ar": "مخيم الحطابين - الغابة السوداء",
+      "pos": [2080.0, 0.0, -620.0],
+      "r": 3.0,
+      "requirements": []
+    },
+    "ranks": [
+      {"id": "novice", "name_ar": "حطاب مبتدئ", "name_f_ar": "حطابة مبتدئة", "xp": 0, "auto": true, "unlocks_ar": ["الفأس", "الصنوبر", "بيك آب الغابة (6 جذوع)"]},
+      {"id": "logger", "name_ar": "حطاب", "name_f_ar": "حطابة", "xp": 80, "auto": true, "unlocks_ar": ["المنشار الآلي (أسرع ×1.5)"]},
+      {"id": "skilled_logger", "name_ar": "حطاب ماهر", "name_f_ar": "حطابة ماهرة", "xp": 225, "auto": true, "unlocks_ar": ["الأرز (جذوع أكثر وجودة أعلى)", "شاحنة الجذوع برافعة (16 جذعاً)"]},
+      {"id": "forester", "name_ar": "عامل غابات", "name_f_ar": "عاملة غابات", "xp": 415, "auto": true, "unlocks_ar": ["إعادة الغرس (نمو أسرع ×2 + خبرة)", "نزع الفلين من البلوط الفليني"]},
+      {"id": "master_logger", "name_ar": "معلّم حطاب", "name_f_ar": "معلّمة حطابة", "xp": 640, "auto": true, "unlocks_ar": ["جودة جذوع +10%", "حد يومي أعلى +25%"]}
+    ],
+    "perms": {"axe": "novice", "forest_pickup": "novice", "chainsaw": "logger", "cedar": "skilled_logger", "log_truck": "skilled_logger", "replant": "forester", "cork": "forester", "master_quality": "master_logger"},
+    "duty_perms": [],
+    "vehicles": {
+      "forest_pickup": {"name_ar": "بيك آب الغابة", "min_rank": "novice", "duty": false, "deposit_key": "fees.deposit.forest_pickup", "cargo_capacity": 6, "v_cap_mps": 28},
+      "log_truck": {"name_ar": "شاحنة الجذوع برافعة", "min_rank": "skilled_logger", "duty": false, "deposit_key": "fees.deposit.log_truck", "cargo_capacity": 16, "crane_load_radius_m": 12.0, "v_cap_mps": 24}
+    }
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "ساحة المخيم", "pos": [2090.0, 0.0, -610.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [2095.0, 0.0, -600.0], "ry": 0.0},
+    "depot": {"id": "timber_depot", "label_ar": "مستودع الخشب", "pos": [1560.0, 0.0, -50.0], "r": 14.0, "buys": ["log_pine", "log_cedar", "cork"], "unload_hold_s_per_6": 2.0, "building": "design/buildings.json s_sawmill"},
+    "tools": [
+      {"id": "axe", "name_ar": "فأس", "min_rank": "novice", "price_key": "prices.tools.axe", "hold_mult": 1.5},
+      {"id": "chainsaw", "name_ar": "منشار آلي", "min_rank": "logger", "price_key": "prices.tools.chainsaw", "hold_mult": 1.0}
+    ],
+    "trees": {
+      "source": "z_forest MultiMesh instances within 60 m of dirt roads (design/zones.json note); the loader picks up to max_nodes fell-able instances with a fixed seed and stores their ids",
+      "max_nodes": 400,
+      "species": [
+        {"id": "pine", "name_ar": "صنوبر", "min_rank": "novice", "logs": [3, 5], "item": "log_pine", "weight": 7},
+        {"id": "cedar", "name_ar": "أرز", "min_rank": "skilled_logger", "logs": [5, 7], "item": "log_cedar", "weight": 2},
+        {"id": "cork_oak", "name_ar": "بلوط فليني", "min_rank": "forester", "fell": false, "item": "cork", "strips": [2, 3], "weight": 1}
+      ],
+      "fell_steps": [
+        {"id": "notch", "name_ar": "قطع الشق", "hold_s": 2.0},
+        {"id": "back_cut", "name_ar": "القطع الخلفي", "hold_s": 3.0},
+        {"id": "fall", "name_ar": "سقوط الشجرة", "auto_s": 2.0}
+      ],
+      "fall_danger": {"length_m": 14.0, "width_m": 3.0, "penalty_s": 20.0, "toast_ar": "ابتعد عن اتجاه سقوط الشجرة!"},
+      "buck_hold_s_per_log": 1.5,
+      "cork_strip_hold_s": 4.0,
+      "carry": "hands: 1 log (walk speed x0.6); load into own vehicle within load_radius_m; log truck crane loads from 12 m",
+      "load_radius_m": 8.0,
+      "load_hold_s": 1.0,
+      "work_radius_m": 2.5,
+      "respawn_s": 2400.0,
+      "replant_respawn_mult": 0.5,
+      "cork_regrow_s": 3600.0,
+      "claim_lock_s": 60
+    },
+    "illegal": {"rule": "Felling outside z_forest fell-able nodes is impossible; felling without licence is impossible in v1 (later: allowed but flags an offence for police, WORLD_BIBLE 9)."},
+    "rate_limits": {"fell_per_min": 3, "buck_per_min": 30, "sell_per_min": 6}
+  },
+  "economy_fallback": {
+    "prices": {"timber": {"log_pine": 45, "log_cedar": 75, "cork": 120}, "tools": {"axe": 800, "chainsaw": 3500}},
+    "activities": {"logger": {"fell": {"xp": 4}, "buck_log": {"xp": 1}, "cork": {"xp": 4}, "replant": {"xp": 3}, "sell_batch": {"xp": 2}}},
+    "caps": {"logger": {"timber": {"soft": 150, "hard": 300, "market_ref": 800}}},
+    "fees": {"licence": {"logger": 0}, "deposit": {"forest_pickup": 500, "log_truck": 1000}}
+  },
+  "server_checks": [
+    "LOG-S1 node exists, not respawning, not claimed by another player, player on foot within work_radius_m, tool owned and allowed.",
+    "LOG-S2 hold steps checked with hold_mult of the tool (SC3); fall step is server-timed.",
+    "LOG-S3 logs minted per buck action up to the tree's rolled count; each log uid sold once.",
+    "LOG-S4 load needs the vehicle within radius and free capacity; logs never teleport into a vehicle far away.",
+    "LOG-S5 sell: anti_farm caps.logger.timber (+25% for master_logger), travel plausibility (SC8)."
+  ],
+  "_notes": {"calibrate": "Camp points around design/buildings.json s_logging (2080, -620)."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS."}
+}

@@ -1,0 +1,562 @@
+{
+  "meta": {
+    "doc": "Madinati3D economy data (all numbers). Human doc: ECONOMY.md. Simulator: sim.py.",
+    "version": "0.1",
+    "date": "2026-12-23",
+    "status": "Provisional. Owner decisions applied; every other number is an economy-designer proposal.",
+    "validation": "Written WITHOUT running Python (no shell in the authoring session). Run `python3 sim.py --check` to validate formulas, tables and cross-references.",
+    "factions_source": "/home/claude/agents/world/factions.json",
+    "vehicles_source": "/home/claude/agents/vehicles/out/vehicles.json",
+    "owner_decisions_applied": [
+      "Currency label configurable, default دينار مدينتي / د.م",
+      "Starting money 5,000",
+      "Factions 10-12 ranks, wage per 10 min W(r)=round50(600*(3200/600)^(r/(N-1)))",
+      "Faction target hourly 6,000 -> 26,000; automatic promotion only up to 16,000/h; higher ranks appointed, with slots",
+      "Main jobs 10 ranks, 300 -> 1,000 per 10 min, task multiplier 1.0 -> 3.33",
+      "Jobs: mechanic, taxi, truck driver, one factory worker, garbage collector, bus driver, electrician, scooter delivery, courier",
+      "Factions: hospital, police, civil protection, government, army, press",
+      "Side jobs: farming (buy seeds, sell harvest), mining, timber, fish depots; daily diminishing returns 100% to 25k, 60% to 50k, 30% after; server price floor 60%; spoilage; carry limits",
+      "Licences (car 6,000 etc.), vehicles by tier (scooter 12k ... supercar 2.5M)",
+      "Homes: flat 120k, villa 500k, mansion 2M x district (0.85-1.5) x size (0.8-1.3); notary 3%; sell back 70%; max 2 homes",
+      "Daily prepaid upkeep, fuel 30/L, taxes, repairs, hospital bill caps, fines, impound",
+      "No pay-to-win"
+    ]
+  },
+
+  "currency": {
+    "wallet_key": "cash",
+    "wallet_key_note": "jobs draft uses wallet key 'dzd' and label 'دج'. Proposal: neutral key 'cash', label read from this block.",
+    "name_ar": "دينار مدينتي",
+    "short_ar": "د.م",
+    "name_en": "Madinati Dinar",
+    "short_en": "MD",
+    "symbol_position": "after",
+    "decimals": 0,
+    "thousands_separator": ",",
+    "example_ar": "5,000 د.م",
+    "configurable": true
+  },
+
+  "rounding": {
+    "method": "half_up: floor(x/step + 0.5) * step",
+    "wage_step": 50,
+    "hourly_target_step": 100,
+    "home_price_step": 1000
+  },
+
+  "start": {
+    "starting_cash": 5000,
+    "note": "Enough for the scooter licence (2,500) or most of the car licence (6,000). Factory worker and mechanic (workshop ranks) need no licence."
+  },
+
+  "duty": {
+    "pay_interval_s": 600,
+    "afk_pause_after_s": 180,
+    "unfinished_period_paid": false,
+    "daily_paid_hours_soft_cap": 6,
+    "after_soft_cap_wage_multiplier": 0.5,
+    "soft_cap_note": "PROPOSAL (anti-macro). Applies to wages and task pay from factions and main jobs, not to side-job sales (they have their own diminishing returns)."
+  },
+
+  "factions": {
+    "wage_formula": "W(r) = round50(W0 * (Wtop/W0)^(r/(N-1)))   r = rank order 0..N-1, N = rank_count",
+    "W0": 600,
+    "Wtop": 3200,
+    "hourly_target_formula": "H(r) = round100(H0 * (Htop/H0)^(r/(N-1)))",
+    "H0": 6000,
+    "Htop": 26000,
+    "task_income_formula": "T(r) = H(r) - 6*W(r)   (expected task/call pay per active hour; tune per-task rewards so the average lands here)",
+    "auto_promotion_max_hourly": 16000,
+    "auto_rule": "rank is automatic only if factions.json says appointed=false AND H(r) <= 16,000. Otherwise appointed, with slots.",
+    "requires_licence_from_rank_1": "car",
+    "auto_rank_duty_hours": [0, 3, 8, 15, 24, 35, 48, 64],
+    "auto_rank_duty_hours_note": "Cumulative active duty hours to reach order 0..7 (pacing proposal; XP values belong to game-designer).",
+    "appointed_slot_rule": "per server: top rank 1, top-1 2, top-2 3, top-3 4, lower appointed ranks 6",
+    "single_player_appointed_note": "No humans to appoint in single-player: game-designer decides a 'career review' unlock. Economy only needs the time cost.",
+    "list": [
+      {
+        "id": "hospital", "name_ar": "المستشفى (الإسعاف والأطباء)", "rank_count": 11, "auto_max_order": 6,
+        "conflict": "factions.json has specialist (order 7) appointed=false, but H(7)=16,700 > 16,000. Economy treats it as appointed. Owner/world-builder to choose: make specialist appointed (recommended) or raise the cap to 17,000.",
+        "ranks": [
+          {"order": 0, "id": "trainee", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "paramedic", "wage_per_10min": 700, "hourly_target": 6900, "auto": true},
+          {"order": 2, "id": "senior_paramedic", "wage_per_10min": 850, "hourly_target": 8000, "auto": true},
+          {"order": 3, "id": "nurse", "wage_per_10min": 1000, "hourly_target": 9300, "auto": true},
+          {"order": 4, "id": "head_nurse", "wage_per_10min": 1150, "hourly_target": 10800, "auto": true},
+          {"order": 5, "id": "resident", "wage_per_10min": 1400, "hourly_target": 12500, "auto": true},
+          {"order": 6, "id": "doctor", "wage_per_10min": 1650, "hourly_target": 14500, "auto": true},
+          {"order": 7, "id": "specialist", "wage_per_10min": 1950, "hourly_target": 16700, "auto": false, "slots": 4},
+          {"order": 8, "id": "head_of_department", "wage_per_10min": 2300, "hourly_target": 19400, "auto": false, "slots": 3},
+          {"order": 9, "id": "chief", "wage_per_10min": 2700, "hourly_target": 22500, "auto": false, "slots": 2},
+          {"order": 10, "id": "leader", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      },
+      {
+        "id": "police", "name_ar": "الشرطة", "rank_count": 12, "auto_max_order": 6,
+        "ranks": [
+          {"order": 0, "id": "cadet", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "officer", "wage_per_10min": 700, "hourly_target": 6900, "auto": true},
+          {"order": 2, "id": "senior_officer", "wage_per_10min": 800, "hourly_target": 7800, "auto": true},
+          {"order": 3, "id": "sergeant", "wage_per_10min": 950, "hourly_target": 9000, "auto": true},
+          {"order": 4, "id": "senior_sergeant", "wage_per_10min": 1100, "hourly_target": 10200, "auto": true},
+          {"order": 5, "id": "inspector", "wage_per_10min": 1300, "hourly_target": 11700, "auto": true},
+          {"order": 6, "id": "chief_inspector", "wage_per_10min": 1500, "hourly_target": 13400, "auto": true},
+          {"order": 7, "id": "lieutenant", "wage_per_10min": 1750, "hourly_target": 15300, "auto": false, "slots": 6},
+          {"order": 8, "id": "chief_lieutenant", "wage_per_10min": 2050, "hourly_target": 17400, "auto": false, "slots": 4},
+          {"order": 9, "id": "commissioner", "wage_per_10min": 2350, "hourly_target": 19900, "auto": false, "slots": 3},
+          {"order": 10, "id": "superintendent", "wage_per_10min": 2750, "hourly_target": 22800, "auto": false, "slots": 2},
+          {"order": 11, "id": "chief", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      },
+      {
+        "id": "civil_protection", "name_ar": "الحماية المدنية", "rank_count": 12, "auto_max_order": 7,
+        "ranks": [
+          {"order": 0, "id": "recruit", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "rescuer", "wage_per_10min": 700, "hourly_target": 6900, "auto": true},
+          {"order": 2, "id": "senior_rescuer", "wage_per_10min": 800, "hourly_target": 7800, "auto": true},
+          {"order": 3, "id": "corporal", "wage_per_10min": 950, "hourly_target": 9000, "auto": true},
+          {"order": 4, "id": "senior_corporal", "wage_per_10min": 1100, "hourly_target": 10200, "auto": true},
+          {"order": 5, "id": "sergeant", "wage_per_10min": 1300, "hourly_target": 11700, "auto": true},
+          {"order": 6, "id": "chief_sergeant", "wage_per_10min": 1500, "hourly_target": 13400, "auto": true},
+          {"order": 7, "id": "adjutant", "wage_per_10min": 1750, "hourly_target": 15300, "auto": true},
+          {"order": 8, "id": "lieutenant", "wage_per_10min": 2050, "hourly_target": 17400, "auto": false, "slots": 4},
+          {"order": 9, "id": "captain", "wage_per_10min": 2350, "hourly_target": 19900, "auto": false, "slots": 3},
+          {"order": 10, "id": "deputy_director", "wage_per_10min": 2750, "hourly_target": 22800, "auto": false, "slots": 2},
+          {"order": 11, "id": "director", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      },
+      {
+        "id": "government", "legacy_ids": ["city_hall"], "name_ar": "الحكومة", "rank_count": 10, "auto_max_order": 4,
+        "ranks": [
+          {"order": 0, "id": "clerk", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "officer", "wage_per_10min": 700, "hourly_target": 7100, "auto": true},
+          {"order": 2, "id": "senior_officer", "wage_per_10min": 850, "hourly_target": 8300, "auto": true},
+          {"order": 3, "id": "inspector", "wage_per_10min": 1050, "hourly_target": 9800, "auto": true},
+          {"order": 4, "id": "senior_inspector", "wage_per_10min": 1250, "hourly_target": 11500, "auto": true},
+          {"order": 5, "id": "office_head", "wage_per_10min": 1500, "hourly_target": 13600, "auto": false, "slots": 6},
+          {"order": 6, "id": "head", "wage_per_10min": 1850, "hourly_target": 15900, "auto": false, "slots": 4},
+          {"order": 7, "id": "secretary_general", "wage_per_10min": 2200, "hourly_target": 18800, "auto": false, "slots": 3},
+          {"order": 8, "id": "deputy_mayor", "wage_per_10min": 2650, "hourly_target": 22100, "auto": false, "slots": 2},
+          {"order": 9, "id": "mayor", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      },
+      {
+        "id": "army", "name_ar": "الجيش", "rank_count": 12, "auto_max_order": 6,
+        "ranks": [
+          {"order": 0, "id": "recruit", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "private", "wage_per_10min": 700, "hourly_target": 6900, "auto": true},
+          {"order": 2, "id": "private_first_class", "wage_per_10min": 800, "hourly_target": 7800, "auto": true},
+          {"order": 3, "id": "corporal", "wage_per_10min": 950, "hourly_target": 9000, "auto": true},
+          {"order": 4, "id": "sergeant", "wage_per_10min": 1100, "hourly_target": 10200, "auto": true},
+          {"order": 5, "id": "staff_sergeant", "wage_per_10min": 1300, "hourly_target": 11700, "auto": true},
+          {"order": 6, "id": "adjutant", "wage_per_10min": 1500, "hourly_target": 13400, "auto": true},
+          {"order": 7, "id": "second_lieutenant", "wage_per_10min": 1750, "hourly_target": 15300, "auto": false, "slots": 6},
+          {"order": 8, "id": "first_lieutenant", "wage_per_10min": 2050, "hourly_target": 17400, "auto": false, "slots": 4},
+          {"order": 9, "id": "captain", "wage_per_10min": 2350, "hourly_target": 19900, "auto": false, "slots": 3},
+          {"order": 10, "id": "major", "wage_per_10min": 2750, "hourly_target": 22800, "auto": false, "slots": 2},
+          {"order": 11, "id": "base_commander", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      },
+      {
+        "id": "media", "name_ar": "الصحافة والإعلام", "rank_count": 10, "auto_max_order": 4,
+        "ranks": [
+          {"order": 0, "id": "intern", "wage_per_10min": 600, "hourly_target": 6000, "auto": true},
+          {"order": 1, "id": "journalist", "wage_per_10min": 700, "hourly_target": 7100, "auto": true},
+          {"order": 2, "id": "photographer", "wage_per_10min": 850, "hourly_target": 8300, "auto": true},
+          {"order": 3, "id": "reporter", "wage_per_10min": 1050, "hourly_target": 9800, "auto": true},
+          {"order": 4, "id": "senior_reporter", "wage_per_10min": 1250, "hourly_target": 11500, "auto": true},
+          {"order": 5, "id": "editor", "wage_per_10min": 1500, "hourly_target": 13600, "auto": false, "slots": 6},
+          {"order": 6, "id": "section_head", "wage_per_10min": 1850, "hourly_target": 15900, "auto": false, "slots": 4},
+          {"order": 7, "id": "anchor", "wage_per_10min": 2200, "hourly_target": 18800, "auto": false, "slots": 3},
+          {"order": 8, "id": "editor_in_chief", "wage_per_10min": 2650, "hourly_target": 22100, "auto": false, "slots": 2},
+          {"order": 9, "id": "director", "wage_per_10min": 3200, "hourly_target": 26000, "auto": false, "slots": 1}
+        ]
+      }
+    ]
+  },
+
+  "jobs": {
+    "rank_count": 10,
+    "wage_formula": "J(r) = round50(J0 * (Jtop/J0)^(r/9))",
+    "J0": 300,
+    "Jtop": 1000,
+    "task_multiplier_formula": "m(r) = (Jtop/J0)^(r/9) = (10/3)^(r/9), rounded to 3 decimals",
+    "hourly_formula": "hourly(r) = 6*J(r) + task_base_per_hour * m(r)",
+    "wage_per_10min": [300, 350, 400, 450, 500, 600, 650, 750, 850, 1000],
+    "task_multiplier": [1.0, 1.143, 1.307, 1.494, 1.708, 1.952, 2.231, 2.551, 2.916, 3.333],
+    "rank_work_hours": [0, 2, 5, 9, 14, 20, 28, 38, 50, 65],
+    "rank_work_hours_note": "Cumulative worked hours in that job to reach rank 0..9. All job ranks are automatic. Rank titles come from the jobs/world docs.",
+    "max_hourly_r9": 16000,
+    "max_hourly_note": "task_base_per_hour <= 3,000 keeps every job at or below 16,000/h at rank 9, the same ceiling as automatic faction ranks.",
+    "vehicle_damage_penalty_max_pct": 30,
+    "employer_vehicle_fuel": "paid by employer (no fuel cost on duty)",
+    "list": [
+      {"id": "factory_worker", "name_ar": "عامل مصنع", "licence": [], "vehicle": null,
+       "task_ar": "دفعة إنتاج", "task_base_pay": 250, "tasks_per_hour_est": 10, "task_base_per_hour": 2500,
+       "note": "ONE factory only (owner). No licence: the safe first job."},
+      {"id": "mechanic", "name_ar": "ميكانيكي", "licence": [], "licence_from_rank_3": ["car"], "vehicle": "service_pickup", "vehicle_from_rank_5": "tow_truck",
+       "task_ar": "تصليح", "task_base_pay": 450, "tasks_per_hour_est": 6, "task_base_per_hour": 2700,
+       "note": "Ranks 0-2 work in the workshop (no licence). Repair bills paid by players are a sink; the mechanic's task pay is a faucet."},
+      {"id": "scooter_delivery", "name_ar": "توصيل بالدراجة", "licence": ["scooter"], "vehicle": "delivery_scooter",
+       "task_ar": "طلبية", "task_base_pay": 150, "tasks_per_hour_est": 18, "task_base_per_hour": 2700},
+      {"id": "courier", "name_ar": "موزع الطرود", "licence": ["car"], "vehicle": "courier_van",
+       "task_ar": "جولة طرود", "task_base_pay": 350, "tasks_per_hour_est": 8, "task_base_per_hour": 2800},
+      {"id": "taxi_driver", "name_ar": "سائق سيارة أجرة", "licence": ["car", "taxi_permit"], "vehicle": "taxi",
+       "task_ar": "رحلة", "task_base_pay": 360, "tasks_per_hour_est": 8, "task_base_per_hour": 2880,
+       "note": "NPC fares are the faucet. Player passengers pay the meter (flag 100 + 60/km): a transfer, not new money."},
+      {"id": "electrician", "name_ar": "كهربائي", "licence": ["car"], "vehicle": "utility_platform",
+       "task_ar": "تدخل كهربائي", "task_base_pay": 580, "tasks_per_hour_est": 5, "task_base_per_hour": 2900},
+      {"id": "garbage_collector", "name_ar": "عامل النظافة", "licence": ["truck"], "vehicle": "garbage_truck", "vehicle_from_rank_5": "garbage_truck_xl",
+       "task_ar": "جولة جمع", "task_base_pay": 1000, "tasks_per_hour_est": 3, "task_base_per_hour": 3000},
+      {"id": "bus_driver", "name_ar": "سائق حافلة", "licence": ["bus"], "vehicle": "bus",
+       "task_ar": "خط كامل", "task_base_pay": 1500, "tasks_per_hour_est": 2, "task_base_per_hour": 3000},
+      {"id": "trucker", "name_ar": "سائق شاحنة", "licence": ["truck"], "vehicle": "cargo_truck", "vehicle_from_rank_5": "semi_tractor",
+       "task_ar": "توصيلة", "task_base_pay": 1500, "tasks_per_hour_est": 2, "task_base_per_hour": 3000}
+    ],
+    "dropped_vs_city_plan": "CITY_PLAN §2.2 also lists docker, fishmonger, warehouse worker and 2 factories. Not in the owner's job list, so not priced here."
+  },
+
+  "licences": {
+    "revocation_retest_fee_pct": 50,
+    "list": {
+      "car":         {"name_ar": "رخصة السياقة (سيارة)", "price": 6000},
+      "scooter":     {"name_ar": "رخصة الدراجة الصغيرة", "price": 2500},
+      "motorcycle":  {"name_ar": "رخصة الدراجة النارية", "price": 8000, "covers": ["scooter"]},
+      "truck":       {"name_ar": "رخصة الوزن الثقيل", "price": 25000, "requires": ["car"]},
+      "bus":         {"name_ar": "رخصة نقل المسافرين", "price": 30000, "requires": ["car"]},
+      "taxi_permit": {"name_ar": "رخصة سيارة الأجرة", "price": 10000, "requires": ["car"]},
+      "fishing":     {"name_ar": "رخصة الصيد", "price": 2000},
+      "farming":     {"name_ar": "رخصة الفلاحة", "price": 3000},
+      "logging":     {"name_ar": "رخصة قطع الأشجار", "price": 4000},
+      "mining":      {"name_ar": "رخصة المنجم", "price": 4000},
+      "work":        {"name_ar": "رخصة العمل", "price": 0, "note": "Free at each job office (CITY_PLAN §2.2). No barrier to the first job."}
+    }
+  },
+
+  "side_jobs": {
+    "daily_diminishing_returns": {
+      "scope": "per player, ALL side-job sales combined (stops players hopping between depots to reset the cap)",
+      "reset": "00:00 server time (Africa/Algiers)",
+      "measured_on": "sale value at the depot price, times the resource's dr_weight",
+      "bands": [
+        {"up_to": 25000, "payout": 1.0},
+        {"up_to": 50000, "payout": 0.6},
+        {"up_to": null, "payout": 0.3}
+      ]
+    },
+    "server_price": {
+      "floor": 0.6,
+      "formula": "price_mult = max(floor, 1 - 0.40 * server_sold_value_last_6h / reference_value_6h)",
+      "window_h": 6,
+      "single_player": "disabled (price_mult = 1.0)",
+      "ui": "depot shows today's price and an arrow, so players switch resource themselves"
+    },
+    "storage_kg": {"on_foot": 30, "flat": 500, "villa": 1500, "mansion": 4000},
+    "storage_note": "Non-perishables (wheat, ore, logs) can be stockpiled and sold over several days. Home storage caps how much.",
+    "tools": {
+      "fishing_rod": {"name_ar": "صنارة", "price": 1500, "durability": 400, "per": "cast"},
+      "bait":        {"name_ar": "طُعم", "price": 10, "consumable": true, "per": "cast"},
+      "coolbox":     {"name_ar": "صندوق تبريد", "price": 4000, "effect": "doubles fish fresh/decay windows, on-foot fish carry 15 -> 40"},
+      "pickaxe":     {"name_ar": "معول", "price": 3000, "durability": 300, "per": "ore unit"},
+      "chainsaw":    {"name_ar": "منشار آلي", "price": 6000, "durability": 250, "per": "log", "fuel_l_per_log": 0.2}
+    },
+    "activities": {
+      "fishing": {
+        "name_ar": "صيد السمك", "licence": "fishing", "tools": ["fishing_rod"], "min_cargo_kg": 0,
+        "where": "Docklands fishing pier -> fish market", "dr_weight": 1.0,
+        "casts_per_hour": 59, "bite_chance": 0.85, "catches_per_hour": 50,
+        "carry": {"on_foot_units": 15, "with_coolbox_units": 40, "unit_kg": 2},
+        "spoilage": {"fresh_h": 1, "value_at_6h": 0.4, "rotten_h": 12, "coolbox_multiplier": 2},
+        "catch_table": [
+          {"id": "sardine",  "name_ar": "سردين",        "weight": 44, "price": 60},
+          {"id": "bream",    "name_ar": "دنيس",          "weight": 30, "price": 150},
+          {"id": "sea_bass", "name_ar": "قاروص",         "weight": 15, "price": 280},
+          {"id": "mullet",   "name_ar": "سلطان إبراهيم", "weight": 8,  "price": 400},
+          {"id": "tuna",     "name_ar": "تونة",          "weight": 2,  "price": 1500},
+          {"id": "junk",     "name_ar": "خردة",          "weight": 1,  "price": 0}
+        ],
+        "pity": {"item": "tuna", "guaranteed_after": 150},
+        "ev_per_catch": 175.4,
+        "sale_value_per_hour": 8770,
+        "costs_per_hour": 811,
+        "costs_note": "59 casts x (10 bait + 1500/400 rod wear)"
+      },
+      "farming": {
+        "name_ar": "الفلاحة", "licence": "farming", "tools": [], "min_cargo_kg": 200,
+        "where": "Tuscany plots -> Docklands produce depot", "dr_weight": 0.5,
+        "dr_weight_note": "Farming turns over a lot of money for a thin margin (seeds + rent). Its sales count at 50% toward the DR bands so the cap hits profit like the other side jobs.",
+        "plot_rent_per_cycle": 300,
+        "max_plots_per_player": 4,
+        "server_plots": 32,
+        "seed_market": "farm office (buy only)",
+        "crops": [
+          {"id": "wheat",      "name_ar": "قمح",   "seed_cost": 400,  "grow_min": 20, "yield_units": 10, "unit_price": 120, "unit_kg": 10, "spoilage": null},
+          {"id": "potato",     "name_ar": "بطاطا", "seed_cost": 700,  "grow_min": 30, "yield_units": 12, "unit_price": 170, "unit_kg": 10, "spoilage": {"fresh_h": 24, "value_at_96h": 0.5, "rotten_h": 168}},
+          {"id": "tomato",     "name_ar": "طماطم", "seed_cost": 900,  "grow_min": 35, "yield_units": 15, "unit_price": 160, "unit_kg": 8,  "spoilage": {"fresh_h": 4,  "value_at_24h": 0.5, "rotten_h": 48}},
+          {"id": "watermelon", "name_ar": "دلاع",  "seed_cost": 1200, "grow_min": 45, "yield_units": 10, "unit_price": 300, "unit_kg": 12, "spoilage": {"fresh_h": 8,  "value_at_48h": 0.5, "rotten_h": 96}}
+        ],
+        "net_per_plot_hour": {"wheat": 1500, "potato": 2080, "tomato": 2057, "watermelon": 2000},
+        "sale_value_per_hour": 13000,
+        "costs_per_hour": 6400,
+        "per_hour_note": "4 plots, mostly potato/tomato, 80% efficiency after hauling to the depot."
+      },
+      "mining": {
+        "name_ar": "المنجم", "licence": "mining", "tools": ["pickaxe"], "min_cargo_kg": 300,
+        "where": "Cornwall open pit -> Docklands ore depot", "dr_weight": 1.0,
+        "units_per_hour": 36,
+        "carry": {"on_foot_units": 1, "unit_kg": 25},
+        "spoilage": null,
+        "drop_table": [
+          {"id": "iron_ore",    "name_ar": "خام الحديد",  "weight": 70.0, "price": 150},
+          {"id": "copper_ore",  "name_ar": "خام النحاس",  "weight": 25.0, "price": 260},
+          {"id": "silver_ore",  "name_ar": "خام الفضة",   "weight": 4.5,  "price": 900},
+          {"id": "gold_nugget", "name_ar": "قطعة ذهب",    "weight": 0.5,  "price": 4000}
+        ],
+        "pity": {"item": "gold_nugget", "guaranteed_after": 400},
+        "ev_per_unit": 230.5,
+        "sale_value_per_hour": 8300,
+        "costs_per_hour": 360,
+        "costs_note": "36 units x 3000/300 pickaxe wear"
+      },
+      "logging": {
+        "name_ar": "قطع الأشجار", "licence": "logging", "tools": ["chainsaw"], "min_cargo_kg": 450,
+        "where": "Black Forest camp -> Docklands sawmill", "dr_weight": 1.0,
+        "logs_per_hour": 30,
+        "carry": {"on_foot_units": 0, "unit_kg": 80},
+        "spoilage": null,
+        "regrow_min": 30,
+        "drop_table": [
+          {"id": "pine_log",   "name_ar": "جذع صنوبر", "weight": 70, "price": 200},
+          {"id": "oak_log",    "name_ar": "جذع بلوط",  "weight": 25, "price": 350},
+          {"id": "walnut_log", "name_ar": "جذع جوز",   "weight": 5,  "price": 900}
+        ],
+        "pity": {"item": "walnut_log", "guaranteed_after": 60},
+        "ev_per_unit": 272.5,
+        "sale_value_per_hour": 8175,
+        "costs_per_hour": 900,
+        "costs_note": "30 logs x (6000/250 saw wear + 0.2 L x 30 fuel)"
+      }
+    }
+  },
+
+  "vehicles": {
+    "registration_fee_pct": 3,
+    "dealer_buyback_pct": 60,
+    "daily_road_tax_pct": 0.05,
+    "daily_road_tax_min": 10,
+    "garage_slots_without_home": 1,
+    "tiers": {
+      "T0": "entry (scooter)",
+      "T1": "budget / old",
+      "T2": "standard",
+      "T3": "utility and 4x4",
+      "T4": "performance",
+      "T5": "luxury and classic sports",
+      "T6": "supercar"
+    },
+    "list": {
+      "civ_scooter":    {"name": "Scooter 125 (civilian livery)", "source_tier": "PROPOSED", "tier": "T0", "price": 12000,   "licence": "scooter",    "fuel_l_per_100km": 2.5, "cargo_kg": 40,  "seats": 2, "for_sale": true,
+                         "note": "Not in vehicles.json yet. Proposal: reuse delivery_scooter.glb without the delivery box. Ask the vehicles agent."},
+      "civ_compact":    {"name": "Rimal Mini (city car)",          "source_tier": "civ_slow",   "tier": "T1", "price": 45000,   "licence": "car", "fuel_l_per_100km": 5.5,  "cargo_kg": 200, "seats": 4, "for_sale": true},
+      "civ_504_break":  {"name": "Nakhla Rihla (estate)",          "source_tier": "civ_slow",   "tier": "T1", "price": 60000,   "licence": "car", "fuel_l_per_100km": 8.0,  "cargo_kg": 450, "seats": 7, "for_sale": true},
+      "civ_404_pickup": {"name": "Nakhla Hamal (pick-up)",         "source_tier": "civ_slow",   "tier": "T1", "price": 70000,   "licence": "car", "fuel_l_per_100km": 9.0,  "cargo_kg": 700, "seats": 2, "for_sale": true},
+      "civ_bukhanka":   {"name": "Atlas Qafila (van)",             "source_tier": "civ_slow",   "tier": "T1", "price": 85000,   "licence": "car", "fuel_l_per_100km": 13.0, "cargo_kg": 700, "seats": 7, "for_sale": true},
+      "civ_hatchback":  {"name": "Badr Hatch 1.4",                 "source_tier": "civ_normal", "tier": "T2", "price": 120000,  "licence": "car", "fuel_l_per_100km": 6.0,  "cargo_kg": 300, "seats": 5, "for_sale": true},
+      "moto_cb750":     {"name": "Ghazal 750 Classic (motorbike)", "source_tier": "civ_normal", "tier": "T2", "price": 140000,  "licence": "motorcycle", "fuel_l_per_100km": 5.5, "cargo_kg": 20, "seats": 2, "for_sale": true},
+      "civ_sedan":      {"name": "Badr Saloon 1.6",                "source_tier": "civ_normal", "tier": "T2", "price": 145000,  "licence": "car", "fuel_l_per_100km": 7.0,  "cargo_kg": 350, "seats": 5, "for_sale": true},
+      "civ_wagon":      {"name": "Badr Break 1.6",                 "source_tier": "civ_normal", "tier": "T2", "price": 160000,  "licence": "car", "fuel_l_per_100km": 7.5,  "cargo_kg": 450, "seats": 5, "for_sale": true},
+      "civ_pickup":     {"name": "Saqr Double-Cab (pick-up)",      "source_tier": "civ_normal", "tier": "T3", "price": 230000,  "licence": "car", "fuel_l_per_100km": 10.0, "cargo_kg": 600, "seats": 5, "for_sale": true},
+      "civ_l200":       {"name": "Atlas Pick-up 4x4",              "source_tier": "civ_normal", "tier": "T3", "price": 260000,  "licence": "car", "fuel_l_per_100km": 10.5, "cargo_kg": 800, "seats": 5, "for_sale": true},
+      "civ_suv":        {"name": "Saqr 4x4 (SUV)",                 "source_tier": "civ_normal", "tier": "T3", "price": 320000,  "licence": "car", "fuel_l_per_100km": 10.0, "cargo_kg": 400, "seats": 5, "for_sale": true},
+      "civ_offroad":    {"name": "Jabal 4x4 (off-roader)",         "source_tier": "civ_normal", "tier": "T3", "price": 380000,  "licence": "car", "fuel_l_per_100km": 12.0, "cargo_kg": 450, "seats": 5, "for_sale": true},
+      "civ_punto":      {"name": "Hilal GT (hot hatch)",           "source_tier": "civ_normal", "tier": "T4", "price": 240000,  "licence": "car", "fuel_l_per_100km": 7.5,  "cargo_kg": 250, "seats": 5, "for_sale": true},
+      "moto_nr750":     {"name": "Barq 750R (sport bike)",         "source_tier": "civ_fast",   "tier": "T4", "price": 420000,  "licence": "motorcycle", "fuel_l_per_100km": 6.5, "cargo_kg": 20, "seats": 2, "for_sale": true},
+      "civ_coupe":      {"name": "Najm Coupe 2.0",                 "source_tier": "civ_fast",   "tier": "T4", "price": 480000,  "licence": "car", "fuel_l_per_100km": 9.0,  "cargo_kg": 150, "seats": 4, "for_sale": true},
+      "moto_z1000":     {"name": "Assifa 1000 (naked bike)",       "source_tier": "civ_fast",   "tier": "T4", "price": 520000,  "licence": "motorcycle", "fuel_l_per_100km": 6.5, "cargo_kg": 20, "seats": 2, "for_sale": true},
+      "civ_evoque":     {"name": "Majd Coupe-SUV (luxury)",        "source_tier": "civ_normal", "tier": "T5", "price": 650000,  "licence": "car", "fuel_l_per_100km": 9.5,  "cargo_kg": 300, "seats": 5, "for_sale": true},
+      "civ_r34":        {"name": "Raad GT (AWD coupe)",            "source_tier": "civ_fast",   "tier": "T5", "price": 1100000, "licence": "car", "fuel_l_per_100km": 12.5, "cargo_kg": 150, "seats": 4, "for_sale": true},
+      "civ_930":        {"name": "Qamar Turbo (classic sports)",   "source_tier": "civ_fast",   "tier": "T5", "price": 1400000, "licence": "car", "fuel_l_per_100km": 13.0, "cargo_kg": 100, "seats": 4, "for_sale": true},
+      "civ_sport":      {"name": "Falak S (supercar)",             "source_tier": "civ_fast",   "tier": "T6", "price": 2500000, "licence": "car", "fuel_l_per_100km": 16.0, "cargo_kg": 50,  "seats": 2, "for_sale": true}
+    },
+    "service_not_for_sale": {
+      "_note": "Provided on duty by the employer/faction. Never sold to players.",
+      "ambulance": "hospital", "rescue_van": "civil_protection", "fire_truck": "civil_protection", "police": "police",
+      "army_truck": "army", "army_jeep": "army", "press_van": "media",
+      "taxi": "taxi_driver", "bus": "bus_driver", "garbage_truck": "garbage_collector", "garbage_truck_xl": "garbage_collector",
+      "delivery_scooter": "scooter_delivery", "courier_van": "courier", "cargo_truck": "trucker", "semi_tractor": "trucker", "semi_trailer": "trucker",
+      "tow_truck": "mechanic", "service_pickup": "mechanic", "utility_platform": "electrician"
+    }
+  },
+
+  "homes": {
+    "price_formula": "price = round1000(base[type] * district_mult * size_mult)",
+    "size_formula": "size_mult = clamp(floor_area / median_floor_area_of_same_type_in_buildings.json, 0.8, 1.3)",
+    "notary_pct": 3,
+    "notary_paid_by": "buyer",
+    "sell_back_pct": 70,
+    "sell_back_note": "70% of the price paid (notary not refunded). Player-to-player sales: later, online, notary 3% each side.",
+    "max_homes_per_player": 2,
+    "types": {
+      "flat":    {"name_ar": "شقة", "base": 120000,  "garage_slots": 2, "storage_kg": 500,  "upkeep_pct_per_day": 0.10, "world_count": 805, "max_per_player": 2},
+      "villa":   {"name_ar": "فيلا", "base": 500000,  "garage_slots": 4, "storage_kg": 1500, "upkeep_pct_per_day": 0.12, "world_count": 298, "max_per_player": 2},
+      "mansion": {"name_ar": "قصر", "base": 2000000, "garage_slots": 8, "storage_kg": 4000, "upkeep_pct_per_day": 0.15, "world_count": 60,  "max_per_player": 1}
+    },
+    "district_mult": {
+      "Docklands": 0.85,
+      "rural": 0.90,
+      "Montmartre": 0.95,
+      "Soho": 1.00,
+      "Brooklyn": 1.05,
+      "Midtown": 1.15,
+      "Marina": 1.25,
+      "Mayfair": 1.30,
+      "Chelsea": 1.35,
+      "Hyde Park": 1.40,
+      "Manhattan": 1.50
+    },
+    "district_mult_range": [0.85, 1.5],
+    "size_mult_range": [0.8, 1.3],
+    "price_range": {
+      "flat":    [82000, 234000],
+      "villa":   [340000, 975000],
+      "mansion": [1360000, 3900000]
+    },
+    "upkeep": {
+      "what": "electricity, water, property tax, insurance",
+      "min_per_day": 100,
+      "prepay_max_days": 30,
+      "charged": "per real calendar day from the prepaid balance",
+      "on_lapse": "home locked (no entry, no garage, no spawn). No loss of the home.",
+      "arrears_cap_days": 7,
+      "repossess_after_lapsed_days": 60,
+      "repossession_payout": "sell_back value minus arrears; paid to the bank account; vehicles inside moved to the public pound for free"
+    },
+    "mansion_scarcity": {
+      "world_count": 60,
+      "rule_online_proposal": "max 1 mansion per player; free mansions sold through a weekly sealed-bid auction with the formula price as the reserve; the premium above reserve is a sink",
+      "anti_hoarding": "lapse -> repossession after 60 days frees the mansion again",
+      "single_player": "no scarcity, normal purchase"
+    }
+  },
+
+  "running_costs": {
+    "fuel_price_per_l": 30,
+    "fuel_note": "Fuel is a small sink (about 1% of income). Realism, not balance.",
+    "repair_formula": "repair = max(min, damage_fraction * repair_coef * vehicle_list_price)",
+    "repair_coef": 0.12,
+    "repair_min": 200,
+    "hospital": {
+      "bills": {"minor": 300, "moderate": 1200, "severe": 3000, "wake_up_without_treatment": 1500},
+      "cap_abs": 5000,
+      "cap_pct_of_total_balance": 20,
+      "never_below_balance": 1000,
+      "note": "bill = min(bill, 5,000, 20% of cash+bank) and never takes the player below 1,000. Paid to the hospital (sink). The medic's task pay is a separate faucet."
+    },
+    "fines": {
+      "to": "government treasury (sink)",
+      "officer_reward": "fixed 150 task pay per documented stop, never a share of the fine",
+      "unpaid_after_h": 72,
+      "unpaid_multiplier": 2,
+      "unpaid_blocks": ["licence purchase", "vehicle registration", "home purchase"],
+      "table": {
+        "illegal_parking": 300,
+        "speeding_minor": 500,
+        "red_light": 800,
+        "speeding_major": 1500,
+        "trespass_army_base": 2000,
+        "unlicensed_fishing": 2000,
+        "dangerous_driving": 2500,
+        "driving_without_licence": 3000,
+        "unlicensed_logging": 4000,
+        "unlicensed_mining": 4000,
+        "hit_and_run": 5000,
+        "assault_rp": 5000,
+        "smuggling": 10000
+      },
+      "confiscation": "unlicensed fishing/logging/mining and smuggling also lose the goods"
+    },
+    "impound": {
+      "tow_fee": 1500,
+      "tow_fee_pct_of_list": 0.5,
+      "storage_per_day": 300,
+      "max_days": 14,
+      "after_max_days": "scrapped; owner receives 30% of list price minus dues"
+    }
+  },
+
+  "taxes": {
+    "notary_home_pct": 3,
+    "vehicle_registration_pct": 3,
+    "p2p_transfer_pct": 5,
+    "p2p_transfer_note": "online only: against alt-account funnelling and real-money trading",
+    "income_tax": "none (payslips stay clean)",
+    "bank_interest": "none (interest would be an uncontrolled faucet)",
+    "daily": "home upkeep and vehicle road tax (see homes.upkeep and vehicles.daily_road_tax_pct)"
+  },
+
+  "pay_to_win": {
+    "rule": "No real-money route to currency, vehicles, homes, ranks, licences, tools or side-job yield.",
+    "monetization": "Not decided here. Any cosmetic-only store is a creative-director decision."
+  },
+
+  "late_game_sinks": {
+    "flag": "The catalogue is FINITE. One player can own everything (2 homes, 13 garage slots) for about 15M. After that only daily upkeep/tax/repairs remain, which is far less than income. Before online launch at least one repeatable sink is needed.",
+    "proposed": {
+      "personal_plate": {"price_range": [25000, 500000], "repeatable": false},
+      "paint_and_wrap": {"price_range": [5000, 60000], "repeatable": true},
+      "furniture_packs": {"price_range": [20000, 400000], "per": "home", "repeatable": true},
+      "garage_extension": {"price": 150000, "slots": 2, "max_per_home": 2, "homes": ["villa", "mansion"]},
+      "mansion_auction_premium": {"repeatable": true, "online_only": true},
+      "city_projects": {"desc": "server-wide donation goals (new fountain, stadium lights) with a public donor board", "repeatable": true},
+      "business_ownership": {"desc": "later: shop/garage ownership with a weekly licence fee", "repeatable": true}
+    }
+  },
+
+  "sim": {
+    "days": 120,
+    "report_days": [30, 60, 90, 120],
+    "single_player": false,
+    "market_mult_online": 0.85,
+    "reserve_cash": 5000,
+    "behaviour": {
+      "personal_km_per_hour": 15,
+      "side_km_per_hour": 25,
+      "damage_per_100km": 0.02,
+      "fines_per_hour": 60,
+      "hospital_per_hour": 40
+    },
+    "appointment_extra_hours": [60, 150, 280, 450, 650, 900],
+    "appointment_note": "Extra duty hours after auto_max_order to be appointed to each next rank (stress-test profile only; real appointment depends on people and slots).",
+    "profiles": {
+      "casual": {
+        "label": "Casual 1 h/day (taxi)",
+        "hours_per_day": 1, "efficiency": 0.85, "appointed": false,
+        "activities": [{"type": "job", "id": "taxi_driver", "share": 1.0}],
+        "fallback": {"type": "job", "id": "factory_worker"},
+        "wishlist": ["licence:car", "licence:taxi_permit", "vehicle:civ_compact", "home:flat:Docklands:1.0",
+                     "vehicle:civ_sedan", "vehicle:civ_suv", "home:villa:Brooklyn:1.0", "vehicle:civ_evoque"],
+        "collect_after_wishlist": false
+      },
+      "hardcore": {
+        "label": "Hardcore 5 h/day (police + fishing)",
+        "hours_per_day": 5, "efficiency": 0.95, "appointed": false,
+        "activities": [{"type": "faction", "id": "police", "share": 0.6}, {"type": "side", "id": "fishing", "share": 0.4}],
+        "fallback": {"type": "job", "id": "factory_worker"},
+        "wishlist": ["licence:car", "licence:fishing", "tool:fishing_rod", "vehicle:civ_hatchback", "home:flat:Midtown:1.0",
+                     "vehicle:civ_suv", "home:villa:Chelsea:1.0", "vehicle:civ_coupe", "vehicle:civ_r34",
+                     "home:mansion:Brooklyn:1.0", "vehicle:civ_sport"],
+        "collect_after_wishlist": true
+      },
+      "hardcore_appointed": {
+        "label": "Stress test: 5 h/day, appointed up to chief",
+        "hours_per_day": 5, "efficiency": 0.95, "appointed": true,
+        "activities": [{"type": "faction", "id": "police", "share": 0.6}, {"type": "side", "id": "fishing", "share": 0.4}],
+        "fallback": {"type": "job", "id": "factory_worker"},
+        "wishlist": ["licence:car", "licence:fishing", "tool:fishing_rod", "vehicle:civ_hatchback", "home:flat:Midtown:1.0",
+                     "vehicle:civ_suv", "home:villa:Chelsea:1.0", "vehicle:civ_coupe", "vehicle:civ_r34",
+                     "home:mansion:Manhattan:1.3", "vehicle:civ_sport"],
+        "collect_after_wishlist": true
+      }
+    }
+  }
+}

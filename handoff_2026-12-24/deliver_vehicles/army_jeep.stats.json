@@ -1,0 +1,119 @@
+{
+ "id": "army_jeep",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    0.715,
+    0.374,
+    1.301
+   ],
+   "radius": 0.374
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.695,
+    0.374,
+    -1.164
+   ],
+   "radius": 0.374
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.765,
+    0.374,
+    1.301
+   ],
+   "radius": 0.374
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.698,
+    0.374,
+    -1.164
+   ],
+   "radius": 0.374
+  }
+ },
+ "tris_source": 10618,
+ "tris": {
+  "Body": 7668,
+  "Wheel_FL": 720,
+  "Wheel_FR": 690,
+  "Wheel_RL": 770,
+  "Wheel_RR": 770
+ },
+ "tris_total": 10618,
+ "dims_m": {
+  "width_x": 2.027,
+  "length": 4.025,
+  "height": 1.965
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.426,
+   0.65,
+   0.251
+  ],
+  "DoorHinge_FL": [
+   1.013,
+   0.95,
+   0.801
+  ]
+ },
+ "erased": [
+  {
+   "how": "tex_paint",
+   "img": "Image_2",
+   "rects": 1
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_0",
+   "rects": 1
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_1",
+   "rects": 3
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_3",
+   "rects": 2
+  },
+  {
+   "how": "tex_paint",
+   "img": "Image_4",
+   "rects": 1
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "material"
+ ],
+ "surfaces": 5,
+ "file": "/home/claude/agents/vehicles/out/army_jeep.glb",
+ "file_mb": 6.42
+}

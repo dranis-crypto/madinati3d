@@ -1,0 +1,142 @@
+{
+ "id": "taxi",
+ "warnings": [],
+ "wheels": {
+  "Wheel_RL": {
+   "pos_godot": [
+    0.75,
+    0.313,
+    -1.257
+   ],
+   "radius": 0.313
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.75,
+    0.313,
+    1.378
+   ],
+   "radius": 0.313
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.75,
+    0.313,
+    -1.257
+   ],
+   "radius": 0.313
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.75,
+    0.313,
+    1.378
+   ],
+   "radius": 0.313
+  }
+ },
+ "tris_source": 23688,
+ "tris": {
+  "Body": 14012,
+  "Wheel_FL": 2419,
+  "Wheel_FR": 2419,
+  "Wheel_RL": 2419,
+  "Wheel_RR": 2419,
+  "Livery": 780
+ },
+ "tris_total": 24468,
+ "dims_m": {
+  "width_x": 2.017,
+  "length": 4.41,
+  "height": 1.45
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.423,
+   0.5,
+   0.328
+  ],
+  "DoorHinge_FL": [
+   1.008,
+   0.8,
+   0.878
+  ]
+ },
+ "erased": [
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.082
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   256,
+   256
+  ],
+  "Image_1": [
+   256,
+   256
+  ],
+  "Image_10": [
+   512,
+   256
+  ],
+  "Image_11": [
+   512,
+   256
+  ],
+  "Image_12": [
+   512,
+   256
+  ],
+  "Image_2": [
+   512,
+   512
+  ],
+  "Image_3": [
+   512,
+   512
+  ],
+  "Image_4": [
+   256,
+   64
+  ],
+  "Image_5": [
+   256,
+   64
+  ],
+  "Image_6": [
+   512,
+   256
+  ],
+  "Image_7": [
+   512,
+   256
+  ],
+  "Image_8": [
+   512,
+   256
+  ],
+  "Image_9": [
+   64,
+   64
+  ],
+  "taxi_livery.png": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "1994_405_Body",
+  "1994_405_General",
+  "1994_405_Light",
+  "1994_405_Metal",
+  "1994_405_Plastic",
+  "1994_405_Wheel",
+  "taxi_livery"
+ ],
+ "surfaces": 14,
+ "file": "/home/claude/agents/vehicles/out/taxi.glb",
+ "file_mb": 2.0
+}

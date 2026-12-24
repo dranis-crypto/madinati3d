@@ -1,0 +1,122 @@
+{
+ "id": "civ_l200",
+ "warnings": [],
+ "wheels": {
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.756,
+    0.378,
+    -1.252
+   ],
+   "radius": 0.376
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.756,
+    0.375,
+    -1.252
+   ],
+   "radius": 0.376
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.756,
+    0.378,
+    1.775
+   ],
+   "radius": 0.376
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.756,
+    0.378,
+    1.775
+   ],
+   "radius": 0.376
+  }
+ },
+ "tris_source": 26076,
+ "tris": {
+  "Body": 18116,
+  "Glass": 552,
+  "Wheel_FL": 1403,
+  "Wheel_FR": 1403,
+  "Wheel_RL": 1345,
+  "Wheel_RR": 1345
+ },
+ "tris_total": 24164,
+ "dims_m": {
+  "width_x": 2.037,
+  "length": 5.18,
+  "height": 1.896
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.428,
+   0.65,
+   0.727
+  ],
+  "DoorHinge_FL": [
+   1.018,
+   0.95,
+   1.277
+  ]
+ },
+ "erased": [
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.097
+  },
+  {
+   "how": "box",
+   "obj": "Body",
+   "faces": 78
+  },
+  {
+   "how": "box",
+   "obj": "Body",
+   "faces": 600
+  },
+  {
+   "how": "faces",
+   "obj": "Body",
+   "faces": 10
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   16,
+   16
+  ],
+  "Image_1": [
+   512,
+   128
+  ]
+ },
+ "materials": [
+  "Body",
+  "Body_gris",
+  "Chrome",
+  "Dessous",
+  "Disk",
+  "Feux_chrome",
+  "Feux_rouge",
+  "Interieur",
+  "Jante",
+  "Mecanique",
+  "Metal_alu",
+  "Miroir",
+  "Partie_noir",
+  "Phare",
+  "Phare_orange",
+  "Phare_vitre",
+  "Plastique_noir",
+  "Pneu",
+  "Siege",
+  "Vitre"
+ ],
+ "surfaces": 38,
+ "file": "/home/claude/agents/vehicles/out/civ_l200.glb",
+ "file_mb": 1.22
+}

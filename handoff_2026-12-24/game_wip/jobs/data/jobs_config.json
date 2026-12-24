@@ -1,0 +1,331 @@
+{
+  "_doc": "Madinati3D jobs config. Designers tune here, no code change needed. Positions are Godot WORLD coordinates [x, y, z]. Entries marked calibrate in _notes must be checked once in game with --shot. Source: agents/jobs/DESIGN.md sections 3.2-3.6, agents/design/CITY_PLAN.md section 2.2.",
+  "version": 1,
+  "defaults": {
+    "pay_interval_s": 600.0,
+    "afk_limit_s": 180.0,
+    "afk_move_eps_m": 0.75,
+    "max_tick_s": 0.5,
+    "start_money": 5000,
+    "currency_ar": "دج"
+  },
+  "sites": {
+    "hospital": {
+      "name_ar": "المستشفى",
+      "job": "ems"
+    }
+  },
+  "jobs": {
+    "ems": {
+      "name_ar": "الإسعاف والأطباء",
+      "kind": "faction",
+      "exclusive": true,
+      "sites": [
+        "hospital"
+      ],
+      "licence": {
+        "fee": 0,
+        "label_ar": "مكتب الاستقبال",
+        "pos": [
+          22.0,
+          8.45,
+          -149.7
+        ],
+        "r": 2.5
+      },
+      "duty_point": {
+        "label_ar": "غرفة الملابس - المناوبة",
+        "pos": [
+          44.0,
+          8.45,
+          -148.4
+        ],
+        "r": 2.5
+      },
+      "pay_interval_s": 600.0,
+      "ranks": [
+        {
+          "id": "trainee",
+          "name_ar": "مسعف متدرب",
+          "name_f_ar": "مسعفة متدربة",
+          "salary": 600,
+          "xp": 0,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.62,
+              0.82,
+              0.95
+            ],
+            "model": ""
+          },
+          "legacy_level": 0
+        },
+        {
+          "id": "paramedic",
+          "name_ar": "مسعف",
+          "name_f_ar": "مسعفة",
+          "salary": 800,
+          "xp": 100,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.1,
+              0.2,
+              0.45
+            ],
+            "model": ""
+          },
+          "legacy_level": 1
+        },
+        {
+          "id": "senior_paramedic",
+          "name_ar": "مسعف أول",
+          "name_f_ar": "مسعفة أولى",
+          "salary": 950,
+          "xp": 250,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.1,
+              0.2,
+              0.45
+            ],
+            "model": ""
+          }
+        },
+        {
+          "id": "nurse",
+          "name_ar": "ممرض",
+          "name_f_ar": "ممرضة",
+          "salary": 1100,
+          "xp": 450,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.45,
+              0.75,
+              0.62
+            ],
+            "model": ""
+          },
+          "legacy_level": 2
+        },
+        {
+          "id": "head_nurse",
+          "name_ar": "ممرض رئيسي",
+          "name_f_ar": "ممرضة رئيسية",
+          "salary": 1300,
+          "xp": 700,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.3,
+              0.6,
+              0.5
+            ],
+            "model": ""
+          }
+        },
+        {
+          "id": "resident",
+          "name_ar": "طبيب مقيم",
+          "name_f_ar": "طبيبة مقيمة",
+          "salary": 1500,
+          "xp": 1000,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.95,
+              0.95,
+              0.95
+            ],
+            "model": ""
+          }
+        },
+        {
+          "id": "doctor",
+          "name_ar": "طبيب عام",
+          "name_f_ar": "طبيبة عامة",
+          "salary": 1700,
+          "xp": 1400,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.95,
+              0.95,
+              0.95
+            ],
+            "model": ""
+          },
+          "legacy_level": 3
+        },
+        {
+          "id": "specialist",
+          "name_ar": "طبيب مختص",
+          "name_f_ar": "طبيبة مختصة",
+          "salary": 1950,
+          "xp": 1900,
+          "auto": true,
+          "uniform": {
+            "color": [
+              0.95,
+              0.95,
+              0.95
+            ],
+            "model": ""
+          }
+        },
+        {
+          "id": "head_of_department",
+          "name_ar": "رئيس مصلحة",
+          "name_f_ar": "رئيسة مصلحة",
+          "salary": 2200,
+          "xp": -1,
+          "auto": false,
+          "uniform": {
+            "color": [
+              0.97,
+              0.97,
+              0.97
+            ],
+            "model": ""
+          }
+        },
+        {
+          "id": "chief",
+          "name_ar": "رئيس الأطباء",
+          "name_f_ar": "رئيسة الأطباء",
+          "salary": 2600,
+          "xp": -1,
+          "auto": false,
+          "uniform": {
+            "color": [
+              0.97,
+              0.97,
+              0.97
+            ],
+            "model": ""
+          },
+          "legacy_level": 4
+        },
+        {
+          "id": "leader",
+          "name_ar": "مدير المستشفى",
+          "name_f_ar": "مديرة المستشفى",
+          "salary": 3200,
+          "xp": -1,
+          "auto": false,
+          "uniform": {
+            "color": [
+              0.12,
+              0.13,
+              0.16
+            ],
+            "model": ""
+          },
+          "legacy_level": 5
+        }
+      ],
+      "perms": {
+        "staff": "trainee",
+        "lift_1": "trainee",
+        "lift_-1": "trainee",
+        "door_staff": "trainee",
+        "door_treat": "trainee",
+        "garage": "paramedic",
+        "ambulance": "trainee",
+        "door_lab": "nurse",
+        "door_ward": "nurse",
+        "door_or": "doctor",
+        "door_admin": "doctor",
+        "door_chief": "chief",
+        "hire": "chief",
+        "promote": "chief",
+        "fire": "leader"
+      },
+      "duty_perms": [
+        "ambulance"
+      ],
+      "vehicles": {
+        "ambulance": {
+          "name_ar": "سيارة الإسعاف",
+          "min_rank": "trainee",
+          "duty": true
+        }
+      },
+      "access": {
+        "lift": {
+          "-1": "lift_-1",
+          "0": "",
+          "1": "lift_1"
+        },
+        "door_zone": {
+          "0": "public",
+          "1": "treat",
+          "2": "treat",
+          "3": "treat",
+          "4": "treat",
+          "5": "lab",
+          "6": "lab",
+          "7": "or",
+          "8": "or",
+          "9": "chief",
+          "10": "admin",
+          "11": "admin",
+          "12": "admin",
+          "13": "admin",
+          "14": "staff",
+          "15": "staff",
+          "16": "staff",
+          "17": "staff",
+          "18": "ward",
+          "19": "ward",
+          "20": "ward",
+          "21": "staff",
+          "22": "staff"
+        },
+        "zone_perm": {
+          "public": "",
+          "staff": "door_staff",
+          "treat": "door_treat",
+          "lab": "door_lab",
+          "ward": "door_ward",
+          "or": "door_or",
+          "admin": "door_admin",
+          "chief": "door_chief"
+        },
+        "unknown_door": "staff",
+        "garage_on_foot": "staff",
+        "garage_in_vehicle": "garage",
+        "garage_vehicle_perm": {
+          "ambulance": "ambulance"
+        }
+      },
+      "faction_id": "hospital",
+      "owner_overrides": {
+        "_why": "Owner decision 2026-12-23: trainees (first hospital rank) may drive the ambulance. Applied AFTER the factions.json merge (factions.json still says paramedic), so re-copying agents/world/factions.json does not undo it. Remove this block to go back to factions.json.",
+        "perms": {
+          "ambulance": "trainee"
+        },
+        "vehicles": {
+          "ambulance": {
+            "min_rank": "trainee"
+          }
+        }
+      }
+    }
+  },
+  "_notes": {
+    "calibrate": "ems.licence.pos = hospital-local (-6,0,0.3) reception desk; ems.duty_point.pos = hospital-local (16,0,1.6) lockers. Both converted with HOSP_POS (28, 8.45, -150).",
+    "perm_rule": "Granted when the player holds the job licence and rank >= the referenced rank. Perms in duty_perms also need on_duty. Access perms (doors, lift, garage) only need the licence.",
+    "rank_xp": "xp = total XP needed to reach the rank; -1 = appointed only (never automatic).",
+    "rank_refs": "perms and vehicles.min_rank name a rank id. Ids survive a change in the number or order of ranks. Saves store the rank id too.",
+    "garage_vehicle_perm": "access.garage_vehicle_perm: in that job vehicle the barrier / roll door need this perm instead of garage_in_vehicle (private cars still need garage = paramedic)."
+  },
+  "placeholders": {
+    "ranks": "Rank ids, titles, order, appointed and perms come from data/factions.json (copy of /home/claude/agents/world/factions.json, final). The list here is the fallback copy; JobSystem.merge_external() overrides it at load.",
+    "salary": "PLACEHOLDER: DZD per pay_interval_s of active duty, by rank id, until /home/claude/agents/economy/economy.json exists.",
+    "xp": "PLACEHOLDER thresholds by rank id (factions.json has hints only). xp -1 = appointed (head_of_department, chief, leader)."
+  }
+}

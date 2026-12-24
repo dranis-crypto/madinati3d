@@ -1,0 +1,98 @@
+{
+  "_doc": "Fisher (صياد) side job: rod + bait from the pier office, cast into the river-mouth water, bite/strike/reel mini-game, cooler with freshness, sell at the fish depot (own depot, owner decision 2026-12-23). Fish stock per 20 m cell depletes and regenerates. No duty, no salary. Module: fishing_job.gd. Spec: systems/JOBS_SPEC.md section 11.",
+  "version": 1,
+  "job": "fisher",
+  "module": "fishing_job.gd",
+  "depends_on": ["jobs_common.json", "inventory.gd (new shared)", "existing Docklands water"],
+  "job_def": {
+    "name_ar": "صياد",
+    "kind": "side",
+    "exclusive": false,
+    "duty": "none",
+    "sites": ["fishing_pier"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.fisher",
+      "label_ar": "رصيف الصيد - دوكلاندز",
+      "pos": [1255.0, 0.0, 1150.0],
+      "r": 3.0,
+      "requirements": []
+    },
+    "ranks": [
+      {"id": "novice", "name_ar": "صياد مبتدئ", "name_f_ar": "صيادة مبتدئة", "xp": 0, "auto": true, "unlocks_ar": ["قصبة بسيطة", "مبرد صغير (20 سمكة)", "الصيد من الرصيف"]},
+      {"id": "angler", "name_ar": "صياد", "name_f_ar": "صيادة", "xp": 80, "auto": true, "unlocks_ar": ["الصيد من الشاطئ كله", "طعم جيد"]},
+      {"id": "skilled_angler", "name_ar": "صياد ماهر", "name_f_ar": "صيادة ماهرة", "xp": 225, "auto": true, "unlocks_ar": ["قصبة محترفة (منطقة خضراء أوسع، رمي أبعد)", "مبرد كبير (40)"]},
+      {"id": "expert_angler", "name_ar": "صياد خبير", "name_f_ar": "صيادة خبيرة", "xp": 415, "auto": true, "unlocks_ar": ["فرص أكبر للأسماك النادرة", "الثلج في المبرد (طزاجة ×2)"]},
+      {"id": "sea_fisher", "name_ar": "بحّار صياد", "name_f_ar": "بحّارة صيادة", "xp": 640, "auto": true, "unlocks_ar": ["قارب صيد صغير (مقترح، عند إضافة القوارب)", "حد يومي أعلى +25%"]}
+    ],
+    "perms": {"basic_rod": "novice", "small_cooler": "novice", "shore_spots": "angler", "good_bait": "angler", "pro_rod": "skilled_angler", "big_cooler": "skilled_angler", "rare_bonus": "expert_angler", "ice": "expert_angler", "boat": "sea_fisher"},
+    "duty_perms": [],
+    "vehicles": {
+      "fishing_boat": {"name_ar": "قارب صيد صغير", "min_rank": "sea_fisher", "duty": false, "status": "proposed", "deposit_key": "fees.deposit.fishing_boat"}
+    }
+  },
+  "activity": {
+    "depot": {"id": "fish_depot", "label_ar": "مستودع السمك", "pos": [900.1, 0.0, 767.0], "r": 12.0, "buys": ["sardine", "bogue", "mackerel", "squid", "sea_bream", "sea_bass"], "building_default": "design/buildings.json b00970 (fish market)", "owner_question": "Q6: keep the fish market building or add a dedicated depot near the pier"},
+    "shop": {"label_ar": "متجر الصيد في الرصيف", "pos": [1252.0, 0.0, 1148.0], "r": 3.0, "sells": ["basic_rod", "pro_rod", "small_cooler", "big_cooler", "bait_basic", "bait_good", "ice"]},
+    "water": {
+      "zone": "design/zones.json z_fishing",
+      "pier_spots": [[1250.0, 0.0, 1156.0], [1255.0, 0.0, 1158.0], [1260.0, 0.0, 1156.0]],
+      "shore_rule": "angler+: any point within 3 m of the z_fishing polygon edge that is on land (ray test)",
+      "cell_m": 20.0,
+      "stock_max": 12,
+      "regen_s_per_fish": 120.0,
+      "bite_wait_formula": "wait = rand(bite_wait_s) * (1 + 2 * (1 - stock / stock_max)); stock 0 = no bite ('لا يوجد سمك هنا، جرّب مكاناً آخر' after 40 s)"
+    },
+    "tools": [
+      {"id": "basic_rod", "name_ar": "قصبة بسيطة", "min_rank": "novice", "price_key": "prices.tools.basic_rod", "cast_max_m": 18.0, "green_frac": 0.30},
+      {"id": "pro_rod", "name_ar": "قصبة محترفة", "min_rank": "skilled_angler", "price_key": "prices.tools.pro_rod", "cast_max_m": 30.0, "green_frac": 0.40},
+      {"id": "small_cooler", "name_ar": "مبرد صغير", "min_rank": "novice", "price_key": "prices.tools.small_cooler", "capacity": 20},
+      {"id": "big_cooler", "name_ar": "مبرد كبير", "min_rank": "skilled_angler", "price_key": "prices.tools.big_cooler", "capacity": 40},
+      {"id": "bait_basic", "name_ar": "طعم عادي", "min_rank": "novice", "price_key": "prices.tools.bait_basic", "consumable": true, "rare_mult": 1.0},
+      {"id": "bait_good", "name_ar": "طعم جيد", "min_rank": "angler", "price_key": "prices.tools.bait_good", "consumable": true, "rare_mult": 1.5},
+      {"id": "ice", "name_ar": "ثلج للمبرد", "min_rank": "expert_angler", "price_key": "prices.tools.ice", "consumable": true, "fresh_s_mult": 2.0}
+    ],
+    "minigame": {
+      "cast": "hold the button: distance grows to cast_max_m in 1.2 s; release casts. Bobber must land in water (ray), else retry free.",
+      "bite_wait_s": [12.0, 30.0],
+      "strike_window_s": 0.9,
+      "reel": {
+        "doc": "Hold to reel: tension rises, release: it falls. Keep the needle in the green zone; progress fills while green. Fish pulls add random spikes by species strength.",
+        "reel_s_formula": "reel_s = 3 + 4 * strength",
+        "break_if_over_s": 0.6,
+        "escape_if_slack_s": 2.0
+      },
+      "bait_used": "one bait per strike attempt (consumed on bite, not on cast)"
+    },
+    "species": [
+      {"id": "sardine", "name_ar": "سردين", "weight": 40, "strength": 0.1, "rare": false},
+      {"id": "bogue", "name_ar": "بوقة", "weight": 25, "strength": 0.2, "rare": false},
+      {"id": "mackerel", "name_ar": "ماكرو", "weight": 18, "strength": 0.35, "rare": false},
+      {"id": "squid", "name_ar": "كلامار", "weight": 8, "strength": 0.3, "rare": false},
+      {"id": "sea_bream", "name_ar": "دوراد", "weight": 6, "strength": 0.6, "rare": true},
+      {"id": "sea_bass", "name_ar": "قاروص", "weight": 3, "strength": 0.8, "rare": true}
+    ],
+    "species_formula": "P(species) = w_s * (rare ? rare_mult(bait) * (expert ? 1.3 : 1) : 1) / sum(...)",
+    "size": {"rule": "size factor uniform 0.7..1.3; price multiplies by size factor (shown as weight in kg)", "range": [0.7, 1.3]},
+    "freshness": {"fresh_s": 900, "spoil_s": 3600, "fresh_min": 0.4},
+    "rate_limits": {"cast_per_min": 10, "sell_per_min": 6}
+  },
+  "economy_fallback": {
+    "prices": {
+      "fish": {"sardine": 25, "bogue": 35, "mackerel": 50, "squid": 80, "sea_bream": 180, "sea_bass": 250},
+      "tools": {"basic_rod": 600, "pro_rod": 3500, "small_cooler": 500, "big_cooler": 1500, "bait_basic": 5, "bait_good": 15, "ice": 80}
+    },
+    "activities": {"fisher": {"catch": {"xp": 1}, "rare_catch": {"xp": 5}, "sell_batch": {"xp": 2}}},
+    "caps": {"fisher": {"fish": {"soft": 120, "hard": 240, "market_ref": 700}}},
+    "fees": {"licence": {"fisher": 0}, "deposit": {"fishing_boat": 2000}}
+  },
+  "server_checks": [
+    "FSH-S1 cast from a pier spot (novice) or a valid shore point (angler+) using server position; bobber point inside z_fishing and within cast_max_m.",
+    "FSH-S2 the server rolls bite time, species and size at cast; the client only shows them. Strike accepted only inside the server window (+150 ms latency grace).",
+    "FSH-S3 reel success requires elapsed >= reel_s * 0.9 since strike (SC3).",
+    "FSH-S4 cell stock decremented on catch; cooler capacity enforced; fish uid carries t_minted for freshness.",
+    "FSH-S5 sell: anti_farm caps (+25% sea_fisher), freshness, size, travel plausibility."
+  ],
+  "_notes": {"calibrate": "Pier spots and shop near design/buildings.json s_fishing (1255, 1150)."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS."}
+}

@@ -1,0 +1,131 @@
+{
+  "_doc": "Scooter delivery rider (عامل التوصيل بالدراجة) main job, approved by the owner 2026-12-23. Delivery shifts: pick up meals and shop orders, ride a scooter, hand them over at the door while still hot; thermal bag, multi-order batches, grocery orders, VIP orders. Office + NPC at a NEW proposed delivery office (kitchen + counter). Module: delivery_job.gd (reuses courier drop + jobs_common freshness). Spec: systems/JOBS_SPEC.md section 15.",
+  "version": 1,
+  "job": "delivery_rider",
+  "module": "delivery_job.gd",
+  "depends_on": ["jobs_common.json (freshness F7)", "courier.json drop rules", "door points for homes", "scooter model"],
+  "job_def": {
+    "name_ar": "عامل التوصيل",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["delivery_office"],
+    "licence": {"fee": 0, "fee_key": "fees.licence.delivery_rider", "label_ar": "مكتب التوصيل السريع", "pos": [130.0, 0.0, 640.0], "pos_status": "proposed", "r": 3.0, "via_npc": true,
+      "requirements": [{"id": "driving_licence_a", "text_ar": "رخصة سياقة الدراجة النارية", "enforced": false}]},
+    "duty_point": {"label_ar": "مكتب التوصيل - المناوبة", "pos": [130.0, 0.0, 640.0], "r": 3.0, "duty_here": true, "via_npc": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "عامل توصيل متربص", "name_f_ar": "عاملة توصيل متربصة", "salary": 300, "xp": 0, "auto": true, "unlocks_ar": ["سكوتر 50cc", "طلبية واحدة في المرة (حتى 1 كم)"], "uniform": {"model": ""}},
+      {"id": "rider", "name_ar": "عامل توصيل", "name_f_ar": "عاملة توصيل", "salary": 330, "xp": 60, "auto": true, "unlocks_ar": ["طلبيتان في المرة", "حتى 2 كم"], "uniform": {"model": ""}},
+      {"id": "thermal_rider", "name_ar": "موزع بحقيبة حرارية", "name_f_ar": "موزعة بحقيبة حرارية", "salary": 360, "xp": 180, "auto": true, "unlocks_ar": ["حقيبة حرارية (الأكل يبقى ساخناً ×1.5)", "صندوق خلفي: 3 طلبيات"], "uniform": {"model": ""}},
+      {"id": "batch_rider", "name_ar": "موزع الطلبيات المتعددة", "name_f_ar": "موزعة الطلبيات المتعددة", "salary": 400, "xp": 350, "auto": true, "req_stats": {"orders": 50}, "unlocks_ar": ["دفعات من 3 طلبيات من مطاعم مختلفة", "مكافأة الدفعة"], "uniform": {"model": ""}},
+      {"id": "grocery_rider", "name_ar": "موزع طلبيات المتاجر", "name_f_ar": "موزعة طلبيات المتاجر", "salary": 440, "xp": 550, "auto": true, "unlocks_ar": ["طلبيات المتاجر (أثقل، بلا حرارة، أجر أعلى)"], "uniform": {"model": ""}},
+      {"id": "moto_rider", "name_ar": "موزع بالدراجة النارية", "name_f_ar": "موزعة بالدراجة النارية", "salary": 480, "xp": 790, "auto": true, "req_stats": {"orders": 150}, "unlocks_ar": ["دراجة نارية 125cc (أسرع)", "4 طلبيات، كل المدينة"], "uniform": {"model": ""}},
+      {"id": "vip_rider", "name_ar": "موزع الطلبيات المميزة", "name_f_ar": "موزعة الطلبيات المميزة", "salary": 520, "xp": 1055, "auto": true, "req_stats": {"avg_temp_x100": 85}, "unlocks_ar": ["طلبيات مميزة (الفيلات والقصور) بمهلة قصيرة وبقشيش كبير"], "uniform": {"model": ""}},
+      {"id": "trainer", "name_ar": "مدرّب الموزعين", "name_f_ar": "مدرّبة الموزعين", "salary": 570, "xp": 1350, "auto": true, "unlocks_ar": ["مرافقة متربص (مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "dispatcher", "name_ar": "مسؤول التوزيع", "name_f_ar": "مسؤولة التوزيع", "salary": 620, "xp": 1670, "auto": true, "unlocks_ar": ["طلبيات اللاعبين عبر الهاتف (لعب جماعي)"], "uniform": {"model": ""}},
+      {"id": "delivery_manager", "name_ar": "مدير مكتب التوصيل", "name_f_ar": "مديرة مكتب التوصيل", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true, "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {"scooter_50": "trainee", "two_orders": "rider", "thermal_bag": "thermal_rider", "top_box": "thermal_rider", "batches": "batch_rider", "grocery": "grocery_rider", "moto_125": "moto_rider", "vip": "vip_rider", "mentor": "trainer", "player_orders": "dispatcher", "hire": "delivery_manager", "fire": "delivery_manager"},
+    "duty_perms": ["scooter_50", "moto_125", "batches", "grocery", "vip", "player_orders"],
+    "vehicles": {
+      "scooter_50": {"name_ar": "سكوتر التوصيل", "min_rank": "trainee", "duty": true, "capacity_orders": 2, "v_cap_mps": 14},
+      "moto_125": {"name_ar": "دراجة نارية 125cc", "min_rank": "moto_rider", "duty": true, "capacity_orders": 4, "v_cap_mps": 22}
+    },
+    "uniform_direction": "orange jacket and helmet with a generic delivery logo (no real brand), cube bag on the back"
+  },
+  "npc": {
+    "id": "npc_delivery_dispatcher",
+    "name_ar": "أمين",
+    "role_ar": "مسؤول الطلبيات",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مكتب التوصيل السريع", "map_icon": "delivery (new icon: scooter + bag)", "building": "proposed: a ground-floor shop unit in Mayfair/Midtown chosen by level-designer"},
+    "pos": [132.0, 0.0, 644.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "أهلاً! نحتاجو موزعين بالسكوتر. عندك رخصة الدراجة؟",
+      "licence_given": "مرحبا بيك! الأكل لازم يوصل سخون، ما تتعطلش في الطريق.",
+      "greet_off_duty": "خذ الخوذة والحقيبة وابدأ المناوبة.",
+      "greet_on_duty": "المطبخ خدام! اختار الوردية.",
+      "mission_accept": "الطلبيات توصلك في الهاتف. الأولى راهي جاهزة في الكونتوار.",
+      "radio_order": "طلبية جديدة: %s · %s",
+      "mission_none": "ما كاش طلبيات دروك، الناس مازال ما جاعتش!",
+      "busy": "وصّل اللي عندك قبل.",
+      "report_ok": "الزبائن راضين، الأكل وصل سخون. هذي مكافأة الوردية.",
+      "report_late": "بزاف من الطلبيات وصلت باردة. المكافأة ناقصة.",
+      "report_fail": "طلبيات ضاعت، ما كاش مكافأة.",
+      "refuse_rank": "هذي الوردية تحتاج رتبة أعلى.",
+      "promotion": "راك سريع ومنظّم، راك %s دروك."
+    },
+    "missions": [
+      {"id": "shift_short", "title_ar": "وردية قصيرة", "desc_ar": "4 طلبيات قريبة · طلبية في المرة", "min_rank": "trainee", "orders": 4, "pool": ["meal"]},
+      {"id": "shift_normal", "title_ar": "وردية عادية", "desc_ar": "8 طلبيات · حتى طلبيتين معاً", "min_rank": "rider", "orders": 8, "pool": ["meal"]},
+      {"id": "shift_batches", "title_ar": "وردية الدفعات", "desc_ar": "دفعات من 3 طلبيات من مطاعم مختلفة", "min_rank": "batch_rider", "orders": 9, "pool": ["meal"], "batch": 3},
+      {"id": "shift_grocery", "title_ar": "طلبيات المتاجر", "desc_ar": "6 طلبيات من المتاجر إلى البيوت", "min_rank": "grocery_rider", "orders": 6, "pool": ["grocery"]},
+      {"id": "shift_city", "title_ar": "وردية المدينة كاملة", "desc_ar": "10 طلبيات بالدراجة النارية", "min_rank": "moto_rider", "orders": 10, "pool": ["meal", "grocery"]},
+      {"id": "shift_vip", "title_ar": "الطلبيات المميزة", "desc_ar": "5 طلبيات للفيلات والقصور · مهلة قصيرة وبقشيش كبير", "min_rank": "vip_rider", "orders": 5, "pool": ["vip"]}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each order pays at hand-over. The shift bonus needs the scooter parked back at the office and a report at the NPC within report_window_s after the last order. During a shift, new orders arrive by phone from the NPC (no need to walk back between orders).", "report_window_s": 600.0}
+  },
+  "activity": {
+    "vehicle_point": {"label_ar": "موقف السكوترات", "pos": [138.0, 0.0, 650.0], "r": 4.0},
+    "vehicle_spawn": {"pos": [142.0, 0.0, 652.0], "ry": 0.0},
+    "pickups": [
+      {"id": "kitchen", "label_ar": "مطبخ المكتب", "pos": [128.0, 0.0, 638.0], "r": 2.5, "kinds": ["meal"], "weight": 4},
+      {"id": "shop_ghent", "label_ar": "متجر غنت", "pos": [88.8, 0.0, 669.9], "r": 2.5, "kinds": ["grocery"], "weight": 2},
+      {"id": "shop_porto", "label_ar": "متجر بورتو", "pos": [-58.1, 0.0, 493.0], "r": 2.5, "kinds": ["grocery", "meal"], "weight": 2},
+      {"id": "shop_bilbao", "label_ar": "متجر بلباو", "pos": [-9.9, 0.0, 926.4], "r": 2.5, "kinds": ["grocery", "meal"], "weight": 2},
+      {"id": "shop_kyoto", "label_ar": "متجر كيوتو", "pos": [213.0, 0.0, 3.0], "r": 2.5, "kinds": ["grocery", "meal"], "weight": 1}
+    ],
+    "pickups_note": "Partner shops act as restaurants until restaurant POIs exist; their counter point must be calibrated.",
+    "orders": {
+      "kinds": [
+        {"id": "meal", "name_ar": "وجبة ساخنة", "hot": true},
+        {"id": "grocery", "name_ar": "طلبية متجر", "hot": false, "carry_slots": 2},
+        {"id": "vip", "name_ar": "طلبية مميزة", "hot": true, "dest_types": ["villa", "mansion"], "limit_mult": 0.75}
+      ],
+      "max_dist_m_by_rank": {"trainee": 1000, "rider": 2000, "moto_rider": -1},
+      "destination_pool": "design/buildings.json homes (door points) + shops; no repeat door within one shift",
+      "next_order_delay_s": [10.0, 30.0],
+      "offer_timeout_s": 25.0,
+      "pickup_hold_s": 2.0,
+      "time_limit_formula": "t_limit = (90 + route_m / 10.0) * limit_mult",
+      "route_m_formula": "route_m = dist2d(pickup, door) * 1.3"
+    },
+    "drop": {"vehicle_stop_radius_m": 30.0, "door_radius_m": 2.5, "hold_s": 1.5, "on_foot_only": true},
+    "temperature": {
+      "doc": "Hot food uses jobs_common freshness F7 as temperature.",
+      "fresh_s": 300, "spoil_s": 900, "fresh_min": 0.5, "thermal_bag_fresh_mult": 1.5,
+      "crash_rule": "a collision above impulse 2500 on the scooter: -0.1 temperature on every hot order (spilled) and the rider may fall (2 s)"
+    },
+    "pay": {
+      "order_formula": "pay = round((pay_kind + per_km * route_m / 1000) * rank_mult(r) * temp_mult * time_mult)",
+      "temp_mult": "F7 value for hot orders, 1 for grocery",
+      "tip_formula": "tip = temp >= 0.9 and on time ? round(pay_kind * tip_max(kind)) : 0",
+      "batch_bonus_formula": "batch of 3 delivered within the batch window = +batch_bonus",
+      "shift_bonus_formula": "bonus = round(shift_bonus * delivered / orders * mean(temp_mult))"
+    },
+    "rate_limits": {"accept_shift_per_min": 2, "pickup_per_min": 6, "drop_per_min": 8}
+  },
+  "economy_fallback": {
+    "salaries": {"delivery_rider": {"trainee": 300, "rider": 330, "thermal_rider": 360, "batch_rider": 400, "grocery_rider": 440, "moto_rider": 480, "vip_rider": 520, "trainer": 570, "dispatcher": 620, "delivery_manager": 700}},
+    "activities": {"delivery_rider": {
+      "meal": {"pay": 120, "per_km": 80, "xp": 6, "tip_max": 0.25},
+      "grocery": {"pay": 160, "per_km": 80, "xp": 7, "tip_max": 0.15},
+      "vip": {"pay": 220, "per_km": 100, "xp": 10, "tip_max": 0.5},
+      "batch_bonus": {"pay": 150, "xp": 5},
+      "shift_bonus": {"pay": 250, "xp": 10}
+    }},
+    "fees": {"licence": {"delivery_rider": 0}}
+  },
+  "server_checks": [
+    "DEL-S1 shift accepted through the NPC only; orders are generated by the server and pushed during the shift.",
+    "DEL-S2 pickup on foot at the right counter (hold, SC3); capacity per vehicle and carry slots enforced.",
+    "DEL-S3 drop at the right door on foot, vehicle parked near; min time = route_m / v_cap_mps (SC8).",
+    "DEL-S4 temperature computed from server t_pickup and server-detected crashes.",
+    "DEL-S5 shift bonus once, at the NPC, within report_window_s."
+  ],
+  "_notes": {"new_site": "Delivery office (130, 640) is a placeholder next to the Mayfair shops; needs a map icon (scooter + bag) in الوظائف الرئيسية.", "calibrate": "All points."},
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions proposed/calibrate."}
+}

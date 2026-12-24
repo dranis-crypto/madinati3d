@@ -1,0 +1,86 @@
+== casual (Casual 1 h/day (taxi))
+  day  30: cash        5,594  net worth      103,994  income/h   7,838  recurring/day      163  ranks [taxi_driver:5]
+  day  60: cash      136,383  net worth      321,783  income/h  11,473  recurring/day      381  ranks [taxi_driver:8]
+  day  90: cash      172,205  net worth      549,605  income/h  13,259  recurring/day      617  ranks [taxi_driver:9]
+  day 120: cash       10,715  net worth      755,615  income/h  13,259  recurring/day      617  ranks [taxi_driver:9]
+  totals: earned 1,239,134  recurring sinks 46,310  purchases 1,187,110  resale back 0
+  sink ratio (recurring + purchases - resale) / earned = 100%
+  catalogue exhausted on day: not within run
+  milestones:
+    day   2  licence:car
+    day   5  licence:taxi_permit
+    day  15  vehicle:civ_compact
+    day  30  home:flat:Docklands:1.0
+    day  48  vehicle:civ_sedan
+    day  77  vehicle:civ_suv
+    day 120  home:villa:Brooklyn:1.0
+
+== hardcore (Hardcore 5 h/day (police + fishing))
+  day  30: cash      695,814  net worth    1,056,414  income/h  10,471  recurring/day    3,414  ranks [police:6 fishing]
+  day  60: cash      939,926  net worth    2,061,026  income/h  10,471  recurring/day    4,800  ranks [police:6 fishing]
+  day  90: cash    1,181,954  net worth    2,963,054  income/h  10,471  recurring/day    6,863  ranks [police:6 fishing]
+  day 120: cash      450,146  net worth    3,604,646  income/h  10,471  recurring/day    9,875  ranks [police:6 fishing]
+  totals: earned 6,092,892  recurring sinks 653,856  purchases 5,090,490  resale back 96,600
+  sink ratio (recurring + purchases - resale) / earned = 93%
+  catalogue exhausted on day: not within run
+  milestones:
+    day   1  licence:car
+    day   1  licence:fishing
+    day   1  tool:fishing_rod
+    day   5  vehicle:civ_hatchback
+    day   9  home:flat:Midtown:1.0
+    day  16  vehicle:civ_suv
+    day  31  home:villa:Chelsea:1.0
+    day  41  vehicle:civ_coupe
+    day  65  vehicle:civ_r34
+    day 110  sold home flat:Midtown
+    day 110  home:mansion:Brooklyn:1.0
+
+== hardcore_appointed (Stress test: 5 h/day, appointed up to chief)
+  day  30: cash      695,814  net worth    1,056,414  income/h  10,471  recurring/day    3,414  ranks [police:6 fishing]
+  day  60: cash    1,069,309  net worth    2,190,409  income/h  11,554  recurring/day    4,800  ranks [police:7 fishing]
+  day  90: cash    1,491,538  net worth    3,272,638  income/h  12,751  recurring/day    6,863  ranks [police:8 fishing]
+  day 120: cash    3,198,250  net worth    4,979,350  income/h  12,751  recurring/day    6,863  ranks [police:8 fishing]
+  totals: earned 6,751,242  recurring sinks 630,502  purchases 2,927,490  resale back 0
+  sink ratio (recurring + purchases - resale) / earned = 53%
+  catalogue exhausted on day: not within run
+  milestones:
+    day   1  licence:car
+    day   1  licence:fishing
+    day   1  tool:fishing_rod
+    day   5  vehicle:civ_hatchback
+    day   9  home:flat:Midtown:1.0
+    day  16  vehicle:civ_suv
+    day  31  home:villa:Chelsea:1.0
+    day  40  vehicle:civ_coupe
+    day  62  vehicle:civ_r34
+
+== hours of play to afford (price incl. registration / notary)
+  item                                      cost     new job 4,800/h        mid 10,000/h   auto cap 16,000/h        top 26,000/h
+  Car licence                              6,000                1.2h                0.6h                0.4h                0.2h
+  Scooter 125 (civilian livery)           12,360                2.6h                1.2h                0.8h                0.5h
+  Rimal Mini (city car)                   46,350                9.7h                4.6h                2.9h                1.8h
+  Nakhla Rihla (estate)                   61,800               12.9h                6.2h                3.9h                2.4h
+  Nakhla Hamal (pick-up)                  72,100               15.0h                7.2h                4.5h                2.8h
+  Atlas Qafila (van)                      87,550               18.2h                8.8h                5.5h                3.4h
+  Badr Hatch 1.4                         123,600               25.8h               12.4h                7.7h                4.8h
+  Ghazal 750 Classic (motorbike)         144,200               30.0h               14.4h                9.0h                5.5h
+  Badr Saloon 1.6                        149,350               31.1h               14.9h                9.3h                5.7h
+  Badr Break 1.6                         164,800               34.3h               16.5h               10.3h                6.3h
+  Saqr Double-Cab (pick-up)              236,900               49.4h               23.7h               14.8h                9.1h
+  Hilal GT (hot hatch)                   247,200               51.5h               24.7h               15.4h                9.5h
+  Atlas Pick-up 4x4                      267,800               55.8h               26.8h               16.7h               10.3h
+  Saqr 4x4 (SUV)                         329,600               68.7h               33.0h               20.6h               12.7h
+  Jabal 4x4 (off-roader)                 391,400               81.5h               39.1h               24.5h               15.1h
+  Barq 750R (sport bike)                 432,600               90.1h               43.3h               27.0h               16.6h
+  Najm Coupe 2.0                         494,400              103.0h               49.4h               30.9h               19.0h
+  Assifa 1000 (naked bike)               535,600              111.6h               53.6h               33.5h               20.6h
+  Majd Coupe-SUV (luxury)                669,500              139.5h               67.0h               41.8h               25.8h
+  Raad GT (AWD coupe)                  1,133,000              236.0h              113.3h               70.8h               43.6h
+  Qamar Turbo (classic sports)         1,442,000              300.4h              144.2h               90.1h               55.5h
+  Falak S (supercar)                   2,575,000              536.5h              257.5h              160.9h               99.0h
+  Flat Docklands                         105,060               21.9h               10.5h                6.6h                4.0h
+  Flat base (Soho)                       123,600               25.8h               12.4h                7.7h                4.8h
+  Villa base                             515,000              107.3h               51.5h               32.2h               19.8h
+  Mansion base                         2,060,000              429.2h              206.0h              128.8h               79.2h
+  Mansion Manhattan XL                 4,017,000              836.9h              401.7h              251.1h              154.5h

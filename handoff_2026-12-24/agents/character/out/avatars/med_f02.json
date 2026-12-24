@@ -1,0 +1,12 @@
+{
+ "name": "Medical_Female_02",
+ "sole_z": -0.0035,
+ "body_rough_mean": 0.881,
+ "head_rough_mean": 0.722,
+ "stetoskop_rough_mean": 0.835,
+ "tris": 9264,
+ "height": 1.733,
+ "hip_h": 0.9268,
+ "leg": 0.8265,
+ "bones": 81
+}

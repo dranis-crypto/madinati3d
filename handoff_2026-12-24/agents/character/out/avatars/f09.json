@@ -1,0 +1,11 @@
+{
+ "name": "Female_Adult_09",
+ "sole_z": -0.0004,
+ "body_rough_mean": 0.87,
+ "head_rough_mean": 0.706,
+ "tris": 9032,
+ "height": 1.735,
+ "hip_h": 0.9237,
+ "leg": 0.8265,
+ "bones": 81
+}

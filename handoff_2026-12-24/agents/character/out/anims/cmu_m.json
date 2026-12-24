@@ -1,0 +1,32 @@
+{
+ "jump_start": {
+  "src": "CMU:16_01.bvh:22-33",
+  "mode": "oneshot",
+  "frames": 12,
+  "length": 0.3667,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.8902
+ },
+ "jump_air": {
+  "src": "CMU:16_01.bvh:34-41",
+  "mode": "loop",
+  "frames": 14,
+  "length": 0.4667,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.8902
+ },
+ "jump_land": {
+  "src": "CMU:16_01.bvh:44-64",
+  "mode": "oneshot",
+  "frames": 21,
+  "length": 0.6667,
+  "speed": 0.0,
+  "root_dist": 0.0,
+  "root_yaw_deg": 0.0,
+  "k": 0.8902
+ }
+}

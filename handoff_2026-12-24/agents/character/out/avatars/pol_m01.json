@@ -1,0 +1,13 @@
+{
+ "name": "Police_Male_01",
+ "sole_z": -0.0034,
+ "body_rough_mean": 0.846,
+ "head_rough_mean": 0.671,
+ "equipment_rough_mean": 0.921,
+ "pistol_rough_mean": 0.811,
+ "tris": 8687,
+ "height": 1.811,
+ "hip_h": 0.8986,
+ "leg": 0.7957,
+ "bones": 81
+}

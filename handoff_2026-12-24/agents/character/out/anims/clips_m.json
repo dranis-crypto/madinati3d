@@ -1,0 +1,147 @@
+[
+{
+"name": "idle",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "idle_neutral",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "idle_look",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "idle_wait",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "idle_scratch",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_scratch_head_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "idle_shift",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_02.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "walk_slow",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_slow_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "walk",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "walk_fast",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_fast_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "jog",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_slow_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "run",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_neutral_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "sprint",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_fast_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "walk_start",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_start.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "walk_stop",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_stop.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "run_start",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_start.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "run_stop",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_stop.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "walk_to_run",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_walk_to_run.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "run_to_walk",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xy/m_run_to_walk.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "turn_l90",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_turn_left_90.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "turn_r90",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_turn_right_90.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "turn_l180",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_turn_left_180.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "turn_r180",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_turn_right_180.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "sit_down",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_sit_down_chair_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "stand_up",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_xyz/m_sit_stand_up_chair_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "sit_idle",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_sit_chair_breathe_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "sit_idle_neutral",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_neutral_01.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "sit_look",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_look_around.max.fbx",
+"mode": "oneshot"
+},
+{
+"name": "phone_talk",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_cell_phone_talk_01.max.fbx",
+"mode": "loop"
+},
+{
+"name": "door_pull",
+"file": "/home/claude/agents/character/src/rb/Assets/Animations/all_animations_max_motextr_static/m_try_door_outwards.max.fbx",
+"mode": "oneshot"
+}
+]

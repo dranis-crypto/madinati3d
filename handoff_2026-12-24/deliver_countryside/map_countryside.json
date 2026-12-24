@@ -1,0 +1,24 @@
+{
+ "file": "map_countryside.png",
+ "mpp": 1.5,
+ "size_px": [
+  1514,
+  1848
+ ],
+ "map2_offset_px": [
+  2342,
+  33
+ ],
+ "note": "paste at pixel (map2_offset_px) of world/tokyo/map2.png (same grid: px = (x - x0) / mpp, py = (y1 + z) / mpp); alpha 0 west of x 1690. Roads and tracks ARE drawn (corrected profiles, curved farm tracks, pit ramp; not c_dirt_farm0..5); no labels. Colours: soil ochre, harvest fields green-ochre, groves dotted, forest dark green, rock grey, sand beige, water blue.",
+ "world": {
+  "x_left": 1689.388671875,
+  "x_right": 3960.388671875,
+  "z_top": -1395.5078125,
+  "z_bottom": 1376.4921875
+ },
+ "map2": {
+  "x0": -1823.611328125,
+  "y1": 1445.0078125,
+  "mpp": 1.5
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "id": "civ_404_pickup",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    0.626,
+    0.34,
+    1.485
+   ],
+   "radius": 0.34
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.572,
+    0.34,
+    -1.308
+   ],
+   "radius": 0.34
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.575,
+    0.34,
+    -1.307
+   ],
+   "radius": 0.34
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.626,
+    0.34,
+    1.469
+   ],
+   "radius": 0.34
+  }
+ },
+ "tris_source": 16181,
+ "tris": {
+  "Body": 10479,
+  "Glass": 94,
+  "Wheel_FL": 1402,
+  "Wheel_FR": 1402,
+  "Wheel_RL": 1402,
+  "Wheel_RR": 1402
+ },
+ "tris_total": 16181,
+ "dims_m": {
+  "width_x": 1.699,
+  "length": 4.43,
+  "height": 1.516
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.357,
+   0.5,
+   0.427
+  ],
+  "DoorHinge_FL": [
+   0.849,
+   0.8,
+   0.977
+  ]
+ },
+ "erased": [],
+ "textures": {},
+ "materials": [
+  "BRedLight",
+  "Wheelmetal",
+  "fOrangeLight",
+  "fYellowLight",
+  "fYellowLight.001",
+  "glass",
+  "material",
+  "metal",
+  "metalBlack",
+  "plastic",
+  "wheelBlack",
+  "whiteMetal",
+  "wood"
+ ],
+ "surfaces": 21,
+ "file": "/home/claude/agents/vehicles/out/civ_404_pickup.glb",
+ "file_mb": 1.26
+}

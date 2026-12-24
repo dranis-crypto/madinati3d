@@ -1,0 +1,126 @@
+{
+ "id": "civ_r34",
+ "warnings": [],
+ "wheels": {
+  "Wheel_FL": {
+   "pos_godot": [
+    0.702,
+    0.324,
+    1.376
+   ],
+   "radius": 0.324
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.716,
+    0.324,
+    1.376
+   ],
+   "radius": 0.324
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.702,
+    0.324,
+    -1.284
+   ],
+   "radius": 0.324
+  },
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.716,
+    0.324,
+    -1.284
+   ],
+   "radius": 0.324
+  }
+ },
+ "tris_source": 61840,
+ "tris": {
+  "Body": 18752,
+  "Wheel_FL": 1374,
+  "Wheel_FR": 1374,
+  "Wheel_RL": 1375,
+  "Wheel_RR": 1374
+ },
+ "tris_total": 24249,
+ "dims_m": {
+  "width_x": 1.883,
+  "length": 4.601,
+  "height": 1.341
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.395,
+   0.45,
+   0.326
+  ],
+  "DoorHinge_FL": [
+   0.941,
+   0.75,
+   0.876
+  ]
+ },
+ "erased": [
+  {
+   "how": "island",
+   "obj": "Body",
+   "size_m": 0.066
+  },
+  {
+   "how": "faces",
+   "obj": "Body",
+   "faces": 244
+  },
+  {
+   "how": "faces",
+   "obj": "Body",
+   "faces": 465
+  }
+ ],
+ "textures": {
+  "Image_0": [
+   512,
+   512
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   512,
+   256
+  ]
+ },
+ "materials": [
+  "Material",
+  "Material.001",
+  "Material.002",
+  "Material.003",
+  "Material.004",
+  "Material.005",
+  "Material.006",
+  "Material.008",
+  "Material.009",
+  "Material.010",
+  "Material.011",
+  "Material.012",
+  "Material.013",
+  "Material.015"
+ ],
+ "surfaces": 22,
+ "file": "/home/claude/agents/vehicles/out/civ_r34.glb",
+ "file_mb": 3.65
+}

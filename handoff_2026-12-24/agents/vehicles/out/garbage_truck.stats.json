@@ -1,0 +1,102 @@
+{
+ "id": "garbage_truck",
+ "warnings": [],
+ "wheels": {
+  "Wheel_RR": {
+   "pos_godot": [
+    -0.839,
+    0.493,
+    -1.508
+   ],
+   "radius": 0.493
+  },
+  "Wheel_RL": {
+   "pos_godot": [
+    0.905,
+    0.493,
+    -1.508
+   ],
+   "radius": 0.493
+  },
+  "Wheel_FL": {
+   "pos_godot": [
+    0.905,
+    0.493,
+    2.303
+   ],
+   "radius": 0.493
+  },
+  "Wheel_FR": {
+   "pos_godot": [
+    -0.839,
+    0.493,
+    2.303
+   ],
+   "radius": 0.493
+  }
+ },
+ "tris_source": 6142,
+ "tris": {
+  "Body": 5646,
+  "Wheel_FL": 124,
+  "Wheel_FR": 124,
+  "Wheel_RL": 124,
+  "Wheel_RR": 124,
+  "Livery": 1536
+ },
+ "tris_total": 7678,
+ "dims_m": {
+  "width_x": 2.62,
+  "length": 7.2,
+  "height": 3.349
+ },
+ "markers_godot": {
+  "Seat_Driver": [
+   0.55,
+   1.35,
+   2.553
+  ],
+  "DoorHinge_FL": [
+   1.31,
+   1.65,
+   3.103
+  ]
+ },
+ "textures": {
+  "garbage_truck_livery.png": [
+   1024,
+   1024
+  ],
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   512
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "garbage_truck_livery",
+  "vehicle3"
+ ],
+ "surfaces": 6,
+ "file": "/home/claude/agents/vehicles/out/garbage_truck.glb",
+ "file_mb": 1.53
+}

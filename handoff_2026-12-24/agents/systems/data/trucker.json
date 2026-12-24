@@ -1,0 +1,223 @@
+{
+  "_doc": "Truck driver (سائق شاحنة) main job: contract board at the Docklands truck depot, cargo classes unlocked by rank, routes between depot, port, side-job depots, the factory, warehouses, shops, fuel stations and car dealers, cargo integrity damage penalty. Godot WORLD coords; y = 0.0 = snap, all calibrate. Module: trucker_job.gd. Spec: systems/JOBS_SPEC.md section 5.",
+  "version": 1,
+  "job": "trucker",
+  "module": "trucker_job.gd",
+  "depends_on": ["jobs_common.json", "vehicles array refactor (DESIGN phase 2)", "vehicle collision impulse signal (JOBS_SPEC 2.7)"],
+  "job_def": {
+    "name_ar": "سائق شاحنة",
+    "kind": "main",
+    "exclusive": false,
+    "sites": ["truck_depot"],
+    "licence": {
+      "fee": 0,
+      "fee_key": "fees.licence.trucker",
+      "label_ar": "مكتب مستودع الشاحنات",
+      "pos": [1172.5, 0.0, -307.6],
+      "r": 3.0,
+      "requirements": [
+        {"id": "driving_licence", "text_ar": "رخصة السياقة", "enforced": false, "note": "heavy licence (C/CE) can gate heavy_driver+ later"}
+      ]
+    },
+    "duty_point": {"label_ar": "شباك التوزيع - المناوبة", "pos": [1172.5, 0.0, -307.6], "r": 3.0, "duty_here": true},
+    "pay_interval_s": 600.0,
+    "pay_gate": "task",
+    "ranks": [
+      {"id": "trainee", "name_ar": "سائق متربص", "name_f_ar": "سائقة متربصة", "salary": 300, "xp": 0, "auto": true,
+       "unlocks_ar": ["شاحنة صغيرة (فان)", "بضائع عامة للمتاجر"], "uniform": {"model": ""}},
+      {"id": "light_driver", "name_ar": "سائق شاحنة خفيفة", "name_f_ar": "سائقة شاحنة خفيفة", "salary": 330, "xp": 60, "auto": true,
+       "unlocks_ar": ["شاحنة صندوقية", "مواد غذائية بمهلة"], "uniform": {"model": ""}},
+      {"id": "medium_driver", "name_ar": "سائق شاحنة متوسطة", "name_f_ar": "سائقة شاحنة متوسطة", "salary": 360, "xp": 180, "auto": true,
+       "unlocks_ar": ["شاحنة مسطحة", "نقل الخشب والمحاصيل"], "uniform": {"model": ""}},
+      {"id": "heavy_driver", "name_ar": "سائق شاحنة ثقيلة", "name_f_ar": "سائقة شاحنة ثقيلة", "salary": 400, "xp": 350, "auto": true,
+       "req_stats": {"deliveries": 20},
+       "unlocks_ar": ["شاحنة قلابة", "نقل المعادن"], "uniform": {"model": ""}},
+      {"id": "semi_driver", "name_ar": "سائق شاحنة بمقطورة", "name_f_ar": "سائقة شاحنة بمقطورة", "salary": 440, "xp": 550, "auto": true,
+       "unlocks_ar": ["شاحنة الحاويات", "رحلات الميناء"], "uniform": {"model": ""}},
+      {"id": "reefer_driver", "name_ar": "سائق شاحنة مبردة", "name_f_ar": "سائقة شاحنة مبردة", "salary": 480, "xp": 790, "auto": true,
+       "unlocks_ar": ["شاحنة مبردة", "سمك ومنتجات طازجة بمهلة قصيرة"], "uniform": {"model": ""}},
+      {"id": "tanker_driver", "name_ar": "سائق صهريج", "name_f_ar": "سائقة صهريج", "salary": 520, "xp": 1055, "auto": true,
+       "req_stats": {"deliveries": 80, "avg_integrity_x100": 85},
+       "unlocks_ar": ["صهريج الوقود", "تموين محطات الوقود (حمولة خطرة)"], "uniform": {"model": ""}},
+      {"id": "carrier_driver", "name_ar": "سائق ناقلة سيارات", "name_f_ar": "سائقة ناقلة سيارات", "salary": 570, "xp": 1350, "auto": true,
+       "unlocks_ar": ["ناقلة السيارات", "من الميناء إلى معارض السيارات"], "uniform": {"model": ""}},
+      {"id": "fleet_supervisor", "name_ar": "مشرف الأسطول", "name_f_ar": "مشرفة الأسطول", "salary": 620, "xp": 1670, "auto": true,
+       "unlocks_ar": ["عقود القوافل (2-3 لاعبين، مكافأة +10%)"], "uniform": {"model": ""}},
+      {"id": "depot_manager", "name_ar": "مدير مستودع الشاحنات", "name_f_ar": "مديرة مستودع الشاحنات", "salary": 700, "xp": 2020, "auto": true, "appointed_online": true,
+       "unlocks_ar": ["التوظيف والفصل", "واحد لكل سيرفر"], "uniform": {"model": ""}}
+    ],
+    "perms": {
+      "van": "trainee",
+      "box_truck": "light_driver",
+      "flatbed": "medium_driver",
+      "tipper": "heavy_driver",
+      "container_truck": "semi_driver",
+      "reefer": "reefer_driver",
+      "fuel_tanker": "tanker_driver",
+      "car_carrier": "carrier_driver",
+      "convoy": "fleet_supervisor",
+      "hire": "depot_manager",
+      "fire": "depot_manager"
+    },
+    "duty_perms": ["van", "box_truck", "flatbed", "tipper", "container_truck", "reefer", "fuel_tanker", "car_carrier", "convoy"],
+    "vehicles": {
+      "van": {"name_ar": "فان نقل", "min_rank": "trainee", "duty": true, "deposit_key": "fees.deposit.van", "v_cap_mps": 30},
+      "box_truck": {"name_ar": "شاحنة صندوقية", "min_rank": "light_driver", "duty": true, "deposit_key": "fees.deposit.box_truck", "v_cap_mps": 27},
+      "flatbed": {"name_ar": "شاحنة مسطحة", "min_rank": "medium_driver", "duty": true, "deposit_key": "fees.deposit.flatbed", "v_cap_mps": 25},
+      "tipper": {"name_ar": "شاحنة قلابة", "min_rank": "heavy_driver", "duty": true, "deposit_key": "fees.deposit.tipper", "v_cap_mps": 24},
+      "container_truck": {"name_ar": "شاحنة حاويات", "min_rank": "semi_driver", "duty": true, "deposit_key": "fees.deposit.container_truck", "v_cap_mps": 24},
+      "reefer": {"name_ar": "شاحنة مبردة", "min_rank": "reefer_driver", "duty": true, "deposit_key": "fees.deposit.reefer", "v_cap_mps": 26},
+      "fuel_tanker": {"name_ar": "صهريج وقود", "min_rank": "tanker_driver", "duty": true, "deposit_key": "fees.deposit.fuel_tanker", "v_cap_mps": 23},
+      "car_carrier": {"name_ar": "ناقلة سيارات", "min_rank": "carrier_driver", "duty": true, "deposit_key": "fees.deposit.car_carrier", "v_cap_mps": 23}
+    },
+    "uniform_direction": "own clothes + high-visibility vest while on duty"
+  },
+  "npc": {
+    "id": "npc_truck_dispatcher",
+    "name_ar": "عمي سليمان",
+    "role_ar": "موزّع الحمولات",
+    "gender": "m",
+    "model": "",
+    "office": {"label_ar": "مكتب مستودع الشاحنات", "map_icon": "truck_depot", "building": "design/buildings.json b00833"},
+    "pos": [1170.0, 0.0, -304.0], "ry": 3.14, "talk_radius_m": 2.5,
+    "licence_and_duty": "Licence and duty on/off are opened from this NPC's menu. The contract board (activity.board) is the NPC's mission list; the physical board prop is decoration.",
+    "menu": ["licence", "duty", "missions", "report", "ranks", "resign"],
+    "lines": {
+      "greet_no_licence": "واش يا وليدي، تحب تسوق الشاحنات؟ الطريق تحتاج الصبر.",
+      "licence_given": "مبروك! تبدا بالفان. سوق بالعقل، السلعة أمانة.",
+      "greet_off_duty": "ابدأ المناوبة وأنا نوريك العقود.",
+      "greet_on_duty": "هذي العقود اللي عندي اليوم.",
+      "mission_accept": "الشاحنة في الساحة. السلعة تستناك في %s.",
+      "mission_none": "ما كاش عقود لرتبتك دروك، ارجع بعد شوية.",
+      "busy": "وصّل الحمولة اللي عندك قبل.",
+      "report_ok": "السلعة وصلت سالمة، بارك الله فيك. هذي المكافأة.",
+      "report_late": "وصلت متأخر، الزبون تقلق. المكافأة ناقصة.",
+      "report_fail": "السلعة تلفت، ما كاش مكافأة هذه المرة.",
+      "refuse_rank": "هذي الحمولة تحتاج رتبة أعلى.",
+      "promotion": "راك %s دروك، تستاهل."
+    },
+    "missions": [
+      {"id": "contract", "title_ar": "عقد نقل", "desc_ar": "العقود من activity.board حسب الرتبة (5 عروض، تتجدد كل 3 دقائق)", "min_rank": "trainee", "activity": "board"},
+      {"id": "double_run", "title_ar": "رحلتان متتاليتان", "desc_ar": "عقدان من نفس الصنف بمكافأة إضافية", "min_rank": "light_driver", "tasks": 2, "activity": "board"},
+      {"id": "convoy", "title_ar": "قافلة", "desc_ar": "عقد جماعي لـ2-3 لاعبين", "min_rank": "fleet_supervisor", "activity": "convoy"}
+    ],
+    "report": {"required": true, "where": "npc", "rule": "Each delivery pays at unload. The mission bonus needs the truck parked back in the yard and a report at the NPC within report_window_s.", "report_window_s": 900.0}
+  },
+  "activity": {
+    "board": {"label_ar": "لوحة العقود", "pos": [1168.0, 0.0, -300.0], "r": 3.0},
+    "vehicle_point": {"label_ar": "ساحة الشاحنات", "pos": [1160.0, 0.0, -285.0], "r": 5.0},
+    "vehicle_spawn": {"pos": [1155.0, 0.0, -275.0], "ry": 0.0},
+    "board_rules": {
+      "offers_shown": 5,
+      "refresh_s": 180.0,
+      "min_offers_for_rank": 2,
+      "accept_one_at_a_time": true,
+      "abandon_fee_mult": 0.0,
+      "abandon_cooldown_s": 60.0
+    },
+    "places": [
+      {"id": "depot", "label_ar": "مستودع الشاحنات", "pos": [1172.5, 0.0, -307.6], "r": 14.0, "kind": "depot"},
+      {"id": "port", "label_ar": "الميناء", "pos": [1442.5, 0.0, 1204.4], "r": 16.0, "kind": "port"},
+      {"id": "farm_market", "label_ar": "سوق الفلاحة", "pos": [1530.0, 0.0, 100.0], "r": 14.0, "kind": "side_depot"},
+      {"id": "timber_depot", "label_ar": "مستودع الخشب", "pos": [1560.0, 0.0, -50.0], "r": 14.0, "kind": "side_depot"},
+      {"id": "ore_depot", "label_ar": "مستودع المعادن", "pos": [1625.0, 0.0, 40.0], "r": 14.0, "kind": "side_depot"},
+      {"id": "fish_depot", "label_ar": "مستودع السمك", "pos": [900.1, 0.0, 767.0], "r": 14.0, "kind": "side_depot"},
+      {"id": "factory", "label_ar": "المصنع", "pos": [1424.0, 0.0, 234.5], "r": 16.0, "kind": "factory"},
+      {"id": "warehouse_1", "label_ar": "مستودع دوكلاندز 1", "pos": [1645.4, 0.0, -301.5], "r": 14.0, "kind": "warehouse"},
+      {"id": "warehouse_2", "label_ar": "مستودع دوكلاندز 3", "pos": [1577.3, 0.0, 862.1], "r": 14.0, "kind": "warehouse"},
+      {"id": "warehouse_3", "label_ar": "مستودع جهة الميناء", "pos": [1385.0, 0.0, 905.0], "r": 14.0, "kind": "warehouse"},
+      {"id": "shop_milano", "label_ar": "متجر ميلانو", "pos": [1083.5, 0.0, -145.6], "r": 10.0, "kind": "shop"},
+      {"id": "shop_kyoto", "label_ar": "متجر كيوتو", "pos": [213.0, 0.0, 3.0], "r": 10.0, "kind": "shop"},
+      {"id": "shop_oslo", "label_ar": "متجر أوسلو", "pos": [22.1, 0.0, -593.8], "r": 10.0, "kind": "shop"},
+      {"id": "shop_porto", "label_ar": "متجر بورتو", "pos": [-58.1, 0.0, 493.0], "r": 10.0, "kind": "shop"},
+      {"id": "shop_ghent", "label_ar": "متجر غنت", "pos": [88.8, 0.0, 669.9], "r": 10.0, "kind": "shop"},
+      {"id": "shop_napoli", "label_ar": "متجر نابولي", "pos": [684.4, 0.0, -857.9], "r": 10.0, "kind": "shop"},
+      {"id": "fuel_bergen", "label_ar": "محطة وقود بيرغن", "pos": [1358.1, 0.0, 189.4], "r": 12.0, "kind": "fuel"},
+      {"id": "fuel_napoli", "label_ar": "محطة وقود نابولي", "pos": [1384.1, 0.0, 660.8], "r": 12.0, "kind": "fuel"},
+      {"id": "fuel_malaga", "label_ar": "محطة وقود مالقة", "pos": [-245.4, 0.0, -1.3], "r": 12.0, "kind": "fuel"},
+      {"id": "fuel_prague_e", "label_ar": "محطة وقود براغ", "pos": [1675.6, 0.0, -203.7], "r": 12.0, "kind": "fuel"},
+      {"id": "dealer_toronto", "label_ar": "معرض سيارات تورونتو", "pos": [1087.2, 0.0, -106.3], "r": 14.0, "kind": "dealer"},
+      {"id": "dealer_lisbon", "label_ar": "معرض سيارات لشبونة", "pos": [1483.6, 0.0, 275.3], "r": 14.0, "kind": "dealer"}
+    ],
+    "places_note": "The other shops (18) and fuel stations (11) in design/buildings.json can be appended by the loader with the same shape (kind shop/fuel). Positions = icon_pos; the unload point must be calibrated to the kerb/yard.",
+    "cargo": [
+      {"id": "general", "name_ar": "بضائع عامة", "vehicle": "van", "min_rank": "trainee", "from": ["depot", "warehouse_1", "warehouse_2", "warehouse_3"], "to": ["shop"], "fragility": 1.0, "fail_integrity": 0.3, "time_limit": false, "weight": 4},
+      {"id": "food", "name_ar": "مواد غذائية", "vehicle": "box_truck", "min_rank": "light_driver", "from": ["factory", "warehouse_3"], "to": ["shop"], "fragility": 1.2, "fail_integrity": 0.35, "time_limit": true, "weight": 3},
+      {"id": "produce", "name_ar": "محاصيل فلاحية", "vehicle": "flatbed", "min_rank": "medium_driver", "from": ["farm_market"], "to": ["factory", "shop"], "fragility": 1.1, "fail_integrity": 0.35, "time_limit": false, "weight": 3},
+      {"id": "timber", "name_ar": "خشب", "vehicle": "flatbed", "min_rank": "medium_driver", "from": ["timber_depot"], "to": ["factory", "port"], "fragility": 0.6, "fail_integrity": 0.2, "time_limit": false, "weight": 3},
+      {"id": "ore", "name_ar": "خام المعادن", "vehicle": "tipper", "min_rank": "heavy_driver", "from": ["ore_depot"], "to": ["port", "factory"], "fragility": 0.4, "fail_integrity": 0.15, "time_limit": false, "weight": 3},
+      {"id": "container", "name_ar": "حاوية", "vehicle": "container_truck", "min_rank": "semi_driver", "from": ["port"], "to": ["warehouse"], "fragility": 0.8, "fail_integrity": 0.25, "time_limit": false, "weight": 3},
+      {"id": "fresh_fish", "name_ar": "سمك طازج", "vehicle": "reefer", "min_rank": "reefer_driver", "from": ["fish_depot"], "to": ["factory", "shop"], "fragility": 1.0, "fail_integrity": 0.3, "time_limit": true, "weight": 2},
+      {"id": "fuel", "name_ar": "وقود", "vehicle": "fuel_tanker", "min_rank": "tanker_driver", "from": ["port"], "to": ["fuel"], "fragility": 1.5, "fail_integrity": 0.4, "time_limit": false, "hazmat": true, "weight": 2},
+      {"id": "cars", "name_ar": "سيارات جديدة", "vehicle": "car_carrier", "min_rank": "carrier_driver", "from": ["port"], "to": ["dealer"], "fragility": 1.8, "fail_integrity": 0.5, "time_limit": false, "weight": 2}
+    ],
+    "cargo_rules": {
+      "higher_vehicle_ok": false,
+      "note": "Each cargo needs its exact vehicle (a tanker cannot carry boxes). Trailers are modelled as one rigid 'loaded' vehicle variant, no trailer joint physics in v1.",
+      "load_hold_s": 6.0,
+      "unload_hold_s": 6.0,
+      "load_max_speed_mps": 0.5,
+      "min_route_m": 600
+    },
+    "route": {
+      "route_m_formula": "route_m = dist2d(from, to) * road_factor",
+      "road_factor": 1.3,
+      "time_limit_formula": "t_limit = 60 + route_m / avg_mps",
+      "avg_mps": 12.0,
+      "min_time_formula": "t_min = route_m / v_cap_mps(vehicle)"
+    },
+    "integrity": {
+      "start": 1.0,
+      "hit_formula": "dI = max(0, impulse - impulse_min) / impulse_ref * fragility",
+      "impulse_min": 2000.0,
+      "impulse_ref": 40000.0,
+      "rollover_loss": 0.5,
+      "perfect_above": 0.98,
+      "mult_formula": "integrity_mult = I >= perfect_above ? 1 : (I < fail_integrity ? 0 : (I - fail_integrity) / (1 - fail_integrity))",
+      "fail_rule": "If I drops below fail_integrity the contract fails at once (toast «الحمولة تالفة»), the truck must be returned; no pay, xp 0.",
+      "hazmat_spill": "fuel below fail_integrity = spill: contract fails and a fine (fees.fine.fuel_spill) is debited; online later also alerts civil_protection (fire hook)."
+    },
+    "pay": {
+      "formula": "pay = round((base_c + per_km_c * route_m / 1000) * rank_mult(r) * integrity_mult * time_mult)",
+      "time_mult": "jobs_common.timing for cargo with time_limit=true; 1.0 otherwise",
+      "xp_formula": "xp = round(xp_c + xp_per_km * route_m / 1000) if not failed"
+    },
+    "player_stock_link": {
+      "phase": 2,
+      "doc": "When side-job players sell at a side depot, that depot's stock rises; contracts from that depot are offered only while stock >= one load, and delivering consumes it. Phase 1 generates contracts freely."
+    },
+    "convoy": {"min_players": 2, "max_players": 3, "radius_m": 120.0, "bonus_mult": 0.1, "note": "online only; each member gets bonus if all deliver within 90 s of each other"},
+    "rate_limits": {"accept_contract_per_min": 3, "load_per_min": 4, "deliver_per_min": 4}
+  },
+  "economy_fallback": {
+    "salaries": {"trucker": {"trainee": 300, "light_driver": 330, "medium_driver": 360, "heavy_driver": 400, "semi_driver": 440, "reefer_driver": 480, "tanker_driver": 520, "carrier_driver": 570, "fleet_supervisor": 620, "depot_manager": 700}},
+    "activities": {"trucker": {
+      "general": {"pay": 250, "per_km": 150, "xp": 12},
+      "food": {"pay": 300, "per_km": 160, "xp": 14},
+      "produce": {"pay": 320, "per_km": 170, "xp": 15},
+      "timber": {"pay": 340, "per_km": 170, "xp": 16},
+      "ore": {"pay": 360, "per_km": 180, "xp": 17},
+      "container": {"pay": 420, "per_km": 190, "xp": 18},
+      "fresh_fish": {"pay": 400, "per_km": 200, "xp": 18},
+      "fuel": {"pay": 520, "per_km": 230, "xp": 22},
+      "cars": {"pay": 560, "per_km": 240, "xp": 24},
+      "xp_per_km": 3,
+      "mission_bonus": {"pay": 150, "xp": 5}
+    }},
+    "fees": {"licence": {"trucker": 0}, "deposit": {"van": 0, "box_truck": 0, "flatbed": 0, "tipper": 0, "container_truck": 0, "reefer": 0, "fuel_tanker": 0, "car_carrier": 0}, "fine": {"fuel_spill": 1500}}
+  },
+  "server_checks": [
+    "TRK-S1 accept: offer id is in the board the server generated for this player, rank and vehicle class allowed, no other active contract, on duty.",
+    "TRK-S2 load/unload: right vehicle within place r, speed <= load_max_speed_mps for load_hold_s (SC3).",
+    "TRK-S3 deliver: t_deliver - t_load >= t_min (SC8); route_m comes from data (SC7).",
+    "TRK-S4 integrity: the server applies hits from its vehicle snapshot; client-reported impulses are capped and cross-checked with the speed change.",
+    "TRK-S5 truck swap or exit-and-take-another during a contract = contract abandoned.",
+    "TRK-S6 board refresh and accept are rate limited; the board cannot be rerolled faster than refresh_s."
+  ],
+  "_notes": {
+    "owner_decision_2026_12_23": "Each side job sells at its own depot (farm_market, timber_depot, ore_depot, fish_depot). Trucker contracts start from those depots. Only one factory job exists (place 'factory' = Factory Docklands 1). Warehouses stay as delivery destinations only (no warehouse job).",
+    "fish_depot_location": "Default = the existing fish market building (900, 767). Option: a new depot next to the pier. Owner to confirm (JOBS_SPEC Q6).",
+    "calibrate": "All unload points."
+  },
+  "placeholders": {"money": "All values in economy_fallback are PLACEHOLDERS.", "positions": "All positions are calibrate."}
+}

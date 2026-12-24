@@ -1,0 +1,78 @@
+{
+ "id": "delivery_scooter",
+ "warnings": [],
+ "wheels": {
+  "Wheel_F": {
+   "pos_godot": [
+    -0.012,
+    0.209,
+    0.683
+   ],
+   "radius": 0.209
+  },
+  "Wheel_R": {
+   "pos_godot": [
+    -0.019,
+    0.209,
+    -0.499
+   ],
+   "radius": 0.209
+  }
+ },
+ "tris_source": 12976,
+ "tris": {
+  "Body": 7500,
+  "Wheel_F": 1018,
+  "Wheel_R": 1181,
+  "Livery": 12
+ },
+ "tris_total": 9711,
+ "dims_m": {
+  "width_x": 0.858,
+  "length": 1.8,
+  "height": 1.135
+ },
+ "markers_godot": {},
+ "erased": [],
+ "textures": {
+  "delivery_scooter_livery.png": [
+   1024,
+   1024
+  ],
+  "Image_0": [
+   1024,
+   1024
+  ],
+  "Image_1": [
+   1024,
+   1024
+  ],
+  "Image_2": [
+   1024,
+   1024
+  ],
+  "Image_3": [
+   1024,
+   1024
+  ],
+  "Image_4": [
+   1024,
+   1024
+  ],
+  "Image_5": [
+   1024,
+   1024
+  ],
+  "Image_6": [
+   1024,
+   1024
+  ]
+ },
+ "materials": [
+  "delivery_scooter_livery",
+  "lambert2SG"
+ ],
+ "surfaces": 4,
+ "file": "/home/claude/agents/vehicles/out/delivery_scooter.glb",
+ "file_mb": 3.4
+}
