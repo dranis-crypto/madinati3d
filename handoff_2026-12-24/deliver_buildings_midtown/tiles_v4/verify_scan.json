@@ -1,0 +1,151 @@
+{
+ "pieces": 5796,
+ "floating": [
+  {
+   "comp": 659,
+   "gap": 6.27,
+   "y": [
+    13.82,
+    20.79
+   ],
+   "center": [
+    -133.4,
+    -310.9
+   ],
+   "size": [
+    98.3,
+    319.7
+   ],
+   "hosp": false,
+   "district": "midtown",
+   "cat": "canopy",
+   "n": 112
+  },
+  {
+   "comp": 671,
+   "gap": 6.37,
+   "y": [
+    13.82,
+    28.44
+   ],
+   "center": [
+    -104.0,
+    -350.3
+   ],
+   "size": [
+    111.4,
+    409.9
+   ],
+   "hosp": false,
+   "district": "midtown",
+   "cat": "canopy",
+   "n": 106
+  },
+  {
+   "comp": 720,
+   "gap": 6.35,
+   "y": [
+    13.82,
+    23.54
+   ],
+   "center": [
+    -96.6,
+    -307.9
+   ],
+   "size": [
+    107.2,
+    406.4
+   ],
+   "hosp": false,
+   "district": "midtown",
+   "cat": "canopy",
+   "n": 55
+  },
+  {
+   "comp": 770,
+   "gap": 6.48,
+   "y": [
+    13.82,
+    25.95
+   ],
+   "center": [
+    -104.4,
+    -194.7
+   ],
+   "size": [
+    103.8,
+    398.4
+   ],
+   "hosp": false,
+   "district": "midtown",
+   "cat": "canopy",
+   "n": 59
+  },
+  {
+   "comp": 817,
+   "gap": 6.39,
+   "y": [
+    13.83,
+    25.29
+   ],
+   "center": [
+    -95.5,
+    -96.1
+   ],
+   "size": [
+    156.6,
+    411.8
+   ],
+   "hosp": false,
+   "district": "midtown",
+   "cat": "canopy",
+   "n": 43
+  },
+  {
+   "comp": 1677,
+   "gap": 10.42,
+   "y": [
+    19.34,
+    19.4
+   ],
+   "center": [
+    250.4,
+    -872.6
+   ],
+   "size": [
+    116.6,
+    123.1
+   ],
+   "hosp": false,
+   "district": "soho",
+   "cat": "canopy",
+   "n": 16
+  }
+ ],
+ "hospital_site_faces_base_v4": {
+  "b01": [
+   0,
+   0
+  ],
+  "b11": [
+   0,
+   0
+  ],
+  "b21": [
+   0,
+   0
+  ],
+  "b02": [
+   0,
+   0
+  ],
+  "b12": [
+   0,
+   0
+  ],
+  "b22": [
+   0,
+   0
+  ]
+ }
+}

@@ -12,7 +12,7 @@
 | الأرياف: أرض + 25,941 شجرة تتقطع + 47 قطعة فلاحية | `deliver_countryside/` | `agents/terrain/REPORT.md`؛ طبقة الخريطة تتلصق في (2342, 33) |
 | طرقات دوكلاندز (العقدة ج + القنطرة) + تصليح سوهو | `deliver_roads/` | `deliver_roads/REPORT_docklands.md` §12 = قائمة الملفات؛ g02/g12 الجداد **لازمين** |
 | المستشفى الجديد (301k مثلث، 141 باب، 204 كرسي) | `deliver_hospital2/` | `agents/hospital2/INTEGRATION.md`؛ اللافتة «المستشفى»، الكتابة في الوسط |
-| عمارات دوكلاندز + المصنع | `deliver_buildings_docklands/` (إذا كمل) | الوكيل كان مازال يخدم كي حبسنا |
+| عمارات دوكلاندز (88) + المصنع | `deliver_buildings_docklands/` | `INTEGRATION_docklands.md`؛ مربعات العمارات الجداد في `deliver_buildings_midtown/tiles_v4/` (نحّاو 275 قطعة طايرة) |
 
 ## قرارات المالك (لازم تبقى)
 - السياقة على اليمين. الطرقات ما تضيقش؛ العمارة اللي في الطريق تتنحّى.

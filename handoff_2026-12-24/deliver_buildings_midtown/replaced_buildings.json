@@ -1,6 +1,6 @@
 {
  "note": "Midtown facade upgrade v3 (against the re-cut game tiles of 2026-12-23). status=replaced: faces removed from out/tiles/b??.glb and rebuilt in midtown_buildings.glb (+ box proxies in midtown_buildings_col.glb). status=kept_original: left untouched in the tiles (upgrade would enter the road footprint). status=not_rebuilt: fragment without walls, left untouched. status=dropped: only floating upper pieces remain in the current tiles (nothing under them): not upgraded, left untouched (tile defect, see REPORT). missing: kept in buildings.json but no longer in the tiles.",
- "total_tris": 358680,
+ "total_tris": 358028,
  "district_budget": 400000,
  "buildings": [
   {
@@ -5123,23 +5123,9 @@
    ],
    "height_m": 150.5,
    "tris_source": 130,
-   "status": "replaced",
-   "style": "curtain",
-   "wall": "stone",
-   "lod": 0,
-   "tris": 652,
-   "cap": 9000,
-   "windows": 0,
-   "shops": 0,
-   "balconies": 0,
-   "masts": 0,
-   "roof_kit": 4,
-   "glass_tint": "dark bronze-green",
-   "plinth": "granite",
-   "fascia": "alu",
-   "shop_cells": {},
-   "tile_faces_removed": 130,
-   "road_pen_source_m": 0.0
+   "status": "removed_floating",
+   "reason": "floating 62 x 62 m roof plane at 157 m on a 4 x 4 m shaft, no walls in the PLATEAU shell (wall/expected-wall area 0.007); was the floating frame in 04_towers_street",
+   "tile_faces_removed": 130
   },
   {
    "id": "r02527",
