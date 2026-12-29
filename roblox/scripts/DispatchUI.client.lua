@@ -82,7 +82,7 @@ game:GetService("RunService").RenderStepped:Connect(function()
 	if target and hrp then
 		local m=math.floor((Vector3.new(target.X,hrp.Position.Y,target.Z)-hrp.Position).Magnitude/3)
 		dist.Text="المسافة: "..m.." م"
-		if marker then marker.D.Text=m.." م" end
+		local lbl=marker and marker:FindFirstChild('D') if lbl then lbl.Text=m.." م" end
 	elseif not target then dist.Text="" end
 end)
 -- custom Arabic prompts
