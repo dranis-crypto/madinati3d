@@ -10,3 +10,16 @@ seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 	local pl=seat.Occupant and game.Players:GetPlayerFromCharacter(seat.Occupant.Parent)
 	if car.PrimaryPart:CanSetNetworkOwnership() then car.PrimaryPart:SetNetworkOwner(pl) end
 end)
+
+local beacons={}
+for _,d in ipairs(car:GetChildren()) do if d.Name=="Beacon" then table.insert(beacons,d) end end
+task.spawn(function()
+	local step=0
+	while task.wait(0.18) do
+		step+=1
+		for _,b in ipairs(beacons) do
+			local on=not seat.Occupant or (math.floor(step/2)%2)+1==b:GetAttribute("G")
+			b.Material=on and Enum.Material.Neon or Enum.Material.SmoothPlastic
+		end
+	end
+end)
