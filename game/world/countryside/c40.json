@@ -1,0 +1,45 @@
+{
+ "name": "c40",
+ "col": 4,
+ "row": 0,
+ "bounds": {
+  "x": [
+   3482,
+   3960
+  ],
+  "z": [
+   -1395,
+   -947
+  ]
+ },
+ "y_range": [
+  26.3,
+  163.54
+ ],
+ "material": "Terrain_Green",
+ "special_layer": "farmland",
+ "splat": "c40_splat.png",
+ "splat_px": 256,
+ "render": {
+  "file": "c40.glb",
+  "tris": 5934,
+  "verts": 3086
+ },
+ "collision": {
+  "file": "c40_col.glb",
+  "tris": 2307,
+  "verts": 1216
+ },
+ "leaves_by_size_m": {
+  "32": 97,
+  "16": 350,
+  "8": 423,
+  "4": 665,
+  "2": 684
+ },
+ "west_seam_with_city": false,
+ "neighbours": [
+  "c30",
+  "c41"
+ ]
+}

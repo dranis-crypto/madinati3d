@@ -34,3 +34,13 @@
 - Parse check: `timeout 300 $G --headless -- --trace | grep -c "SCRIPT ERROR"` (must be 0). Test hooks: --drive --walk --fly --fullmap --licence --nohud --hudv1.
 - Machine has 8 GB shared: render one Godot job at a time, nice -n 10.
 - Agent docs/scripts copied under `agents/` (text only, <5 MB each). Full working dirs stay in the cloud workspace (kept up to ~30 days, sometimes less).
+
+## تحديث 29 ديسمبر 2026: فرع `wip/2026-12-29`
+- `main` فيه **v0.39.2** (آخر APK مبني ومشي). الفرع هذا فيه **الخدمة الجاهزة مدموجة في شجرة اللعبة** ماشي مجرّبة على التيليفون:
+  - المركبات (`game/vehicles/`، 39 مركبة) + الإسعاف الحقيقي في `jobs/jobs_bridge.gd` + زر المركبات في `ui/hud_v2.gd`.
+  - عمارات ميدتاون v3 (`world/tokyo/midtown_buildings*.glb`) مع `midtown_buildings()` في `main.gd`.
+  - الأرياف (`world/countryside/`) مع سكريبت التحميل في `main.gd`، ومقطع الشجر يتبع اللاعب.
+  - كريدي المركبات (CC BY) والخط (OFL) في `CREDITS.txt`.
+- **Parse check:** 0 SCRIPT ERROR (`--import` ثم `--trace`). **ماهيش مجرّبة** بالصور ولا على تيليفون.
+- ما دخلوش للفرع بعد: المستشفى الجديد، طرقات دوكلاندز والعقدة، عمارات دوكلاندز، طرقات سوهو المصلّحة، الـ24 قطعة الطايرة (ماشي مدمجين في الألعاب إلا في ملفات الوكلاء).
+- الملفات الكبيرة لدوكلاندز والمستشفى في `handoff_2026-12-24/deliver_*`.

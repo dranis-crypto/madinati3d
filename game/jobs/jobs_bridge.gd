@@ -219,13 +219,9 @@ func _on_ambulance_changed(_pid: String, taken: bool) -> void:
 func _spawn_ambulance() -> void:
 	if is_instance_valid(ambulance): return
 	var sp: Dictionary = ems_cfg.get("ambulance_spawn", {})
-	var keep_door = main.car_door
-	ambulance = main.make_car(JobSystem.vec3(sp.get("pos")), float(sp.get("ry", 0.0)))
-	amb_door = main.car_door
-	main.car_door = keep_door                    # make_car overwrites it: keep the active car's door
-	ambulance.name = "Ambulance"            # PLACEHOLDER: Logan body (see ems_config.json ambulance_livery)
-	ambulance.brake = 40.0
-	_dress_ambulance(ambulance)
+	ambulance = main.make_vehicle(ems.vehicle_id(), JobSystem.vec3(sp.get("pos")), float(sp.get("ry", 0.0)))   # the real ambulance (vehicles.json)
+	ambulance.name = "Ambulance"
+	amb_door = ambulance.get_meta("door_node")   # null: the model has no opening door (set_door() is a no-op)
 
 # PLACEHOLDER livery (ems_config.json ambulance_livery): the Logan tinted white + blue light bar + green side stripes
 # (no red cross / crescent, WORLD_BIBLE C3). Replaced by agents/vehicles/out/ambulance.glb once main.gd has per-vehicle
@@ -266,16 +262,18 @@ func _despawn_ambulance() -> void:
 func _select_vehicle() -> void:
 	if main.in_car or main.car_state != "": return
 	if _despawn_pending: _despawn_ambulance()
+	var civ: Array = main.civ_nearest(civ_car, civ_door) if main.has_method("civ_nearest") else [civ_car, civ_door]   # Logan or the picked vehicle
+	var cv: VehicleBody3D = civ[0]
 	if not is_instance_valid(ambulance):
-		if main.car != civ_car and civ_car != null: main.car = civ_car; main.car_door = civ_door
+		if main.car != cv and cv != null: main.car = cv; main.car_door = civ[1]
 		return
 	var p: Vector3 = main.player.global_position
 	var amb_ok := jobs.can_use_vehicle(PID, ems.vehicle_id()) == JobSystem.Result.OK
-	var use_amb := amb_ok and (civ_car == null or p.distance_to(ambulance.global_position) < p.distance_to(civ_car.global_position))
-	var want: VehicleBody3D = ambulance if use_amb else civ_car
+	var use_amb := amb_ok and (cv == null or p.distance_to(ambulance.global_position) < p.distance_to(cv.global_position))
+	var want: VehicleBody3D = ambulance if use_amb else cv
 	if want != null and main.car != want:
 		if main.car: main.car.brake = 40.0
-		main.car = want; main.car_door = amb_door if want == ambulance else civ_door
+		main.car = want; main.car_door = amb_door if want == ambulance else civ[1]
 
 # ------------------------------------------------------------------ downed NPC placeholder + beacon
 func _update_incident_view() -> void:

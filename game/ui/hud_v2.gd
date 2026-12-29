@@ -167,6 +167,7 @@ func btn_pos(n: String) -> Vector2:
 		"cam": return Vector2(vs.x - 92, 176)
 		"char": return Vector2(vs.x - 92, 264)
 		"fly": return Vector2(vs.x - 92, 344)
+		"veh": return Vector2(vs.x - 92, 424)
 		"fly_up": return Vector2(vs.x - 112, vs.y - 280)
 		"fly_dn": return Vector2(vs.x - 112, vs.y - 112)
 		"fly_land": return Vector2(vs.x - 280, vs.y - 280)
@@ -202,6 +203,7 @@ func hit(n: String, p: Vector2) -> bool:
 		"cam": return p.distance_to(btn_pos(n)) < 40 + 8
 		"char": return p.distance_to(btn_pos(n)) < 32 + 8
 		"fly": return p.distance_to(btn_pos(n)) < 32 + 8
+		"veh": return p.distance_to(btn_pos(n)) < 32 + 8
 		"fly_up", "fly_dn": return p.distance_to(btn_pos(n)) < 48 + 8
 		"fly_land", "fly_fast": return p.distance_to(btn_pos(n)) < 40 + 8
 		"phone": return phone_rect().grow(8).has_point(p)
@@ -301,6 +303,8 @@ func draw(c: CanvasItem) -> void:
 		if m.fly:
 			fly_controls(c); lift_menu(c); return
 	glass_circle(c, btn_pos("char"), 32); icon(c, "user", btn_pos("char"), 24)
+	if m.has_method("pick_next_vehicle"):            # vehicles button (test phase): next vehicle in front of you
+		glass_circle(c, btn_pos("veh"), 32); icon(c, "wheel", btn_pos("veh"), 24)
 	glass_circle(c, btn_pos("jump"), 52); icon(c, "jump", btn_pos("jump"), 32)
 	action_chip(c)
 	world_marker(c)

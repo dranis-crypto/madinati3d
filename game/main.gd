@@ -136,6 +136,8 @@ func _ready() -> void:
 	if WORLD == "tokyo":
 		tokyo()
 		make_player()
+		var csn := get_node_or_null("Countryside")                # tree trunks collide around the player, not the camera
+		if csn and csn.trees: csn.trees.follow = player
 		player.global_position = Vector3(0, 300, 0); player.set_physics_process(false)
 		make_ui()
 		await get_tree().physics_frame; await get_tree().physics_frame
@@ -193,9 +195,48 @@ func tokyo() -> void:
 				(mi as MeshInstance3D).layers = CITY_LAYER     # city tiles: not lit by the hospital lamps (the Mobile renderer darkens big meshes touched by many lights)
 				var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
 				sb.add_child(cs); (mi as MeshInstance3D).add_child(sb)
+	midtown_buildings()
 	city_roads()
 	street_props()
 	hospital()
+	var cs: Node3D = load("res://world/countryside/countryside.gd").new()   # countryside (agents/terrain): terrain, harvestable trees, farm plots
+	cs.name = "Countryside"
+	cs.render_layers = CITY_LAYER
+	add_child(cs)
+
+# ------------------------------------------------------------------ Midtown: upgraded PLATEAU buildings (own facades, CC0 textures) + box collision
+const MID_BLDG := "res://world/tokyo/midtown_buildings.glb"
+const MID_COL := "res://world/tokyo/midtown_buildings_col.glb"
+var mid_mats := {}      # one material per name, shared by all 14 cells
+
+func midtown_buildings() -> void:
+	if ResourceLoader.exists(MID_BLDG):
+		var n := load_model(MID_BLDG); n.name = "MidtownBuildings"; add_child(n)      # world space, no transforms
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			m.layers = CITY_LAYER                 # like the tiles: not lit by the hospital lamps
+			m.visibility_range_end = 1600.0
+			for i in m.mesh.get_surface_count():
+				var src := m.mesh.surface_get_material(i) as BaseMaterial3D
+				if src == null: continue
+				var nm := src.resource_name
+				if not mid_mats.has(nm):
+					var mt := src.duplicate() as BaseMaterial3D
+					mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+					if nm == "MID_Glazing":
+						mt.emission_enabled = false   # night window mask is in the glb; switch on later (emission_energy_multiplier) for night
+					mid_mats[nm] = mt
+				m.set_surface_override_material(i, mid_mats[nm])
+	if ResourceLoader.exists(MID_COL):          # boxes instead of trimesh: the facades have thin fins/balconies
+		var c := load_model(MID_COL)
+		var body := StaticBody3D.new(); body.name = "MidtownBuildingsCol"; add_child(body)   # not "Ground*": tokyo_spawn treats it as a roof
+		for mi in c.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			var bb := m.mesh.get_aabb()
+			var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = bb.size; cs.shape = bs
+			cs.transform = _rel_xform(c, m) * Transform3D(Basis.IDENTITY, bb.get_center())
+			body.add_child(cs)
+		c.free()
 
 # ------------------------------------------------------------------ street furniture on the new roads (own CC0 models): one MultiMesh per mesh, pole collisions
 const PROP_VIS := {"street_light": 260.0, "traffic_light": 200.0, "traffic_light_mast": 220.0, "sign_stop": 120.0, "sign_give_way": 120.0}
@@ -1131,8 +1172,71 @@ func make_car(pos: Vector3, ry: float) -> VehicleBody3D:
 		(w as Node3D).reparent(vw, false); (w as Node3D).position = Vector3(0, -0.12, 0) * 0.0; (w as Node3D).rotation = Vector3.ZERO
 	return vb
 
+# ------------------------------------------------------------------ data-driven vehicles (agents/vehicles, CC BY 4.0 models)
+const VK := preload("res://vehicles/vehicle_kit.gd")
+var bikes: Array[VehicleBody3D] = []        # parked two-wheelers are balanced every frame
+var picked: VehicleBody3D = null            # the vehicle spawned with the vehicles button (one at a time)
+var pick_i := -1
+const VEH_AR := {"ambulance": "إسعاف", "rescue_van": "الحماية المدنية - شاحنة إنقاذ", "police": "شرطة", "fire_truck": "الحماية المدنية - إطفاء",
+	"army_truck": "الجيش - شاحنة", "army_jeep": "الجيش - سيارة رباعية", "press_van": "الصحافة", "taxi": "طاكسي", "bus": "حافلة المدينة",
+	"garbage_truck": "شاحنة القمامة", "garbage_truck_xl": "شاحنة القمامة الكبيرة", "delivery_scooter": "دراجة التوصيل", "courier_van": "شاحنة التوصيل",
+	"cargo_truck": "شاحنة الحاويات", "semi_tractor": "رأس الشاحنة", "semi_trailer": "مقطورة", "tow_truck": "شاحنة الإغاثة", "service_pickup": "سيارة الميكانيكي",
+	"utility_platform": "سيارة الكهربائي", "civ_bukhanka": "قافلة (فورغون)", "civ_504_break": "رحلة (بريك)", "civ_404_pickup": "حمّال (بيكاب)",
+	"civ_compact": "رمال ميني", "civ_hatchback": "بدر 1.4", "civ_sedan": "بدر 1.6", "civ_wagon": "بدر بريك", "civ_punto": "هلال GT", "civ_suv": "صقر 4x4",
+	"civ_offroad": "جبل 4x4", "civ_pickup": "صقر بيكاب", "civ_l200": "أطلس بيكاب", "civ_evoque": "مجد", "moto_cb750": "غزال 750", "civ_coupe": "نجم كوبيه",
+	"civ_930": "قمر توربو", "civ_r34": "رعد GT", "civ_sport": "فلك S", "moto_z1000": "عاصفة 1000", "moto_nr750": "برق 750R"}
+
+## Spawns any vehicle id from res://vehicles/vehicles.json (does NOT touch `car` / `car_door`)
+func make_vehicle(id: String, pos: Vector3, ry: float) -> VehicleBody3D:
+	var vb := VK.spawn(self, id, load_model(VK.GLB_DIR + id + ".glb"), pos, ry)
+	vb.brake = 40.0
+	if VK.is_bike(vb): bikes.append(vb)
+	return vb
+
+## Per-car seat / door spot (vehicle-local). The Logan from make_car() has no meta -> the Logan constants.
+func seat_pos() -> Vector3: return car.get_meta("seat", SEAT) if car else SEAT
+func door_pos() -> Vector3: return car.get_meta("door", DOOR) if car else DOOR
+
+func vehicles_idle(dt: float) -> void:
+	for b in bikes:
+		if is_instance_valid(b) and not (in_car and b == car): VK.balance_step(b, dt)
+	bikes = bikes.filter(func(b: VehicleBody3D) -> bool: return is_instance_valid(b))
+
+func set_hands_for_car() -> void:
+	if car.has_meta("wheel_centre"):
+		model.hands.wheel_centre = car.get_meta("wheel_centre"); model.hands.wheel_tilt = car.get_meta("wheel_tilt"); model.hands.wheel_radius = car.get_meta("wheel_radius")
+	else:
+		model.hands.wheel_centre = Vector3(0.37, 0.98, 0.33); model.hands.wheel_tilt = deg_to_rad(24.0); model.hands.wheel_radius = 0.185
+
+## vehicles button (test phase): each tap puts the next vehicle 7 m in front of the camera, on the ground
+func pick_next_vehicle() -> void:
+	if in_car or car_state != "" or player == null: return
+	var ids: Array = VK.db().keys()
+	if ids.is_empty(): return
+	pick_i = (pick_i + 1) % ids.size()
+	var id: String = ids[pick_i]
+	if is_instance_valid(picked):
+		if car == picked: car = null
+		picked.queue_free()
+	var fwd := -Vector3(sin(yaw), 0, cos(yaw))
+	var p := player.global_position + fwd * 7.0
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 30, 0), p + Vector3(0, -60, 0), 1)
+	q.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty(): p.y = hit.position.y
+	var heavy: bool = float(VK.spec(id)["mass_kg"]) > 3000.0
+	picked = make_vehicle(id, p + Vector3(0, 0.8 if heavy else 0.6, 0), atan2(fwd.x, fwd.z) + PI / 2)
+	if ui_host: ui_host.toast("%s - %d كم/سا" % [VEH_AR.get(id, id), int(VK.spec(id)["top_speed_kmh"])])
+
+## the civilian vehicle the player can get into: the nearest of the Logan and the picked one
+func civ_nearest(logan: VehicleBody3D, logan_door: Node3D) -> Array:
+	if not is_instance_valid(picked) or player == null: return [logan, logan_door]
+	if logan == null or player.global_position.distance_to(picked.global_position) < player.global_position.distance_to(logan.global_position):
+		return [picked, picked.get_meta("door_node")]
+	return [logan, logan_door]
+
 func near_car() -> bool:
-	return car != null and not in_car and car_state == "" and player != null and not model.is_busy() and player.global_position.distance_to(car.global_position) < 4.5
+	return car != null and not in_car and car_state == "" and player != null and not model.is_busy() and player.global_position.distance_to(car.global_transform * door_pos()) < 3.2
 
 func toggle_car() -> void:
 	if car == null: return
@@ -1141,7 +1245,7 @@ func toggle_car() -> void:
 		if abs(car.linear_velocity.length()) > 2.0: return                     # stop first
 		car_state = "out"; car_t = 0.0; car.engine_force = 0.0; car.brake = 40.0
 		model.ext_begin()
-	elif player.global_position.distance_to(car.global_position) < 3.5:
+	elif player.global_position.distance_to(car.global_transform * door_pos()) < 2.5:
 		in_car = true; auto_run = false; car_state = "in"; car_t = 0.0
 		player.collision_layer = 0; player.collision_mask = 0; player.velocity = Vector3.ZERO
 		car.brake = 40.0; spring.add_excluded_object(car.get_rid())
@@ -1149,7 +1253,7 @@ func toggle_car() -> void:
 
 func finish_exit() -> void:
 	in_car = false; car_state = ""
-	player.global_position = car.global_transform * DOOR + Vector3(0, 0.15, 0)
+	player.global_position = car.global_transform * door_pos() + Vector3(0, 0.15, 0)
 	player.velocity = Vector3.ZERO; player.collision_layer = 1; player.collision_mask = 1
 	model.ext_end()
 	model.transform = Transform3D(Basis(Vector3.UP, atan2(car.global_basis.z.x, car.global_basis.z.z)), Vector3.ZERO)
@@ -1158,7 +1262,8 @@ var flip_t := 0.0
 func car_stability(dt: float) -> void:
 	# keep the car on its wheels: soft anti-roll torque, and put it back upright if it ever ends on its side/roof
 	var up := car.global_basis.y
-	car.apply_torque(up.cross(Vector3.UP) * 9000.0 - car.angular_velocity * Vector3(1, 0, 1) * 900.0)
+	if car.has_meta("balance"): VK.balance_step(car, dt)                  # two-wheelers: lean/upright controller
+	else: car.apply_torque(up.cross(Vector3.UP) * 8.2 * car.mass - car.angular_velocity * Vector3(1, 0, 1) * 0.82 * car.mass)
 	if up.y < 0.35 and car.linear_velocity.length() < 2.0:
 		flip_t += dt
 		if flip_t > 1.5:
@@ -1182,39 +1287,42 @@ func drive(input: Vector2, dt: float) -> void:
 			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
 			if tin >= 0.0 and model.ext_clip != "sit_in" and tin < dur:
 				model.ext_play("sit_in")
-			car_pose(DOOR.lerp(SEAT, smoothstep(0.0, 1.0, clamp(tin / (dur * 0.8), 0.0, 1.0))))
+			car_pose(door_pos().lerp(seat_pos(), smoothstep(0.0, 1.0, clamp(tin / (dur * 0.8), 0.0, 1.0))))
 			if tin >= dur + DOOR_T:
 				set_door(0.0); car_state = ""; car.brake = 0.0
-				model.ext_drive(car, SEAT)                       # drive loop + hands on the wheel + feet on the pedals
+				set_hands_for_car(); model.ext_drive(car, seat_pos())                       # drive loop + hands on the wheel + feet on the pedals
 		else:
 			set_door(min(car_t / DOOR_T, 1.0) if tin < dur else 1.0 - (tin - dur) / DOOR_T)
 			if tin >= 0.0 and model.ext_clip != "sit_out" and tin < dur: model.ext_play("sit_out")
-			car_pose(SEAT.lerp(DOOR, smoothstep(0.0, 1.0, clamp((tin - dur * 0.2) / (dur * 0.8), 0.0, 1.0))))
+			car_pose(seat_pos().lerp(door_pos(), smoothstep(0.0, 1.0, clamp((tin - dur * 0.2) / (dur * 0.8), 0.0, 1.0))))
 			if tin >= dur + DOOR_T:
 				set_door(0.0); finish_exit()
 		return
 	player.global_position = car.global_position + Vector3(0, 3, 0)       # (collision off) keeps the capsule out of the way
-	car_pose(SEAT)
+	car_pose(seat_pos())
 	var fwd_v := car.global_basis.z
 	var v := car.linear_velocity.dot(fwd_v)                                 # m/s, + = forward
 	var held: Array = car_held.values()
-	if not held.is_empty() or "--drive" not in OS.get_cmdline_user_args():
+	if not held.is_empty() or ("--drive" not in OS.get_cmdline_user_args() and "--vehgas" not in OS.get_cmdline_user_args()):
 		input = Vector2((1.0 if "c_right" in held else 0.0) - (1.0 if "c_left" in held else 0.0), (1.0 if "c_brake" in held else 0.0) - (1.0 if "c_gas" in held else 0.0))
 		if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT):
 			input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	var thr := -input.y
-	car.brake = 0.0
-	if thr > 0.05:
-		car.engine_force = (LOGAN_FORCE * thr if v * 3.6 < LOGAN_TOP_KMH else 0.0) if v > -0.5 else 0.0   # real Logan: 0-100 ~13 s, 160 km/h
-		if v < -0.5: car.brake = 45.0
-	elif thr < -0.05:
-		if v > 0.8: car.engine_force = 0.0; car.brake = 55.0 * -thr          # brake first
-		else: car.engine_force = 2000.0 * thr                                # then reverse
+	if car.has_meta("vid"):
+		car_steer = VK.drive_step(car, -input.y, input.x, car_steer, dt)      # engine/limiter/brake/reverse/steering from vehicles.json
 	else:
-		car.engine_force = 0.0; car.brake = 6.0                              # engine braking
-	var max_st: float = lerp(0.6, 0.18, clamp(abs(v) / 25.0, 0.0, 1.0))     # less steering at speed
-	car_steer = move_toward(car_steer, -input.x * max_st, 2.5 * dt)
-	car.steering = car_steer
+		var thr := -input.y
+		car.brake = 0.0
+		if thr > 0.05:
+			car.engine_force = (LOGAN_FORCE * thr if v * 3.6 < LOGAN_TOP_KMH else 0.0) if v > -0.5 else 0.0   # real Logan: 0-100 ~13 s, 160 km/h
+			if v < -0.5: car.brake = 45.0
+		elif thr < -0.05:
+			if v > 0.8: car.engine_force = 0.0; car.brake = 55.0 * -thr          # brake first
+			else: car.engine_force = 2000.0 * thr                                # then reverse
+		else:
+			car.engine_force = 0.0; car.brake = 6.0                              # engine braking
+		var max_st: float = lerp(0.6, 0.18, clamp(abs(v) / 25.0, 0.0, 1.0))     # less steering at speed
+		car_steer = move_toward(car_steer, -input.x * max_st, 2.5 * dt)
+		car.steering = car_steer
 	# camera behind the car when the player is not steering it
 	look_idle += dt
 	if look_idle > 0.6 and look_id < 0 and abs(v) > 1.0:
@@ -1257,7 +1365,7 @@ func _physics_process(dt: float) -> void:
 	if player and model and not in_car and car_state == "" and model.state == CharacterRig.S.GROUND and model._seq.is_empty() and player.collision_mask == 0:
 		player.collision_layer = 1; player.collision_mask = 1; model.remove_meta("col") if model.has_meta("col") else null
 	if player == null or car == null: return          # (Tokyo: until the spawn point is found)
-	hosp_door_update(dt)
+	hosp_door_update(dt); vehicles_idle(dt)
 	barrier_update(dt)
 	route_update(dt)
 	props_update(dt)
@@ -1267,6 +1375,7 @@ func _physics_process(dt: float) -> void:
 	var kb := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if kb.length() > 0.1: input = kb
 	var want_sprint := sprint or auto_run or Input.is_key_pressed(KEY_SHIFT)
+	if in_car and "--vehgas" in OS.get_cmdline_user_args(): input = Vector2(0, -1)
 	if "--drive" in OS.get_cmdline_user_args():          # test hook: get in the car and drive off
 		if not in_car and car_state == "" and _frames >= 10 and not _drive_started: _drive_started = true; player.global_position = car.global_position + Vector3(0, 0, -1.5); toggle_car()
 		if in_car: input = Vector2(0.25 if (_frames > 120 and not "--straight" in OS.get_cmdline_user_args()) else 0.0, -1)
@@ -1694,6 +1803,7 @@ func btn_pos(n: String) -> Vector2:
 		"cam": return Vector2(vs.x - 45, 170)
 		"char": return Vector2(vs.x - 45, 245)
 		"fly": return Vector2(vs.x - 45, 320)
+		"veh": return Vector2(vs.x - 45, 395)
 		"fly_up": return Vector2(vs.x - 80, vs.y - 300)
 		"fly_dn": return Vector2(vs.x - 80, vs.y - 150)
 		"fly_land": return Vector2(vs.x - 240, vs.y - 300)
@@ -1712,7 +1822,7 @@ func make_ui() -> void:
 	fps_label = Label.new(); fps_label.position = Vector2(256, 12); fps_label.add_theme_font_size_override("font_size", 22)
 	layer.add_child(fps_label)
 	var cr := Label.new(); cr.add_theme_font_size_override("font_size", 11); cr.modulate = Color(1, 1, 1, 0.55)
-	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: Microsoft Rocketbox (MIT), CMU Graphics Lab mocap, Quaternius UAL (CC0)  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0)"
+	cr.text = "Car: \"2009 Dacia Logan\" by Dave Love (Sketchfab), CC BY 4.0  ·  Characters: Microsoft Rocketbox (MIT)  ·  Motion: Microsoft Rocketbox (MIT), CMU Graphics Lab mocap, Quaternius UAL (CC0)  ·  Map: 3D city model PLATEAU (MLIT Japan), CC BY 4.0  ·  Map roads: © OpenStreetMap contributors (ODbL)  ·  Facades: ambientCG (CC0) · Trees: Poly Haven (CC0) · Hospital props: Sketchfab artists, CC BY 4.0 (loxfear, EDIIIC, gunnarcorrea, daonware, demagdev, sousinho, MateoParra, NicolasVB, Matt_LeMoine, maxencerouillet, pistonstone, LukasBobor, EvanPetrov, exiS7-Gs, anasrar, cyclonicninja69, hippostance, MH..., giimann, Melonpolygons, muwanga, AleixoAlonso, RenendStudio, ahmagh2e, UgurYksk) · Furniture, plants, photos: Poly Haven (CC0) · Vehicles: Sketchfab artists, CC BY 4.0 (comrade1280, GRIP420, davidbroutian, hawol, Alex.Ka., cmitche1, PusztaiAndras, ondrasaur, egelsky, Lexyc16, Mehrdad995GTa, medraphc, minghau, EmanuelRestrepoVelez, VIS-All, Pavlo_Holubov, David_Holiday) · Countryside: ambientCG, Poly Haven (CC0) · Font: IBM Plex Sans Arabic (OFL) · Full list: CREDITS.txt"
 	cr.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); cr.position = Vector2(12, -20); layer.add_child(cr); credits_label = cr
 	kit = UiKit.new()                                   # loads res://fonts/IBMPlexSansArabic-Bold.ttf
 	var kit_layer := CanvasLayer.new(); kit_layer.layer = 5; add_child(kit_layer)     # above the Hud layer (1)
@@ -1758,6 +1868,7 @@ func _input(e: InputEvent) -> void:
 				if look_id < 0: look_id = e.index; look_last = e.position; look_idle = 0.0
 				return
 			if hit("fly", e.position, 38) and (fly or can_fly()): fly_toggle(); return
+			if not fly and hit("veh", e.position, 38): pick_next_vehicle(); return
 			if fly:
 				for b in ["fly_up", "fly_dn"]:
 					if hit(b, e.position, 55): fly_held[e.index] = b; return
@@ -1846,6 +1957,13 @@ func _shot_tick() -> void:
 			print("SIT ", model.sit(nearest_seat(2.0)), " seats=", sit_points.size())
 		if a == "--run": auto_run = true
 		if a == "--sprintui": joy_id = 0; joy_origin = Vector2(260, 520); joy_vec = Vector2(0, -1); sprint = true
+	for a2 in args:                                           # test hook: --vehtest=<id>: spawn it, get in, full gas, print km/h
+		if not a2.begins_with("--vehtest="): continue
+		var vid := a2.substr(10)
+		if _frames == 15:
+			var ids: Array = VK.db().keys(); pick_i = ids.find(vid) - 1; pick_next_vehicle()
+		if _frames == 70 and is_instance_valid(picked): car = picked; car_door = picked.get_meta("door_node"); player.global_position = picked.global_transform * door_pos(); toggle_car()
+		if in_car and car == picked and _frames % 60 == 0: print("VT ", vid, " t=", _frames, " kmh=", int(car.linear_velocity.length() * 3.6), " up=", snappedf(car.global_basis.y.y, 0.01), " st=", car_state)
 	if "--nohud" in args and ui:                              # test hook: clean frames (no HUD)
 		ui.visible = false
 		if fps_label: fps_label.visible = false

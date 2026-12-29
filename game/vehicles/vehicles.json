@@ -1,0 +1,6966 @@
+{
+ "_doc": {
+  "coords": "Godot local space of the GLB: +Z = forward (VehicleBody3D forward, same as car_logan.glb), +X = left/driver side, +Y = up, origin on the ground at the bounding-box centre.",
+  "engine_force": "VehicleBody3D.engine_force at full throttle. Godot applies it at EVERY traction wheel (so total thrust = engine_force x traction_wheels). Value calibrated in Godot 4.8 headless (see sim_check) together with linear_damp.",
+  "linear_damp": "set vb.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE and vb.linear_damp = this value. Godot damping acts as drag (a = F/m - c*v); the project default (0.1, combine) is too strong for slow heavy vehicles to reach their top speed.",
+  "top_speed_kmh": "main.gd has no speed limiter: fade engine_force to 0 between 0.9 and 1.0 x top speed (drag is not simulated).",
+  "brake": "full brake value (Logan 55) scaled by mass and class; engine_brake = 0.11 * brake (Logan 6).",
+  "reverse_force": "0.62 * engine_force (Logan 2000/3200), reverse top speed 25 km/h suggested.",
+  "steering": "steer_max_rad from the real turning radius: asin(wheelbase / radius); at speed lerp to steer_min_rad by steer_speed_ref_ms (Logan 0.6 -> 0.18 at 25 m/s).",
+  "suspension_max_force": "per wheel, 9000 * mass/1100 * 4/wheel_count (Godot multiplies suspension force by chassis mass, so stiffness/damping stay per class).",
+  "seat_hpoint / door_hinge": "ESTIMATES (Seat_Driver / DoorHinge_FL empties in each GLB). The Logan SEAT/DOOR constants are rig-specific: calibrate once with the --carside hook, then apply the same offset.",
+  "tiers": "civ_slow / civ_normal / civ_fast for civilians; service / job_truck for jobs.",
+  "logan_reference": "Measured in Godot 4.8 with main.gd values (engine_force 3200 on 2 front wheels, default damping 0.1): 0-100 in 6.5 s, top 209 km/h, about twice as quick as a real 1.4 Logan (~13 s, ~160 km/h). Realistic equivalent: engine_force ~1630, linear_damp 0.053 (REPLACE), limiter at 160 km/h.",
+  "seat": "godot.seat: seat = rig root while driving (replaces main.gd SEAT), door = get-in/out spot (replaces DOOR), pedal = ankle offset from seat (rig FootGrounder uses 0.40/0.62 hard-coded), wheel_centre/tilt/radius = CharacterRig.hands steering-wheel IK. Calibrated against the Logan: rig root -0.733 m from the measured cushion, door spot 0.286 m outside the body side, seat x = 0.466 x body half-width.",
+  "balance": "two-wheelers only: roll PD controller, torque = mass * (kp * (lean_target - roll) - kd * roll_rate) about the forward axis; lean_target = atan(v^2 * tan(-steering) / (wheelbase * g)) clamped to max_lean_deg; below hold_speed_ms the target is 0 with kp * hold_gain (kickstand)."
+ },
+ "vehicles": {
+  "ambulance": {
+   "name": "إسعاف المدينة — Ambulance",
+   "tier": "service",
+   "glb": "ambulance.glb",
+   "mass_kg": 3500,
+   "top_speed_kmh": 140,
+   "accel_0_100_s": 19.0,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 4,
+   "fuel_tank_l": 75,
+   "sound_profile": "diesel_van_2l5",
+   "extra": {
+    "siren": "siren_ambulance",
+    "lights": "beacon_blue"
+   },
+   "godot": {
+    "mass": 3500,
+    "engine_force": 3794,
+    "traction_wheels": 2,
+    "linear_damp": 0.0446,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2352,
+    "brake": 91.3,
+    "engine_brake": 10.0,
+    "steer_max_rad": 0.581,
+    "steer_min_rad": 0.16,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 6.6,
+    "center_of_mass": [
+     0.0,
+     0.78,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.59,
+      1.84,
+      6.4
+     ],
+     "centre": [
+      0.0,
+      1.27,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.15,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 40,
+     "suspension_max_force": 28636,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.0,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.995,
+       0.36,
+       2.332
+      ],
+      "radius": 0.361,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.995,
+       0.36,
+       2.332
+      ],
+      "radius": 0.361,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.925,
+       0.36,
+       -1.292
+      ],
+      "radius": 0.361,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.925,
+       0.36,
+       -1.292
+      ],
+      "radius": 0.361,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "van",
+     "seat": [
+      0.631,
+      0.515,
+      1.712
+     ],
+     "door": [
+      1.547,
+      0.0,
+      1.712
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.631,
+      1.525,
+      2.162
+     ],
+     "wheel_tilt_deg": 35.0,
+     "wheel_radius": 0.21,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - 0.90 m (van headroom)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.947,
+    "length": 6.6,
+    "height": 2.919
+   },
+   "wheelbase_m": 3.624,
+   "markers": {
+    "Seat_Driver": [
+     0.619,
+     0.75,
+     1.782
+    ],
+    "DoorHinge_FL": [
+     1.473,
+     1.05,
+     2.332
+    ]
+   },
+   "source": {
+    "title": "Rettungswagen / Krankenwagen /  Ambulance",
+    "author": "GRIP420",
+    "author_display": "GRIP420",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/rettungswagen-krankenwagen-ambulance-e6c4858d34f0440394c2aa772ebaca38",
+    "sketchfab_uid": "e6c4858d34f0440394c2aa772ebaca38",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-153/e6c4858d34f0440394c2aa772ebaca38.glb"
+   },
+   "sim_check": {
+    "measured_s": 19.1,
+    "target_s": 19.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 138.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 19.1,
+    "kit_vmax_kmh": 138.0,
+    "brake_from_kmh": 130.2,
+    "brake_m": 90.1,
+    "decel_g": 0.74,
+    "decel_target_g": 0.75,
+    "reverse_kmh": -24.0,
+    "min_up": 0.999,
+    "upright_end": true
+   },
+   "calibration_key": [
+    3500,
+    19.0,
+    null,
+    140,
+    0.0446
+   ]
+  },
+  "rescue_van": {
+   "name": "الحماية المدنية — Rescue van",
+   "tier": "service",
+   "glb": "rescue_van.glb",
+   "mass_kg": 3700,
+   "top_speed_kmh": 135,
+   "accel_0_100_s": 21.0,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 4,
+   "fuel_tank_l": 75,
+   "sound_profile": "diesel_van_2l5",
+   "extra": {
+    "siren": "siren_civil_protection",
+    "lights": "beacon_blue"
+   },
+   "godot": {
+    "mass": 3700,
+    "engine_force": 3708,
+    "traction_wheels": 2,
+    "linear_damp": 0.0428,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2299,
+    "brake": 97.8,
+    "engine_brake": 10.8,
+    "steer_max_rad": 0.581,
+    "steer_min_rad": 0.16,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 6.6,
+    "center_of_mass": [
+     0.0,
+     0.78,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.59,
+      1.84,
+      6.4
+     ],
+     "centre": [
+      0.0,
+      1.27,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.15,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 40,
+     "suspension_max_force": 30273,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.0,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.995,
+       0.36,
+       2.332
+      ],
+      "radius": 0.361,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.995,
+       0.36,
+       2.332
+      ],
+      "radius": 0.361,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.925,
+       0.36,
+       -1.292
+      ],
+      "radius": 0.361,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.925,
+       0.36,
+       -1.292
+      ],
+      "radius": 0.361,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "van",
+     "seat": [
+      0.631,
+      0.515,
+      1.712
+     ],
+     "door": [
+      1.547,
+      0.0,
+      1.712
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.631,
+      1.525,
+      2.162
+     ],
+     "wheel_tilt_deg": 35.0,
+     "wheel_radius": 0.21,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - 0.90 m (van headroom)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.947,
+    "length": 6.6,
+    "height": 2.919
+   },
+   "wheelbase_m": 3.624,
+   "markers": {
+    "Seat_Driver": [
+     0.619,
+     0.75,
+     1.782
+    ],
+    "DoorHinge_FL": [
+     1.473,
+     1.05,
+     2.332
+    ]
+   },
+   "source": {
+    "title": "Rettungswagen / Krankenwagen /  Ambulance",
+    "author": "GRIP420",
+    "author_display": "GRIP420",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/rettungswagen-krankenwagen-ambulance-e6c4858d34f0440394c2aa772ebaca38",
+    "sketchfab_uid": "e6c4858d34f0440394c2aa772ebaca38",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-153/e6c4858d34f0440394c2aa772ebaca38.glb"
+   },
+   "sim_check": {
+    "measured_s": 21.1,
+    "target_s": 21.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 133.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 21.1,
+    "kit_vmax_kmh": 133.0,
+    "brake_from_kmh": 125.6,
+    "brake_m": 83.9,
+    "decel_g": 0.74,
+    "decel_target_g": 0.75,
+    "reverse_kmh": -24.0,
+    "min_up": 0.999,
+    "upright_end": true
+   },
+   "calibration_key": [
+    3700,
+    21.0,
+    null,
+    135,
+    0.0428
+   ]
+  },
+  "police": {
+   "name": "شرطة — Patrol sedan",
+   "tier": "service",
+   "glb": "police.glb",
+   "mass_kg": 1700,
+   "top_speed_kmh": 210,
+   "accel_0_100_s": 8.5,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 5,
+   "fuel_tank_l": 72,
+   "sound_profile": "petrol_v8_police",
+   "extra": {
+    "siren": "siren_police",
+    "lights": "lightbar_blue"
+   },
+   "godot": {
+    "mass": 1700,
+    "engine_force": 3497,
+    "traction_wheels": 2,
+    "linear_damp": 0.0564,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2168,
+    "brake": 46.1,
+    "engine_brake": 5.1,
+    "steer_max_rad": 0.481,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 30,
+    "turn_radius_m": 6.0,
+    "center_of_mass": [
+     0.0,
+     0.388,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.76,
+      1.18,
+      5.01
+     ],
+     "centre": [
+      0.0,
+      0.82,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.17,
+     "suspension_stiffness": 50,
+     "suspension_max_force": 13909,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 2.3,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.743,
+       0.342,
+       1.48
+      ],
+      "radius": 0.342,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.744,
+       0.342,
+       1.48
+      ],
+      "radius": 0.342,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.744,
+       0.342,
+       -1.298
+      ],
+      "radius": 0.342,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.743,
+       0.342,
+       -1.298
+      ],
+      "radius": 0.342,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.401,
+      -0.113,
+      -0.064
+     ],
+     "door": [
+      1.147,
+      0.0,
+      -0.064
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.401,
+      0.897,
+      0.386
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.999,
+    "length": 5.166,
+    "height": 1.878
+   },
+   "wheelbase_m": 2.778,
+   "markers": {
+    "Seat_Driver": [
+     0.42,
+     0.5,
+     0.43
+    ],
+    "DoorHinge_FL": [
+     0.999,
+     0.8,
+     0.98
+    ]
+   },
+   "source": {
+    "title": "Generic civil service vehicles pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+    "sketchfab_uid": "8ff2a13f30914932a70c7950cfa58465",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-136/8ff2a13f30914932a70c7950cfa58465.glb"
+   },
+   "sim_check": {
+    "measured_s": 8.6,
+    "target_s": 8.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 208.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 8.6,
+    "kit_vmax_kmh": 208.0,
+    "brake_from_kmh": 194.1,
+    "brake_m": 172.3,
+    "decel_g": 0.86,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1700,
+    8.5,
+    null,
+    210,
+    0.0564
+   ]
+  },
+  "fire_truck": {
+   "name": "الحماية المدنية — Fire engine",
+   "tier": "service",
+   "glb": "fire_truck.glb",
+   "mass_kg": 14000,
+   "top_speed_kmh": 100,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 22.0,
+   "drive": "RWD",
+   "seats": 6,
+   "fuel_tank_l": 300,
+   "sound_profile": "diesel_truck_9l",
+   "extra": {
+    "siren": "siren_fire",
+    "lights": "beacon_blue"
+   },
+   "godot": {
+    "mass": 14000,
+    "engine_force": 7227,
+    "traction_wheels": 2,
+    "linear_damp": 0.0297,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 4481,
+    "brake": 278.6,
+    "engine_brake": 30.6,
+    "steer_max_rad": 0.449,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 9.5,
+    "center_of_mass": [
+     0.0,
+     0.93,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.28,
+      2.32,
+      8.11
+     ],
+     "centre": [
+      0.0,
+      1.69,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 114545,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.878,
+       0.509,
+       2.21
+      ],
+      "radius": 0.509,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.874,
+       0.509,
+       2.206
+      ],
+      "radius": 0.509,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.729,
+       0.509,
+       -1.908
+      ],
+      "radius": 0.509,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.71,
+       0.509,
+       -1.911
+      ],
+      "radius": 0.509,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.521,
+      0.719,
+      2.108
+     ],
+     "door": [
+      1.39,
+      0.0,
+      2.108
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.521,
+      1.669,
+      2.528
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.59,
+    "length": 8.356,
+    "height": 2.933
+   },
+   "wheelbase_m": 4.121,
+   "markers": {
+    "Seat_Driver": [
+     0.544,
+     1.35,
+     2.458
+    ],
+    "DoorHinge_FL": [
+     1.295,
+     1.65,
+     3.008
+    ]
+   },
+   "source": {
+    "title": "Generic civil service vehicles pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+    "sketchfab_uid": "8ff2a13f30914932a70c7950cfa58465",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-136/8ff2a13f30914932a70c7950cfa58465.glb"
+   },
+   "sim_check": {
+    "measured_s": 22.0,
+    "target_s": 22.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 99.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 22.0,
+    "kit_vmax_kmh": 99.0,
+    "brake_from_kmh": 94.2,
+    "brake_m": 65.5,
+    "decel_g": 0.53,
+    "decel_target_g": 0.55,
+    "reverse_kmh": -16.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    14000,
+    null,
+    22.0,
+    100,
+    0.0297
+   ]
+  },
+  "army_truck": {
+   "name": "Army 6x6 cargo truck",
+   "tier": "service",
+   "glb": "army_truck.glb",
+   "mass_kg": 11000,
+   "top_speed_kmh": 90,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 26.0,
+   "drive": "AWD",
+   "seats": 2,
+   "fuel_tank_l": 350,
+   "sound_profile": "diesel_truck_v8_military",
+   "godot": {
+    "mass": 11000,
+    "engine_force": 1680,
+    "traction_wheels": 6,
+    "linear_damp": 0.0293,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1042,
+    "brake": 144.1,
+    "engine_brake": 15.9,
+    "steer_max_rad": 0.44,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 16,
+    "turn_radius_m": 11.0,
+    "center_of_mass": [
+     0.0,
+     1.123,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.58,
+      2.65,
+      6.87
+     ],
+     "centre": [
+      0.0,
+      1.93,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.22,
+     "suspension_travel": 0.28,
+     "suspension_stiffness": 34,
+     "suspension_max_force": 60000,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 1.9,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       1.124,
+       0.535,
+       2.133
+      ],
+      "radius": 0.535,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -1.121,
+       0.535,
+       2.133
+      ],
+      "radius": 0.535,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.857,
+       0.537,
+       -1.174
+      ],
+      "radius": 0.537,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL2",
+      "pos": [
+       0.857,
+       0.537,
+       -2.556
+      ],
+      "radius": 0.537,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.855,
+       0.537,
+       -1.174
+      ],
+      "radius": 0.537,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR2",
+      "pos": [
+       -0.857,
+       0.537,
+       -2.556
+      ],
+      "radius": 0.537,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.701,
+      0.788,
+      2.183
+     ],
+     "door": [
+      1.594,
+      0.0,
+      2.183
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.701,
+      1.738,
+      2.603
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.931,
+    "length": 7.083,
+    "height": 3.353
+   },
+   "wheelbase_m": 4.689,
+   "markers": {
+    "Seat_Driver": [
+     0.615,
+     1.35,
+     2.383
+    ],
+    "DoorHinge_FL": [
+     1.465,
+     1.65,
+     2.933
+    ]
+   },
+   "source": {
+    "title": "Kamaz 5330",
+    "author": "davidbroutian",
+    "author_display": "Brout",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/kamaz-5330-e86a62f4b8c84e03b2c6e32c51474bc7",
+    "sketchfab_uid": "e86a62f4b8c84e03b2c6e32c51474bc7",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-116/e86a62f4b8c84e03b2c6e32c51474bc7.glb"
+   },
+   "sim_check": {
+    "measured_s": 26.0,
+    "target_s": 26.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 89.0,
+    "upright": true,
+    "wheels_found": 6,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 26.0,
+    "kit_vmax_kmh": 89.0,
+    "brake_from_kmh": 84.7,
+    "brake_m": 54.3,
+    "decel_g": 0.52,
+    "decel_target_g": 0.5,
+    "reverse_kmh": -14.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    11000,
+    null,
+    26.0,
+    90,
+    0.0293
+   ]
+  },
+  "army_jeep": {
+   "name": "Army light 4x4",
+   "tier": "service",
+   "glb": "army_jeep.glb",
+   "mass_kg": 1650,
+   "top_speed_kmh": 115,
+   "accel_0_100_s": 32.0,
+   "accel_0_60_s": 10.0,
+   "drive": "AWD",
+   "seats": 7,
+   "fuel_tank_l": 78,
+   "sound_profile": "petrol_4cyl_old_4x4",
+   "godot": {
+    "mass": 1650,
+    "engine_force": 612,
+    "traction_wheels": 4,
+    "linear_damp": 0.0372,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 379,
+    "brake": 44.2,
+    "engine_brake": 4.9,
+    "steer_max_rad": 0.402,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 20,
+    "turn_radius_m": 6.3,
+    "center_of_mass": [
+     0.0,
+     0.522,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.78,
+      1.24,
+      3.9
+     ],
+     "centre": [
+      0.0,
+      0.85,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.18,
+     "suspension_travel": 0.26,
+     "suspension_stiffness": 32,
+     "suspension_max_force": 13500,
+     "damping_compression": 1.9,
+     "damping_relaxation": 2.4,
+     "friction_slip": 2.0,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.715,
+       0.374,
+       1.301
+      ],
+      "radius": 0.374,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.765,
+       0.374,
+       1.301
+      ],
+      "radius": 0.374,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.698,
+       0.374,
+       -1.164
+      ],
+      "radius": 0.374,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.695,
+       0.374,
+       -1.164
+      ],
+      "radius": 0.374,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.412,
+      0.217,
+      -0.069
+     ],
+     "door": [
+      1.171,
+      0.0,
+      -0.069
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.412,
+      1.227,
+      0.381
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.027,
+    "length": 4.025,
+    "height": 1.965
+   },
+   "wheelbase_m": 2.465,
+   "markers": {
+    "Seat_Driver": [
+     0.426,
+     0.65,
+     0.251
+    ],
+    "DoorHinge_FL": [
+     1.013,
+     0.95,
+     0.801
+    ]
+   },
+   "source": {
+    "title": "UAZ 001 УАЗ",
+    "author": "hawol",
+    "author_display": "hawol",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/uaz-001-09016f12adde42e996c29209635e2b92",
+    "sketchfab_uid": "09016f12adde42e996c29209635e2b92",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-156/09016f12adde42e996c29209635e2b92.glb"
+   },
+   "sim_check": {
+    "measured_s": 32.1,
+    "target_s": 32.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 114.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 32.1,
+    "kit_vmax_kmh": 114.0,
+    "brake_from_kmh": 107.2,
+    "brake_m": 62.6,
+    "decel_g": 0.72,
+    "decel_target_g": 0.75,
+    "reverse_kmh": -22.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1650,
+    32.0,
+    10.0,
+    115,
+    0.0372
+   ]
+  },
+  "press_van": {
+   "name": "صحافة — Press minivan",
+   "tier": "service",
+   "glb": "press_van.glb",
+   "mass_kg": 1700,
+   "top_speed_kmh": 175,
+   "accel_0_100_s": 12.5,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 7,
+   "fuel_tank_l": 60,
+   "sound_profile": "diesel_4cyl_2l",
+   "godot": {
+    "mass": 1700,
+    "engine_force": 2525,
+    "traction_wheels": 2,
+    "linear_damp": 0.0489,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1566,
+    "brake": 45.3,
+    "engine_brake": 5.0,
+    "steer_max_rad": 0.513,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 24,
+    "turn_radius_m": 5.8,
+    "center_of_mass": [
+     0.0,
+     0.438,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.64,
+      1.11,
+      4.47
+     ],
+     "centre": [
+      0.0,
+      0.77,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.13,
+     "suspension_travel": 0.19,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 13909,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.1,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.705,
+       0.318,
+       1.49
+      ],
+      "radius": 0.318,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.711,
+       0.318,
+       1.483
+      ],
+      "radius": 0.318,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.72,
+       0.318,
+       -1.35
+      ],
+      "radius": 0.318,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.696,
+       0.318,
+       -1.358
+      ],
+      "radius": 0.318,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.389,
+      0.164,
+      -0.096
+     ],
+     "door": [
+      1.121,
+      0.0,
+      -0.096
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.389,
+      1.174,
+      0.354
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.868,
+    "length": 4.609,
+    "height": 1.763
+   },
+   "wheelbase_m": 2.848,
+   "markers": {
+    "Seat_Driver": [
+     0.392,
+     0.5,
+     0.436
+    ],
+    "DoorHinge_FL": [
+     0.934,
+     0.8,
+     0.986
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 12.6,
+    "target_s": 12.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 173.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 12.6,
+    "kit_vmax_kmh": 173.0,
+    "brake_from_kmh": 162.6,
+    "brake_m": 130.9,
+    "decel_g": 0.79,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1700,
+    12.5,
+    null,
+    175,
+    0.0489
+   ]
+  },
+  "taxi": {
+   "name": "طاكسي — Taxi saloon",
+   "tier": "service",
+   "glb": "taxi.glb",
+   "mass_kg": 1100,
+   "top_speed_kmh": 175,
+   "accel_0_100_s": 11.5,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 5,
+   "fuel_tank_l": 70,
+   "sound_profile": "petrol_4cyl_1l6",
+   "extra": {
+    "roof_sign": true
+   },
+   "godot": {
+    "mass": 1100,
+    "engine_force": 1776,
+    "traction_wheels": 2,
+    "linear_damp": 0.0531,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1101,
+    "brake": 31.0,
+    "engine_brake": 3.4,
+    "steer_max_rad": 0.52,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 5.3,
+    "center_of_mass": [
+     0.0,
+     0.311,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.77,
+      0.91,
+      4.28
+     ],
+     "centre": [
+      0.0,
+      0.63,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 45,
+     "suspension_max_force": 9000,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.2,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.75,
+       0.313,
+       1.378
+      ],
+      "radius": 0.313,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.75,
+       0.313,
+       1.378
+      ],
+      "radius": 0.313,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.75,
+       0.313,
+       -1.257
+      ],
+      "radius": 0.313,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.75,
+       0.313,
+       -1.257
+      ],
+      "radius": 0.313,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.398,
+      -0.041,
+      -0.086
+     ],
+     "door": [
+      1.14,
+      0.0,
+      -0.086
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.398,
+      0.969,
+      0.364
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.017,
+    "length": 4.41,
+    "height": 1.45
+   },
+   "wheelbase_m": 2.635,
+   "markers": {
+    "Seat_Driver": [
+     0.423,
+     0.5,
+     0.328
+    ],
+    "DoorHinge_FL": [
+     1.008,
+     0.8,
+     0.878
+    ]
+   },
+   "source": {
+    "title": "1994 Peugeot 405 GLX (facelift version)",
+    "author": "Mehrdad995GTa",
+    "author_display": "Mehrdad995",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/1994-peugeot-405-glx-facelift-version-b9b69099434c45bdb3265417dd720752",
+    "sketchfab_uid": "b9b69099434c45bdb3265417dd720752",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-002/b9b69099434c45bdb3265417dd720752.glb"
+   },
+   "sim_check": {
+    "measured_s": 11.6,
+    "target_s": 11.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 173.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 11.5,
+    "kit_vmax_kmh": 173.0,
+    "brake_from_kmh": 161.8,
+    "brake_m": 122.2,
+    "decel_g": 0.84,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1100,
+    11.5,
+    null,
+    175,
+    0.0531
+   ]
+  },
+  "bus": {
+   "name": "حافلات المدينة — City bus",
+   "tier": "service",
+   "glb": "bus.glb",
+   "mass_kg": 12000,
+   "top_speed_kmh": 80,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 20.0,
+   "drive": "RWD",
+   "seats": 90,
+   "fuel_tank_l": 250,
+   "sound_profile": "diesel_bus_city",
+   "extra": {
+    "seated": 35,
+    "standing": 55,
+    "doors": "not separate"
+   },
+   "godot": {
+    "mass": 12000,
+    "engine_force": 7638,
+    "traction_wheels": 2,
+    "linear_damp": 0.0458,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 4736,
+    "brake": 211.5,
+    "engine_brake": 23.3,
+    "steer_max_rad": 0.593,
+    "steer_min_rad": 0.14,
+    "steer_speed_ref_ms": 16,
+    "turn_radius_m": 10.5,
+    "center_of_mass": [
+     0.0,
+     0.848,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.7,
+      2.25,
+      11.64
+     ],
+     "centre": [
+      0.0,
+      1.64,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 36,
+     "suspension_max_force": 98182,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.7,
+     "roll_influence": 0.01
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       1.056,
+       0.474,
+       3.211
+      ],
+      "radius": 0.474,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -1.049,
+       0.474,
+       3.211
+      ],
+      "radius": 0.474,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       1.138,
+       0.474,
+       -2.657
+      ],
+      "radius": 0.474,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -1.125,
+       0.474,
+       -2.657
+      ],
+      "radius": 0.474,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "bus",
+     "seat": [
+      0.69,
+      0.217,
+      4.85
+     ],
+     "door": [
+      1.599,
+      0.0,
+      4.85
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.69,
+      1.167,
+      5.27
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "typical low-floor bus driver cushion"
+    }
+   },
+   "dims_m": {
+    "width_x": 3.065,
+    "length": 12.0,
+    "height": 2.851
+   },
+   "wheelbase_m": 5.868,
+   "markers": {
+    "Seat_Driver": [
+     0.644,
+     1.1,
+     3.311
+    ],
+    "DoorHinge_FL": [
+     1.532,
+     1.4,
+     3.861
+    ]
+   },
+   "source": {
+    "title": "Low-Poly Stadtbus mit Interieur",
+    "author": "VIS-All",
+    "author_display": "VIS-All-3D",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/low-poly-stadtbus-mit-interieur-67201464998a4c9185d2d67da808aabc",
+    "sketchfab_uid": "67201464998a4c9185d2d67da808aabc",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-128/67201464998a4c9185d2d67da808aabc.glb"
+   },
+   "sim_check": {
+    "measured_s": 20.1,
+    "target_s": 20.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 79.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 20.0,
+    "kit_vmax_kmh": 79.0,
+    "brake_from_kmh": 74.1,
+    "brake_m": 44.2,
+    "decel_g": 0.49,
+    "decel_target_g": 0.5,
+    "reverse_kmh": -19.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    12000,
+    null,
+    20.0,
+    80,
+    0.0458
+   ]
+  },
+  "garbage_truck": {
+   "name": "نظافة المدينة — Refuse truck 2-axle",
+   "tier": "service",
+   "glb": "garbage_truck.glb",
+   "mass_kg": 16000,
+   "top_speed_kmh": 90,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 28.0,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 200,
+   "sound_profile": "diesel_truck_7l",
+   "extra": {
+    "beacon": "beacon_orange"
+   },
+   "godot": {
+    "mass": 16000,
+    "engine_force": 6807,
+    "traction_wheels": 2,
+    "linear_damp": 0.0272,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 4220,
+    "brake": 326.9,
+    "engine_brake": 36.0,
+    "steer_max_rad": 0.497,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 8.0,
+    "center_of_mass": [
+     0.0,
+     1.055,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.31,
+      2.65,
+      6.98
+     ],
+     "centre": [
+      0.0,
+      1.93,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 130909,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.905,
+       0.493,
+       2.303
+      ],
+      "radius": 0.493,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.839,
+       0.493,
+       2.303
+      ],
+      "radius": 0.493,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.905,
+       0.493,
+       -1.508
+      ],
+      "radius": 0.493,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.839,
+       0.493,
+       -1.508
+      ],
+      "radius": 0.493,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.702,
+      0.431,
+      2.253
+     ],
+     "door": [
+      1.596,
+      0.0,
+      2.253
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.702,
+      1.381,
+      2.673
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.62,
+    "length": 7.2,
+    "height": 3.349
+   },
+   "wheelbase_m": 3.811,
+   "markers": {
+    "Seat_Driver": [
+     0.55,
+     1.35,
+     2.553
+    ],
+    "DoorHinge_FL": [
+     1.31,
+     1.65,
+     3.103
+    ]
+   },
+   "source": {
+    "title": "Maintenance vehicles",
+    "author": "ondrasaur",
+    "author_display": "ondrasaur",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/maintenance-vehicles-601a416ce706453e8230b3b4c837ce84",
+    "sketchfab_uid": "601a416ce706453e8230b3b4c837ce84",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-116/601a416ce706453e8230b3b4c837ce84.glb"
+   },
+   "sim_check": {
+    "measured_s": 28.0,
+    "target_s": 28.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 89.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 28.0,
+    "kit_vmax_kmh": 89.0,
+    "brake_from_kmh": 84.8,
+    "brake_m": 52.9,
+    "decel_g": 0.53,
+    "decel_target_g": 0.55,
+    "reverse_kmh": -13.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    16000,
+    null,
+    28.0,
+    90,
+    0.0272
+   ]
+  },
+  "garbage_truck_xl": {
+   "name": "نظافة المدينة — Refuse truck 3-axle",
+   "tier": "service",
+   "glb": "garbage_truck_xl.glb",
+   "mass_kg": 24000,
+   "top_speed_kmh": 85,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 34.0,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 300,
+   "sound_profile": "diesel_truck_11l",
+   "extra": {
+    "beacon": "beacon_orange"
+   },
+   "godot": {
+    "mass": 24000,
+    "engine_force": 4333,
+    "traction_wheels": 4,
+    "linear_damp": 0.0245,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2686,
+    "brake": 346.6,
+    "engine_brake": 38.1,
+    "steer_max_rad": 0.452,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 9.5,
+    "center_of_mass": [
+     0.0,
+     0.971,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.32,
+      2.42,
+      7.37
+     ],
+     "centre": [
+      0.0,
+      1.76,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 130909,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.862,
+       0.475,
+       2.551
+      ],
+      "radius": 0.475,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.856,
+       0.475,
+       2.551
+      ],
+      "radius": 0.475,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.862,
+       0.475,
+       -0.417
+      ],
+      "radius": 0.475,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL2",
+      "pos": [
+       0.862,
+       0.475,
+       -1.598
+      ],
+      "radius": 0.475,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.818,
+       0.475,
+       -0.417
+      ],
+      "radius": 0.475,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR2",
+      "pos": [
+       -0.818,
+       0.475,
+       -1.598
+      ],
+      "radius": 0.475,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.706,
+      0.521,
+      2.501
+     ],
+     "door": [
+      1.603,
+      0.0,
+      2.501
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.706,
+      1.471,
+      2.921
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.634,
+    "length": 7.6,
+    "height": 3.069
+   },
+   "wheelbase_m": 4.149,
+   "markers": {
+    "Seat_Driver": [
+     0.553,
+     1.35,
+     2.801
+    ],
+    "DoorHinge_FL": [
+     1.317,
+     1.65,
+     3.351
+    ]
+   },
+   "source": {
+    "title": "Maintenance vehicles",
+    "author": "ondrasaur",
+    "author_display": "ondrasaur",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/maintenance-vehicles-601a416ce706453e8230b3b4c837ce84",
+    "sketchfab_uid": "601a416ce706453e8230b3b4c837ce84",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-116/601a416ce706453e8230b3b4c837ce84.glb"
+   },
+   "sim_check": {
+    "measured_s": 34.1,
+    "target_s": 34.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 84.0,
+    "upright": true,
+    "wheels_found": 6,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 34.1,
+    "kit_vmax_kmh": 84.0,
+    "brake_from_kmh": 80.1,
+    "brake_m": 45.4,
+    "decel_g": 0.56,
+    "decel_target_g": 0.55,
+    "reverse_kmh": -11.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    24000,
+    null,
+    34.0,
+    85,
+    0.0245
+   ]
+  },
+  "delivery_scooter": {
+   "name": "توصيل — Delivery scooter 125",
+   "tier": "service",
+   "glb": "delivery_scooter.glb",
+   "mass_kg": 115,
+   "top_speed_kmh": 95,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 7.5,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 8,
+   "sound_profile": "scooter_125_4t",
+   "extra": {
+    "needs": "two-wheeler balance helper"
+   },
+   "godot": {
+    "mass": 115,
+    "engine_force": 750,
+    "traction_wheels": 1,
+    "linear_damp": 0.0939,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 465,
+    "brake": 2.5,
+    "engine_brake": 0.3,
+    "steer_max_rad": 0.716,
+    "steer_min_rad": 0.12,
+    "steer_speed_ref_ms": 15,
+    "turn_radius_m": 1.8,
+    "center_of_mass": [
+     0.0,
+     0.34,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      0.76,
+      0.72,
+      1.75
+     ],
+     "centre": [
+      0.0,
+      0.49,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.1,
+     "suspension_travel": 0.1,
+     "suspension_stiffness": 40,
+     "suspension_max_force": 1882,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 3.4,
+     "roll_influence": 0.0
+    },
+    "wheels": [
+     {
+      "node": "Wheel_F",
+      "pos": [
+       -0.012,
+       0.209,
+       0.683
+      ],
+      "radius": 0.209,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_R",
+      "pos": [
+       -0.019,
+       0.209,
+       -0.499
+      ],
+      "radius": 0.209,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "bike",
+     "seat": [
+      0.0,
+      0.084,
+      -0.268
+     ],
+     "door": [
+      0.62,
+      0.0,
+      -0.268
+     ],
+     "pedal": [
+      0.0,
+      0.28,
+      0.35
+     ],
+     "wheel_centre": null,
+     "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip",
+     "source": "saddle ray column"
+    },
+    "balance": {
+     "kp": 40.0,
+     "kd": 8.0,
+     "max_lean_deg": 35,
+     "hold_speed_ms": 1.6,
+     "hold_gain": 2.0
+    }
+   },
+   "dims_m": {
+    "width_x": 0.858,
+    "length": 1.8,
+    "height": 1.135
+   },
+   "wheelbase_m": 1.182,
+   "markers": {},
+   "source": {
+    "title": "Yellow scooter",
+    "author": "Pavlo_Holubov",
+    "author_display": "Pavlo_Holubov",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/yellow-scooter-77a6c9b31b644a089decc7c7cbe61eb8",
+    "sketchfab_uid": "77a6c9b31b644a089decc7c7cbe61eb8",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-084/77a6c9b31b644a089decc7c7cbe61eb8.glb"
+   },
+   "calibration_key": [
+    115,
+    null,
+    7.5,
+    95,
+    0.0939
+   ],
+   "sim_check": {
+    "measured_s": 7.6,
+    "target_s": 7.5,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 93,
+    "upright": true,
+    "wheels_found": 2,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 7.6,
+    "kit_vmax_kmh": 93,
+    "brake_from_kmh": 80.1,
+    "brake_m": 35.3,
+    "decel_g": 0.72,
+    "decel_target_g": 0.7,
+    "reverse_kmh": -21.0,
+    "min_up": 0.986,
+    "upright_end": true,
+    "bike_max_lean_deg": 10.0,
+    "bike_lean_err_deg": 10.3,
+    "note": "verified with vehicle_kit.gd balance_step (roll PD + lean-limited steering)"
+   }
+  },
+  "courier_van": {
+   "name": "توصيل سريع — Courier van",
+   "tier": "service",
+   "glb": "courier_van.glb",
+   "mass_kg": 2100,
+   "top_speed_kmh": 160,
+   "accel_0_100_s": 15.0,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 80,
+   "sound_profile": "diesel_van_2l5",
+   "godot": {
+    "mass": 2100,
+    "engine_force": 2696,
+    "traction_wheels": 2,
+    "linear_damp": 0.0462,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1672,
+    "brake": 53.1,
+    "engine_brake": 5.8,
+    "steer_max_rad": 0.523,
+    "steer_min_rad": 0.16,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 6.5,
+    "center_of_mass": [
+     0.0,
+     0.544,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.92,
+      1.25,
+      5.19
+     ],
+     "centre": [
+      0.0,
+      0.86,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.15,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 40,
+     "suspension_max_force": 17182,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.0,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.78,
+       0.374,
+       1.7
+      ],
+      "radius": 0.374,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.798,
+       0.374,
+       1.686
+      ],
+      "radius": 0.374,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.81,
+       0.374,
+       -1.534
+      ],
+      "radius": 0.374,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.768,
+       0.374,
+       -1.549
+      ],
+      "radius": 0.374,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "van",
+     "seat": [
+      0.465,
+      0.214,
+      0.643
+     ],
+     "door": [
+      1.212,
+      0.0,
+      0.643
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.465,
+      1.224,
+      1.093
+     ],
+     "wheel_tilt_deg": 35.0,
+     "wheel_radius": 0.21,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - 0.90 m (van headroom)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.186,
+    "length": 5.347,
+    "height": 1.978
+   },
+   "wheelbase_m": 3.249,
+   "markers": {
+    "Seat_Driver": [
+     0.459,
+     0.7,
+     0.643
+    ],
+    "DoorHinge_FL": [
+     1.093,
+     1.0,
+     1.193
+    ]
+   },
+   "source": {
+    "title": "Generic civil service vehicles pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+    "sketchfab_uid": "8ff2a13f30914932a70c7950cfa58465",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-136/8ff2a13f30914932a70c7950cfa58465.glb"
+   },
+   "sim_check": {
+    "measured_s": 15.1,
+    "target_s": 15.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 158.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 15.1,
+    "kit_vmax_kmh": 158.0,
+    "brake_from_kmh": 149.0,
+    "brake_m": 117.8,
+    "decel_g": 0.74,
+    "decel_target_g": 0.75,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    2100,
+    15.0,
+    null,
+    160,
+    0.0462
+   ]
+  },
+  "cargo_truck": {
+   "name": "النور للنقل — Container truck 6x4",
+   "tier": "job_truck",
+   "glb": "cargo_truck.glb",
+   "mass_kg": 18000,
+   "top_speed_kmh": 90,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 30.0,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 300,
+   "sound_profile": "diesel_truck_11l",
+   "godot": {
+    "mass": 18000,
+    "engine_force": 3574,
+    "traction_wheels": 4,
+    "linear_damp": 0.0254,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2216,
+    "brake": 259.9,
+    "engine_brake": 28.6,
+    "steer_max_rad": 0.552,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 10.0,
+    "center_of_mass": [
+     0.0,
+     0.942,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.2,
+      2.35,
+      7.37
+     ],
+     "centre": [
+      0.0,
+      1.71,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 98182,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.924,
+       0.45,
+       2.536
+      ],
+      "radius": 0.45,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.913,
+       0.45,
+       2.536
+      ],
+      "radius": 0.45,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.924,
+       0.45,
+       -1.553
+      ],
+      "radius": 0.45,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL2",
+      "pos": [
+       0.924,
+       0.45,
+       -2.707
+      ],
+      "radius": 0.45,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.913,
+       0.45,
+       -1.553
+      ],
+      "radius": 0.45,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR2",
+      "pos": [
+       -0.913,
+       0.45,
+       -2.707
+      ],
+      "radius": 0.45,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.67,
+      0.496,
+      2.486
+     ],
+     "door": [
+      1.536,
+      0.0,
+      2.486
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.67,
+      1.446,
+      2.906
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.5,
+    "length": 7.6,
+    "height": 2.974
+   },
+   "wheelbase_m": 5.243,
+   "markers": {
+    "Seat_Driver": [
+     0.525,
+     1.35,
+     2.786
+    ],
+    "DoorHinge_FL": [
+     1.25,
+     1.65,
+     3.336
+    ]
+   },
+   "source": {
+    "title": "Maintenance vehicles",
+    "author": "ondrasaur",
+    "author_display": "ondrasaur",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/maintenance-vehicles-601a416ce706453e8230b3b4c837ce84",
+    "sketchfab_uid": "601a416ce706453e8230b3b4c837ce84",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-116/601a416ce706453e8230b3b4c837ce84.glb"
+   },
+   "sim_check": {
+    "measured_s": 30.0,
+    "target_s": 30.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 89.0,
+    "upright": true,
+    "wheels_found": 6,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 30.0,
+    "kit_vmax_kmh": 89.0,
+    "brake_from_kmh": 84.8,
+    "brake_m": 50.5,
+    "decel_g": 0.56,
+    "decel_target_g": 0.55,
+    "reverse_kmh": -12.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    18000,
+    null,
+    30.0,
+    90,
+    0.0254
+   ]
+  },
+  "semi_tractor": {
+   "name": "النور للنقل — Tractor unit 6x4",
+   "tier": "job_truck",
+   "glb": "semi_tractor.glb",
+   "mass_kg": 8500,
+   "top_speed_kmh": 90,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 25.0,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 600,
+   "sound_profile": "diesel_truck_v8_semi",
+   "extra": {
+    "hitch": "see integration notes"
+   },
+   "godot": {
+    "mass": 8500,
+    "engine_force": 2025,
+    "traction_wheels": 4,
+    "linear_damp": 0.0305,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1256,
+    "brake": 117.2,
+    "engine_brake": 12.9,
+    "steer_max_rad": 0.568,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 7.8,
+    "center_of_mass": [
+     0.0,
+     1.226,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.41,
+      3.1,
+      6.23
+     ],
+     "centre": [
+      0.0,
+      2.25,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 46364,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       1.004,
+       0.551,
+       1.83
+      ],
+      "radius": 0.529,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -1.001,
+       0.545,
+       1.815
+      ],
+      "radius": 0.529,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.725,
+       0.54,
+       -1.034
+      ],
+      "radius": 0.529,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL2",
+      "pos": [
+       0.728,
+       0.534,
+       -2.354
+      ],
+      "radius": 0.529,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.709,
+       0.536,
+       -1.044
+      ],
+      "radius": 0.529,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR2",
+      "pos": [
+       -0.705,
+       0.538,
+       -2.365
+      ],
+      "radius": 0.529,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.614,
+      0.867,
+      1.773
+     ],
+     "door": [
+      1.456,
+      0.0,
+      1.773
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.614,
+      1.817,
+      2.193
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "typical cab-over cushion height (hollow cab)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.742,
+    "length": 6.421,
+    "height": 3.921
+   },
+   "wheelbase_m": 4.195,
+   "markers": {
+    "Seat_Driver": [
+     0.576,
+     1.35,
+     2.076
+    ],
+    "DoorHinge_FL": [
+     1.371,
+     1.65,
+     2.626
+    ]
+   },
+   "source": {
+    "title": "Scania truck",
+    "author": "PusztaiAndras",
+    "author_display": "PAndras",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/scania-truck-59889032d0ad457c81d7e058c79eedf8",
+    "sketchfab_uid": "59889032d0ad457c81d7e058c79eedf8",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-011/59889032d0ad457c81d7e058c79eedf8.glb"
+   },
+   "sim_check": {
+    "measured_s": 25.0,
+    "target_s": 25.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 89.0,
+    "upright": true,
+    "wheels_found": 6,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 25.0,
+    "kit_vmax_kmh": 89.0,
+    "brake_from_kmh": 84.5,
+    "brake_m": 51.5,
+    "decel_g": 0.55,
+    "decel_target_g": 0.55,
+    "reverse_kmh": -15.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    8500,
+    null,
+    25.0,
+    90,
+    0.0305
+   ]
+  },
+  "semi_trailer": {
+   "name": "Semi-trailer (2-axle box)",
+   "tier": "job_truck",
+   "glb": "semi_trailer.glb",
+   "mass_kg": 7500,
+   "top_speed_kmh": 90,
+   "accel_0_100_s": null,
+   "accel_0_60_s": null,
+   "drive": "none",
+   "seats": 0,
+   "fuel_tank_l": 0,
+   "sound_profile": "",
+   "extra": {
+    "unpowered": true
+   },
+   "godot": {
+    "mass": 7500,
+    "engine_force": 0,
+    "traction_wheels": 0,
+    "linear_damp": 0.1,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 0,
+    "brake": 253.1,
+    "engine_brake": 27.8,
+    "steer_max_rad": 0.0,
+    "steer_min_rad": 0.0,
+    "steer_speed_ref_ms": 1,
+    "turn_radius_m": 0,
+    "center_of_mass": [
+     0.0,
+     1.565,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.24,
+      3.42,
+      10.28
+     ],
+     "centre": [
+      0.0,
+      2.49,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.2,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 61364,
+     "damping_compression": 2.4,
+     "damping_relaxation": 3.0,
+     "friction_slip": 1.8,
+     "roll_influence": 0.015
+    },
+    "wheels": [
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.833,
+       0.577,
+       -2.767
+      ],
+      "radius": 0.577,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL2",
+      "pos": [
+       0.833,
+       0.577,
+       -4.023
+      ],
+      "radius": 0.577,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.855,
+       0.577,
+       -2.767
+      ],
+      "radius": 0.577,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR2",
+      "pos": [
+       -0.855,
+       0.577,
+       -4.03
+      ],
+      "radius": 0.577,
+      "steering": false,
+      "traction": false
+     }
+    ]
+   },
+   "dims_m": {
+    "width_x": 2.546,
+    "length": 10.6,
+    "height": 4.329
+   },
+   "wheelbase_m": 1.263,
+   "markers": {
+    "Seat_Driver": [
+     0.535,
+     1.35,
+     2.37
+    ],
+    "DoorHinge_FL": [
+     1.273,
+     1.65,
+     2.92
+    ]
+   },
+   "source": {
+    "title": "Truck Trailer",
+    "author": "cmitche1",
+    "author_display": "cmitche1",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/truck-trailer-cd9a5677626f4b648a4a3b1e0d9ca5b9",
+    "sketchfab_uid": "cd9a5677626f4b648a4a3b1e0d9ca5b9",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-140/cd9a5677626f4b648a4a3b1e0d9ca5b9.glb"
+   },
+   "calibration_key": [
+    7500,
+    null,
+    null,
+    90,
+    0.1
+   ]
+  },
+  "tow_truck": {
+   "name": "إغاثة الطرق — Flatbed tow truck",
+   "tier": "service",
+   "glb": "tow_truck.glb",
+   "mass_kg": 7500,
+   "top_speed_kmh": 100,
+   "accel_0_100_s": null,
+   "accel_0_60_s": 18.0,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 150,
+   "sound_profile": "diesel_truck_5l",
+   "extra": {
+    "beacon": "beacon_orange"
+   },
+   "godot": {
+    "mass": 7500,
+    "engine_force": 4732,
+    "traction_wheels": 2,
+    "linear_damp": 0.0363,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2934,
+    "brake": 162.1,
+    "engine_brake": 17.8,
+    "steer_max_rad": 0.465,
+    "steer_min_rad": 0.15,
+    "steer_speed_ref_ms": 20,
+    "turn_radius_m": 8.0,
+    "center_of_mass": [
+     0.0,
+     0.72,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.09,
+      1.89,
+      6.73
+     ],
+     "centre": [
+      0.0,
+      1.38,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.18,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 42,
+     "suspension_max_force": 61364,
+     "damping_compression": 2.3,
+     "damping_relaxation": 2.9,
+     "friction_slip": 1.9,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.821,
+       0.381,
+       2.355
+      ],
+      "radius": 0.381,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.82,
+       0.381,
+       2.354
+      ],
+      "radius": 0.381,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.67,
+       0.381,
+       -1.234
+      ],
+      "radius": 0.381,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.666,
+       0.381,
+       -1.235
+      ],
+      "radius": 0.381,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "truck",
+     "seat": [
+      0.525,
+      0.708,
+      2.305
+     ],
+     "door": [
+      1.295,
+      0.0,
+      2.305
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.525,
+      1.658,
+      2.725
+     ],
+     "wheel_tilt_deg": 50.0,
+     "wheel_radius": 0.24,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.376,
+    "length": 6.942,
+    "height": 2.394
+   },
+   "wheelbase_m": 3.59,
+   "markers": {
+    "Seat_Driver": [
+     0.499,
+     1.35,
+     2.555
+    ],
+    "DoorHinge_FL": [
+     1.188,
+     1.65,
+     3.105
+    ]
+   },
+   "source": {
+    "title": "Generic civil service vehicles pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+    "sketchfab_uid": "8ff2a13f30914932a70c7950cfa58465",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-136/8ff2a13f30914932a70c7950cfa58465.glb"
+   },
+   "sim_check": {
+    "measured_s": 18.1,
+    "target_s": 18.0,
+    "ref_kmh": 60.0,
+    "vmax_kmh": 99.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 18.1,
+    "kit_vmax_kmh": 99.0,
+    "brake_from_kmh": 93.5,
+    "brake_m": 58.7,
+    "decel_g": 0.59,
+    "decel_target_g": 0.6,
+    "reverse_kmh": -19.0,
+    "min_up": 0.999,
+    "upright_end": true
+   },
+   "calibration_key": [
+    7500,
+    null,
+    18.0,
+    100,
+    0.0363
+   ]
+  },
+  "service_pickup": {
+   "name": "صيانة متنقلة — Mechanic service pickup",
+   "tier": "service",
+   "glb": "service_pickup.glb",
+   "mass_kg": 2800,
+   "top_speed_kmh": 150,
+   "accel_0_100_s": 16.0,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 3,
+   "fuel_tank_l": 120,
+   "sound_profile": "petrol_v8_truck",
+   "extra": {
+    "beacon": "beacon_orange"
+   },
+   "godot": {
+    "mass": 2800,
+    "engine_force": 3474,
+    "traction_wheels": 2,
+    "linear_damp": 0.0476,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2154,
+    "brake": 77.2,
+    "engine_brake": 8.5,
+    "steer_max_rad": 0.455,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 7.0,
+    "center_of_mass": [
+     0.0,
+     0.555,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.0,
+      1.38,
+      5.16
+     ],
+     "centre": [
+      0.0,
+      0.95,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.16,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 38,
+     "suspension_max_force": 22909,
+     "damping_compression": 2.0,
+     "damping_relaxation": 2.6,
+     "friction_slip": 2.0,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.706,
+       0.404,
+       1.761
+      ],
+      "radius": 0.404,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.874,
+       0.404,
+       1.645
+      ],
+      "radius": 0.404,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.743,
+       0.404,
+       -1.221
+      ],
+      "radius": 0.404,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.47,
+       0.404,
+       -1.318
+      ],
+      "radius": 0.404,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.426,
+      0.217,
+      0.12
+     ],
+     "door": [
+      1.248,
+      0.0,
+      0.12
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.426,
+      1.227,
+      0.57
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.268,
+    "length": 5.323,
+    "height": 2.194
+   },
+   "wheelbase_m": 3.079,
+   "markers": {
+    "Seat_Driver": [
+     0.476,
+     0.75,
+     0.653
+    ],
+    "DoorHinge_FL": [
+     1.134,
+     1.05,
+     1.203
+    ]
+   },
+   "source": {
+    "title": "Generic civil service vehicles pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+    "sketchfab_uid": "8ff2a13f30914932a70c7950cfa58465",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-136/8ff2a13f30914932a70c7950cfa58465.glb"
+   },
+   "sim_check": {
+    "measured_s": 16.1,
+    "target_s": 16.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 148.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 16.1,
+    "kit_vmax_kmh": 148.0,
+    "brake_from_kmh": 139.1,
+    "brake_m": 96.2,
+    "decel_g": 0.79,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    2800,
+    16.0,
+    null,
+    150,
+    0.0476
+   ]
+  },
+  "utility_platform": {
+   "name": "كهرباء المدينة — Electrician platform pickup",
+   "tier": "service",
+   "glb": "utility_platform.glb",
+   "mass_kg": 2900,
+   "top_speed_kmh": 140,
+   "accel_0_100_s": 17.0,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 2,
+   "fuel_tank_l": 80,
+   "sound_profile": "diesel_4cyl_2l2",
+   "extra": {
+    "beacon": "beacon_orange"
+   },
+   "godot": {
+    "mass": 2900,
+    "engine_force": 1757,
+    "traction_wheels": 4,
+    "linear_damp": 0.0498,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1089,
+    "brake": 80.4,
+    "engine_brake": 8.8,
+    "steer_max_rad": 0.52,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 6.4,
+    "center_of_mass": [
+     0.0,
+     0.631,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.91,
+      1.59,
+      5.2
+     ],
+     "centre": [
+      0.0,
+      1.1,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.16,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 38,
+     "suspension_max_force": 23727,
+     "damping_compression": 2.0,
+     "damping_relaxation": 2.6,
+     "friction_slip": 2.0,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.739,
+       0.371,
+       2.047
+      ],
+      "radius": 0.371,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.761,
+       0.371,
+       2.047
+      ],
+      "radius": 0.371,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.739,
+       0.371,
+       -1.132
+      ],
+      "radius": 0.371,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.761,
+       0.371,
+       -1.132
+      ],
+      "radius": 0.371,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.396,
+      0.217,
+      0.464
+     ],
+     "door": [
+      1.203,
+      0.0,
+      0.464
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.396,
+      1.227,
+      0.914
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.167,
+    "length": 5.36,
+    "height": 2.526
+   },
+   "wheelbase_m": 3.179,
+   "markers": {
+    "Seat_Driver": [
+     0.455,
+     0.75,
+     0.997
+    ],
+    "DoorHinge_FL": [
+     1.083,
+     1.05,
+     1.547
+    ]
+   },
+   "source": {
+    "title": "Maintenance vehicles",
+    "author": "ondrasaur",
+    "author_display": "ondrasaur",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/maintenance-vehicles-601a416ce706453e8230b3b4c837ce84",
+    "sketchfab_uid": "601a416ce706453e8230b3b4c837ce84",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-116/601a416ce706453e8230b3b4c837ce84.glb"
+   },
+   "sim_check": {
+    "measured_s": 17.1,
+    "target_s": 17.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 138.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 17.1,
+    "kit_vmax_kmh": 138.0,
+    "brake_from_kmh": 129.4,
+    "brake_m": 83.3,
+    "decel_g": 0.79,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 0.999,
+    "upright_end": true
+   },
+   "calibration_key": [
+    2900,
+    17.0,
+    null,
+    140,
+    0.0498
+   ]
+  },
+  "civ_bukhanka": {
+   "name": "Atlas Qafila (van)",
+   "tier": "civ_slow",
+   "glb": "civ_bukhanka.glb",
+   "mass_kg": 1850,
+   "top_speed_kmh": 105,
+   "accel_0_100_s": 30.0,
+   "accel_0_60_s": 11.0,
+   "drive": "AWD",
+   "seats": 7,
+   "fuel_tank_l": 77,
+   "sound_profile": "petrol_4cyl_old_4x4",
+   "godot": {
+    "mass": 1850,
+    "engine_force": 807,
+    "traction_wheels": 4,
+    "linear_damp": 0.0478,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 500,
+    "brake": 41.4,
+    "engine_brake": 4.6,
+    "steer_max_rad": 0.35,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 18,
+    "turn_radius_m": 6.3,
+    "center_of_mass": [
+     0.0,
+     0.521,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      2.2,
+      1.19,
+      4.23
+     ],
+     "centre": [
+      0.0,
+      0.82,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.17,
+     "suspension_travel": 0.24,
+     "suspension_stiffness": 32,
+     "suspension_max_force": 15136,
+     "damping_compression": 1.8,
+     "damping_relaxation": 2.3,
+     "friction_slip": 1.9,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.662,
+       0.355,
+       1.058
+      ],
+      "radius": 0.34,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.665,
+       0.355,
+       1.058
+      ],
+      "radius": 0.34,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.662,
+       0.355,
+       -1.104
+      ],
+      "radius": 0.34,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.665,
+       0.355,
+       -1.104
+      ],
+      "radius": 0.34,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "van",
+     "seat": [
+      0.419,
+      0.263,
+      1.008
+     ],
+     "door": [
+      1.35,
+      0.0,
+      1.008
+     ],
+     "pedal": [
+      0.0,
+      0.3,
+      0.52
+     ],
+     "wheel_centre": [
+      0.419,
+      1.273,
+      1.458
+     ],
+     "wheel_tilt_deg": 35.0,
+     "wheel_radius": 0.21,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "seat surface in the ray column"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.501,
+    "length": 4.36,
+    "height": 1.884
+   },
+   "wheelbase_m": 2.162,
+   "markers": {
+    "Seat_Driver": [
+     0.525,
+     0.8,
+     0.758
+    ],
+    "DoorHinge_FL": [
+     1.251,
+     1.1,
+     1.308
+    ]
+   },
+   "source": {
+    "title": "Uaz 452",
+    "author": "egelsky",
+    "author_display": "Sergey Egelsky",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/uaz-452-4f45aa2e9180437b9687b3d567069ca9",
+    "sketchfab_uid": "4f45aa2e9180437b9687b3d567069ca9",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-127/4f45aa2e9180437b9687b3d567069ca9.glb"
+   },
+   "sim_check": {
+    "measured_s": 30.0,
+    "target_s": 30.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 104.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 30.0,
+    "kit_vmax_kmh": 104.0,
+    "brake_from_kmh": 97.1,
+    "brake_m": 59.1,
+    "decel_g": 0.63,
+    "decel_target_g": 0.65,
+    "reverse_kmh": -23.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1850,
+    30.0,
+    11.0,
+    105,
+    0.0478
+   ]
+  },
+  "civ_504_break": {
+   "name": "Nakhla Rihla (estate)",
+   "tier": "civ_slow",
+   "glb": "civ_504_break.glb",
+   "mass_kg": 1250,
+   "top_speed_kmh": 150,
+   "accel_0_100_s": 16.5,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 7,
+   "fuel_tank_l": 56,
+   "sound_profile": "petrol_4cyl_old",
+   "godot": {
+    "mass": 1250,
+    "engine_force": 1504,
+    "traction_wheels": 2,
+    "linear_damp": 0.0462,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 932,
+    "brake": 29.2,
+    "engine_brake": 3.2,
+    "steer_max_rad": 0.568,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 5.5,
+    "center_of_mass": [
+     0.0,
+     0.354,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.73,
+      1.01,
+      4.66
+     ],
+     "centre": [
+      0.0,
+      0.7,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.13,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 38,
+     "suspension_max_force": 10227,
+     "damping_compression": 2.0,
+     "damping_relaxation": 2.5,
+     "friction_slip": 2.0,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.61,
+       0.332,
+       1.715
+      ],
+      "radius": 0.332,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.788,
+       0.332,
+       1.61
+      ],
+      "radius": 0.332,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.825,
+       0.332,
+       -1.14
+      ],
+      "radius": 0.332,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.574,
+       0.332,
+       -1.245
+      ],
+      "radius": 0.332,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.401,
+      0.041,
+      0.079
+     ],
+     "door": [
+      1.147,
+      0.0,
+      0.079
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.401,
+      1.051,
+      0.529
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.963,
+    "length": 4.8,
+    "height": 1.602
+   },
+   "wheelbase_m": 2.96,
+   "markers": {
+    "Seat_Driver": [
+     0.412,
+     0.5,
+     0.612
+    ],
+    "DoorHinge_FL": [
+     0.981,
+     0.8,
+     1.162
+    ]
+   },
+   "source": {
+    "title": "Peugeot 504 break",
+    "author": "medraphc",
+    "author_display": "Mohamed Fsili",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/peugeot-504-break-71831821ad8a4884b78b5996e6039fc5",
+    "sketchfab_uid": "71831821ad8a4884b78b5996e6039fc5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-124/71831821ad8a4884b78b5996e6039fc5.glb"
+   },
+   "sim_check": {
+    "measured_s": 16.6,
+    "target_s": 16.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 148.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 16.6,
+    "kit_vmax_kmh": 148.0,
+    "brake_from_kmh": 139.7,
+    "brake_m": 111.8,
+    "decel_g": 0.69,
+    "decel_target_g": 0.7,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1250,
+    16.5,
+    null,
+    150,
+    0.0462
+   ]
+  },
+  "civ_404_pickup": {
+   "name": "Nakhla Hamal (pick-up)",
+   "tier": "civ_slow",
+   "glb": "civ_404_pickup.glb",
+   "mass_kg": 1250,
+   "top_speed_kmh": 125,
+   "accel_0_100_s": 24.0,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 50,
+   "sound_profile": "diesel_4cyl_old",
+   "godot": {
+    "mass": 1250,
+    "engine_force": 1155,
+    "traction_wheels": 2,
+    "linear_damp": 0.0426,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 716,
+    "brake": 27.7,
+    "engine_brake": 3.0,
+    "steer_max_rad": 0.522,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 20,
+    "turn_radius_m": 5.6,
+    "center_of_mass": [
+     0.0,
+     0.384,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.5,
+      0.96,
+      4.3
+     ],
+     "centre": [
+      0.0,
+      0.66,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.15,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 34,
+     "suspension_max_force": 10227,
+     "damping_compression": 1.8,
+     "damping_relaxation": 2.3,
+     "friction_slip": 1.9,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.626,
+       0.34,
+       1.485
+      ],
+      "radius": 0.34,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.626,
+       0.34,
+       1.469
+      ],
+      "radius": 0.34,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.572,
+       0.34,
+       -1.308
+      ],
+      "radius": 0.34,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.575,
+       0.34,
+       -1.307
+      ],
+      "radius": 0.34,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.352,
+      -0.063,
+      -0.075
+     ],
+     "door": [
+      1.041,
+      0.0,
+      -0.075
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.352,
+      0.947,
+      0.375
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.699,
+    "length": 4.43,
+    "height": 1.516
+   },
+   "wheelbase_m": 2.793,
+   "markers": {
+    "Seat_Driver": [
+     0.357,
+     0.5,
+     0.427
+    ],
+    "DoorHinge_FL": [
+     0.849,
+     0.8,
+     0.977
+    ]
+   },
+   "source": {
+    "title": "Peugeot 404 Pick-up",
+    "author": "medraphc",
+    "author_display": "Mohamed Fsili",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/peugeot-404-pick-up-1a4b4cfdad074045aad63afae4c1e8c7",
+    "sketchfab_uid": "1a4b4cfdad074045aad63afae4c1e8c7",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-015/1a4b4cfdad074045aad63afae4c1e8c7.glb"
+   },
+   "sim_check": {
+    "measured_s": 24.1,
+    "target_s": 24.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 124.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 24.1,
+    "kit_vmax_kmh": 124.0,
+    "brake_from_kmh": 116.6,
+    "brake_m": 85.0,
+    "decel_g": 0.63,
+    "decel_target_g": 0.65,
+    "reverse_kmh": -23.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1250,
+    24.0,
+    null,
+    125,
+    0.0426
+   ]
+  },
+  "civ_compact": {
+   "name": "Rimal Mini (city car)",
+   "tier": "civ_slow",
+   "glb": "civ_compact.glb",
+   "mass_kg": 950,
+   "top_speed_kmh": 150,
+   "accel_0_100_s": 14.5,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 4,
+   "fuel_tank_l": 35,
+   "sound_profile": "petrol_3cyl_1l0",
+   "godot": {
+    "mass": 950,
+    "engine_force": 1301,
+    "traction_wheels": 2,
+    "linear_damp": 0.0526,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 807,
+    "brake": 27.4,
+    "engine_brake": 3.0,
+    "steer_max_rad": 0.449,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 4.8,
+    "center_of_mass": [
+     0.0,
+     0.274,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.41,
+      0.83,
+      3.16
+     ],
+     "centre": [
+      0.0,
+      0.57,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 45,
+     "suspension_max_force": 7773,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.2,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.573,
+       0.243,
+       0.971
+      ],
+      "radius": 0.243,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.573,
+       0.243,
+       0.972
+      ],
+      "radius": 0.243,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.572,
+       0.243,
+       -1.112
+      ],
+      "radius": 0.243,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.574,
+       0.243,
+       -1.111
+      ],
+      "radius": 0.243,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.293,
+      -0.238,
+      -0.319
+     ],
+     "door": [
+      0.957,
+      0.0,
+      -0.319
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.293,
+      0.772,
+      0.131
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.607,
+    "length": 3.257,
+    "height": 1.315
+   },
+   "wheelbase_m": 2.084,
+   "markers": {
+    "Seat_Driver": [
+     0.338,
+     0.5,
+     -0.078
+    ],
+    "DoorHinge_FL": [
+     0.804,
+     0.8,
+     0.472
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 14.6,
+    "target_s": 14.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 148.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 14.6,
+    "kit_vmax_kmh": 148.0,
+    "brake_from_kmh": 138.3,
+    "brake_m": 90.3,
+    "decel_g": 0.83,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    950,
+    14.5,
+    null,
+    150,
+    0.0526
+   ]
+  },
+  "civ_hatchback": {
+   "name": "Badr Hatch 1.4",
+   "tier": "civ_normal",
+   "glb": "civ_hatchback.glb",
+   "mass_kg": 1150,
+   "top_speed_kmh": 178,
+   "accel_0_100_s": 11.8,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 5,
+   "fuel_tank_l": 45,
+   "sound_profile": "petrol_4cyl_1l4",
+   "godot": {
+    "mass": 1150,
+    "engine_force": 1798,
+    "traction_wheels": 2,
+    "linear_damp": 0.0506,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1115,
+    "brake": 32.5,
+    "engine_brake": 3.6,
+    "steer_max_rad": 0.483,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 5.2,
+    "center_of_mass": [
+     0.0,
+     0.28,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.53,
+      0.85,
+      3.84
+     ],
+     "centre": [
+      0.0,
+      0.59,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 45,
+     "suspension_max_force": 9409,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.2,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.701,
+       0.3,
+       1.158
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.689,
+       0.3,
+       1.168
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.684,
+       0.3,
+       -1.245
+      ],
+      "radius": 0.3,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.706,
+       0.3,
+       -1.236
+      ],
+      "radius": 0.3,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.355,
+      -0.219,
+      -0.178
+     ],
+     "door": [
+      1.048,
+      0.0,
+      -0.178
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.355,
+      0.791,
+      0.272
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.742,
+    "length": 3.956,
+    "height": 1.352
+   },
+   "wheelbase_m": 2.413,
+   "markers": {
+    "Seat_Driver": [
+     0.366,
+     0.5,
+     0.113
+    ],
+    "DoorHinge_FL": [
+     0.871,
+     0.8,
+     0.663
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 11.9,
+    "target_s": 11.8,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 176.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 11.9,
+    "kit_vmax_kmh": 176.0,
+    "brake_from_kmh": 165.0,
+    "brake_m": 127.4,
+    "decel_g": 0.84,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1150,
+    11.8,
+    null,
+    178,
+    0.0506
+   ]
+  },
+  "civ_sedan": {
+   "name": "Badr Saloon 1.6",
+   "tier": "civ_normal",
+   "glb": "civ_sedan.glb",
+   "mass_kg": 1250,
+   "top_speed_kmh": 185,
+   "accel_0_100_s": 11.0,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 5,
+   "fuel_tank_l": 50,
+   "sound_profile": "petrol_4cyl_1l6",
+   "godot": {
+    "mass": 1250,
+    "engine_force": 2067,
+    "traction_wheels": 2,
+    "linear_damp": 0.0515,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1282,
+    "brake": 35.2,
+    "engine_brake": 3.9,
+    "steer_max_rad": 0.507,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 5.4,
+    "center_of_mass": [
+     0.0,
+     0.292,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.71,
+      0.85,
+      4.23
+     ],
+     "centre": [
+      0.0,
+      0.58,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 45,
+     "suspension_max_force": 10227,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.2,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.7,
+       0.306,
+       1.313
+      ],
+      "radius": 0.304,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.697,
+       0.304,
+       1.327
+      ],
+      "radius": 0.304,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.697,
+       0.304,
+       -1.295
+      ],
+      "radius": 0.304,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.697,
+       0.304,
+       -1.295
+      ],
+      "radius": 0.304,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.371,
+      -0.207,
+      -0.137
+     ],
+     "door": [
+      1.104,
+      0.0,
+      -0.137
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.371,
+      0.803,
+      0.313
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.942,
+    "length": 4.359,
+    "height": 1.342
+   },
+   "wheelbase_m": 2.622,
+   "markers": {
+    "Seat_Driver": [
+     0.408,
+     0.5,
+     0.27
+    ],
+    "DoorHinge_FL": [
+     0.971,
+     0.8,
+     0.82
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 11.1,
+    "target_s": 11.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 183.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 11.1,
+    "kit_vmax_kmh": 183.0,
+    "brake_from_kmh": 171.4,
+    "brake_m": 136.5,
+    "decel_g": 0.85,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1250,
+    11.0,
+    null,
+    185,
+    0.0515
+   ]
+  },
+  "civ_wagon": {
+   "name": "Badr Break 1.6",
+   "tier": "civ_normal",
+   "glb": "civ_wagon.glb",
+   "mass_kg": 1350,
+   "top_speed_kmh": 180,
+   "accel_0_100_s": 12.4,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 5,
+   "fuel_tank_l": 55,
+   "sound_profile": "diesel_4cyl_1l6",
+   "godot": {
+    "mass": 1350,
+    "engine_force": 2000,
+    "traction_wheels": 2,
+    "linear_damp": 0.0474,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1240,
+    "brake": 38.6,
+    "engine_brake": 4.2,
+    "steer_max_rad": 0.499,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 5.5,
+    "center_of_mass": [
+     0.0,
+     0.298,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.72,
+      0.87,
+      4.25
+     ],
+     "centre": [
+      0.0,
+      0.6,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.12,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 45,
+     "suspension_max_force": 11045,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.2,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.7,
+       0.304,
+       1.336
+      ],
+      "radius": 0.304,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.701,
+       0.304,
+       1.335
+      ],
+      "radius": 0.304,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.701,
+       0.304,
+       -1.298
+      ],
+      "radius": 0.304,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.7,
+       0.304,
+       -1.298
+      ],
+      "radius": 0.304,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.373,
+      -0.202,
+      -0.128
+     ],
+     "door": [
+      1.108,
+      0.0,
+      -0.128
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.373,
+      0.808,
+      0.322
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.95,
+    "length": 4.383,
+    "height": 1.38
+   },
+   "wheelbase_m": 2.634,
+   "markers": {
+    "Seat_Driver": [
+     0.409,
+     0.5,
+     0.286
+    ],
+    "DoorHinge_FL": [
+     0.975,
+     0.8,
+     0.836
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 12.5,
+    "target_s": 12.4,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 178.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 12.5,
+    "kit_vmax_kmh": 178.0,
+    "brake_from_kmh": 167.4,
+    "brake_m": 131.0,
+    "decel_g": 0.84,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1350,
+    12.4,
+    null,
+    180,
+    0.0474
+   ]
+  },
+  "civ_punto": {
+   "name": "Hilal GT (hot hatch)",
+   "tier": "civ_normal",
+   "glb": "civ_punto.glb",
+   "mass_kg": 1030,
+   "top_speed_kmh": 200,
+   "accel_0_100_s": 8.2,
+   "accel_0_60_s": null,
+   "drive": "FWD",
+   "seats": 5,
+   "fuel_tank_l": 47,
+   "sound_profile": "petrol_4cyl_turbo",
+   "godot": {
+    "mass": 1030,
+    "engine_force": 2228,
+    "traction_wheels": 2,
+    "linear_damp": 0.0623,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1381,
+    "brake": 29.8,
+    "engine_brake": 3.3,
+    "steer_max_rad": 0.487,
+    "steer_min_rad": 0.16,
+    "steer_speed_ref_ms": 30,
+    "turn_radius_m": 5.2,
+    "center_of_mass": [
+     0.0,
+     0.328,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.69,
+      1.1,
+      3.65
+     ],
+     "centre": [
+      0.0,
+      0.76,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.11,
+     "suspension_travel": 0.15,
+     "suspension_stiffness": 55,
+     "suspension_max_force": 8427,
+     "damping_compression": 2.6,
+     "damping_relaxation": 3.2,
+     "friction_slip": 2.5,
+     "roll_influence": 0.04
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.699,
+       0.29,
+       1.096
+      ],
+      "radius": 0.279,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.705,
+       0.29,
+       1.096
+      ],
+      "radius": 0.279,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.701,
+       0.282,
+       -1.336
+      ],
+      "radius": 0.281,
+      "steering": false,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.701,
+       0.282,
+       -1.336
+      ],
+      "radius": 0.282,
+      "steering": false,
+      "traction": false
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.356,
+      -0.092,
+      -0.256
+     ],
+     "door": [
+      1.097,
+      0.0,
+      -0.256
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.356,
+      0.918,
+      0.194
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.925,
+    "length": 3.759,
+    "height": 1.739
+   },
+   "wheelbase_m": 2.432,
+   "markers": {
+    "Seat_Driver": [
+     0.404,
+     0.5,
+     0.046
+    ],
+    "DoorHinge_FL": [
+     0.963,
+     0.8,
+     0.596
+    ]
+   },
+   "source": {
+    "title": "(FREE) 1995 Fiat Punto GT",
+    "author": "lionsharp",
+    "author_display": "Lionsharp Studios",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/free-1995-fiat-punto-gt-48db6facb4b64e99b60f36b8c01185e1",
+    "sketchfab_uid": "48db6facb4b64e99b60f36b8c01185e1",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-090/48db6facb4b64e99b60f36b8c01185e1.glb"
+   },
+   "sim_check": {
+    "measured_s": 8.3,
+    "target_s": 8.2,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 198.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 8.3,
+    "kit_vmax_kmh": 198.0,
+    "brake_from_kmh": 183.5,
+    "brake_m": 145.1,
+    "decel_g": 0.91,
+    "decel_target_g": 0.9,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1030,
+    8.2,
+    null,
+    200,
+    0.0623
+   ]
+  },
+  "civ_suv": {
+   "name": "Saqr 4x4 (SUV)",
+   "tier": "civ_normal",
+   "glb": "civ_suv.glb",
+   "mass_kg": 1700,
+   "top_speed_kmh": 180,
+   "accel_0_100_s": 10.5,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 5,
+   "fuel_tank_l": 62,
+   "sound_profile": "diesel_4cyl_2l",
+   "godot": {
+    "mass": 1700,
+    "engine_force": 1487,
+    "traction_wheels": 4,
+    "linear_damp": 0.056,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 922,
+    "brake": 44.5,
+    "engine_brake": 4.9,
+    "steer_max_rad": 0.5,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 5.7,
+    "center_of_mass": [
+     0.0,
+     0.431,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.82,
+      1.09,
+      4.47
+     ],
+     "centre": [
+      0.0,
+      0.75,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.14,
+     "suspension_travel": 0.2,
+     "suspension_stiffness": 40,
+     "suspension_max_force": 13909,
+     "damping_compression": 2.2,
+     "damping_relaxation": 2.8,
+     "friction_slip": 2.1,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.729,
+       0.376,
+       1.432
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.729,
+       0.376,
+       1.432
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.73,
+       0.376,
+       -1.298
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.729,
+       0.376,
+       -1.299
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.379,
+      0.154,
+      -0.086
+     ],
+     "door": [
+      1.16,
+      0.0,
+      -0.086
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.379,
+      1.164,
+      0.364
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.068,
+    "length": 4.611,
+    "height": 1.733
+   },
+   "wheelbase_m": 2.731,
+   "markers": {
+    "Seat_Driver": [
+     0.434,
+     0.5,
+     0.382
+    ],
+    "DoorHinge_FL": [
+     1.034,
+     0.8,
+     0.932
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 10.6,
+    "target_s": 10.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 178.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 10.6,
+    "kit_vmax_kmh": 178.0,
+    "brake_from_kmh": 166.2,
+    "brake_m": 134.6,
+    "decel_g": 0.81,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1700,
+    10.5,
+    null,
+    180,
+    0.056
+   ]
+  },
+  "civ_offroad": {
+   "name": "Jabal 4x4 (off-roader)",
+   "tier": "civ_normal",
+   "glb": "civ_offroad.glb",
+   "mass_kg": 1950,
+   "top_speed_kmh": 160,
+   "accel_0_100_s": 13.5,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 5,
+   "fuel_tank_l": 75,
+   "sound_profile": "diesel_4cyl_2l8",
+   "godot": {
+    "mass": 1950,
+    "engine_force": 1391,
+    "traction_wheels": 4,
+    "linear_damp": 0.0514,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 862,
+    "brake": 48.8,
+    "engine_brake": 5.4,
+    "steer_max_rad": 0.406,
+    "steer_min_rad": 0.18,
+    "steer_speed_ref_ms": 20,
+    "turn_radius_m": 5.9,
+    "center_of_mass": [
+     0.0,
+     0.427,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.72,
+      0.99,
+      3.82
+     ],
+     "centre": [
+      0.0,
+      0.68,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.18,
+     "suspension_travel": 0.26,
+     "suspension_stiffness": 32,
+     "suspension_max_force": 15955,
+     "damping_compression": 1.9,
+     "damping_relaxation": 2.4,
+     "friction_slip": 2.0,
+     "roll_influence": 0.02
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.74,
+       0.358,
+       1.218
+      ],
+      "radius": 0.358,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.73,
+       0.358,
+       1.225
+      ],
+      "radius": 0.358,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.729,
+       0.358,
+       -1.103
+      ],
+      "radius": 0.358,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.741,
+       0.358,
+       -1.095
+      ],
+      "radius": 0.358,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.348,
+      0.021,
+      -0.072
+     ],
+     "door": [
+      1.112,
+      0.0,
+      -0.072
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.348,
+      1.031,
+      0.378
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.96,
+    "length": 3.943,
+    "height": 1.57
+   },
+   "wheelbase_m": 2.328,
+   "markers": {
+    "Seat_Driver": [
+     0.412,
+     0.5,
+     0.172
+    ],
+    "DoorHinge_FL": [
+     0.98,
+     0.8,
+     0.722
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 13.6,
+    "target_s": 13.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 158.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 13.6,
+    "kit_vmax_kmh": 158.0,
+    "brake_from_kmh": 148.2,
+    "brake_m": 115.5,
+    "decel_g": 0.75,
+    "decel_target_g": 0.75,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1950,
+    13.5,
+    null,
+    160,
+    0.0514
+   ]
+  },
+  "civ_pickup": {
+   "name": "Saqr Double-Cab (pick-up)",
+   "tier": "civ_normal",
+   "glb": "civ_pickup.glb",
+   "mass_kg": 1800,
+   "top_speed_kmh": 170,
+   "accel_0_100_s": 12.8,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 5,
+   "fuel_tank_l": 75,
+   "sound_profile": "diesel_4cyl_2l5",
+   "godot": {
+    "mass": 1800,
+    "engine_force": 2640,
+    "traction_wheels": 2,
+    "linear_damp": 0.0497,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1637,
+    "brake": 48.3,
+    "engine_brake": 5.3,
+    "steer_max_rad": 0.541,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 6.2,
+    "center_of_mass": [
+     0.0,
+     0.441,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.82,
+      1.07,
+      5.02
+     ],
+     "centre": [
+      0.0,
+      0.74,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.16,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 38,
+     "suspension_max_force": 14727,
+     "damping_compression": 2.0,
+     "damping_relaxation": 2.6,
+     "friction_slip": 2.0,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.729,
+       0.376,
+       1.716
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.729,
+       0.376,
+       1.716
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.729,
+       0.376,
+       -1.478
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.729,
+       0.376,
+       -1.478
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.379,
+      0.155,
+      0.133
+     ],
+     "door": [
+      1.16,
+      0.0,
+      0.133
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.379,
+      1.165,
+      0.583
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.068,
+    "length": 5.18,
+    "height": 1.698
+   },
+   "wheelbase_m": 3.194,
+   "markers": {
+    "Seat_Driver": [
+     0.434,
+     0.5,
+     0.666
+    ],
+    "DoorHinge_FL": [
+     1.034,
+     0.8,
+     1.216
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 12.8,
+    "target_s": 12.8,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 168.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 12.9,
+    "kit_vmax_kmh": 168.0,
+    "brake_from_kmh": 157.7,
+    "brake_m": 122.9,
+    "decel_g": 0.8,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1800,
+    12.8,
+    null,
+    170,
+    0.0497
+   ]
+  },
+  "civ_l200": {
+   "name": "Atlas Pick-up 4x4",
+   "tier": "civ_normal",
+   "glb": "civ_l200.glb",
+   "mass_kg": 1850,
+   "top_speed_kmh": 165,
+   "accel_0_100_s": 12.0,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 5,
+   "fuel_tank_l": 75,
+   "sound_profile": "diesel_4cyl_2l5",
+   "godot": {
+    "mass": 1850,
+    "engine_force": 1465,
+    "traction_wheels": 4,
+    "linear_damp": 0.0553,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 908,
+    "brake": 49.0,
+    "engine_brake": 5.4,
+    "steer_max_rad": 0.539,
+    "steer_min_rad": 0.17,
+    "steer_speed_ref_ms": 22,
+    "turn_radius_m": 5.9,
+    "center_of_mass": [
+     0.0,
+     0.486,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.79,
+      1.19,
+      5.02
+     ],
+     "centre": [
+      0.0,
+      0.82,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.16,
+     "suspension_travel": 0.22,
+     "suspension_stiffness": 38,
+     "suspension_max_force": 15136,
+     "damping_compression": 2.0,
+     "damping_relaxation": 2.6,
+     "friction_slip": 2.0,
+     "roll_influence": 0.025
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.756,
+       0.378,
+       1.775
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.756,
+       0.378,
+       1.775
+      ],
+      "radius": 0.376,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.756,
+       0.375,
+       -1.252
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.756,
+       0.378,
+       -1.252
+      ],
+      "radius": 0.376,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.4,
+      0.183,
+      0.192
+     ],
+     "door": [
+      1.146,
+      0.0,
+      0.192
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.4,
+      1.193,
+      0.642
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "note": "high cab: the Logan sit_in lerp lifts the rider from the ground to the seat; a climb-in clip would look better",
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.037,
+    "length": 5.18,
+    "height": 1.896
+   },
+   "wheelbase_m": 3.027,
+   "markers": {
+    "Seat_Driver": [
+     0.428,
+     0.65,
+     0.727
+    ],
+    "DoorHinge_FL": [
+     1.018,
+     0.95,
+     1.277
+    ]
+   },
+   "source": {
+    "title": "Mitsubishi L200",
+    "author": "David_Holiday",
+    "author_display": "David_Holiday",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/mitsubishi-l200-372e50454f3246239a5a1551f839f862",
+    "sketchfab_uid": "372e50454f3246239a5a1551f839f862",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-113/372e50454f3246239a5a1551f839f862.glb"
+   },
+   "sim_check": {
+    "measured_s": 12.1,
+    "target_s": 12.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 163.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 12.1,
+    "kit_vmax_kmh": 163.0,
+    "brake_from_kmh": 152.2,
+    "brake_m": 114.2,
+    "decel_g": 0.8,
+    "decel_target_g": 0.8,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1850,
+    12.0,
+    null,
+    165,
+    0.0553
+   ]
+  },
+  "civ_evoque": {
+   "name": "Majd Coupe-SUV (luxury)",
+   "tier": "civ_normal",
+   "glb": "civ_evoque.glb",
+   "mass_kg": 1650,
+   "top_speed_kmh": 213,
+   "accel_0_100_s": 8.0,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 5,
+   "fuel_tank_l": 69,
+   "sound_profile": "petrol_4cyl_2l_turbo",
+   "godot": {
+    "mass": 1650,
+    "engine_force": 1796,
+    "traction_wheels": 4,
+    "linear_damp": 0.0589,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1114,
+    "brake": 47.8,
+    "engine_brake": 5.3,
+    "steer_max_rad": 0.505,
+    "steer_min_rad": 0.16,
+    "steer_speed_ref_ms": 30,
+    "turn_radius_m": 5.7,
+    "center_of_mass": [
+     0.0,
+     0.397,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.79,
+      1.04,
+      4.23
+     ],
+     "centre": [
+      0.0,
+      0.72,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.13,
+     "suspension_travel": 0.18,
+     "suspension_stiffness": 50,
+     "suspension_max_force": 13500,
+     "damping_compression": 2.5,
+     "damping_relaxation": 3.1,
+     "friction_slip": 2.3,
+     "roll_influence": 0.03
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.807,
+       0.408,
+       1.3
+      ],
+      "radius": 0.409,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.807,
+       0.408,
+       1.3
+      ],
+      "radius": 0.409,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.807,
+       0.408,
+       -1.46
+      ],
+      "radius": 0.409,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.807,
+       0.408,
+       -1.46
+      ],
+      "radius": 0.409,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.441,
+      0.162,
+      -0.234
+     ],
+     "door": [
+      1.232,
+      0.0,
+      -0.234
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.441,
+      1.172,
+      0.216
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 2.036,
+    "length": 4.36,
+    "height": 1.651
+   },
+   "wheelbase_m": 2.76,
+   "markers": {
+    "Seat_Driver": [
+     0.428,
+     0.5,
+     0.25
+    ],
+    "DoorHinge_FL": [
+     1.018,
+     0.8,
+     0.8
+    ]
+   },
+   "source": {
+    "title": "Range Rover Evoque",
+    "author": "minghau",
+    "author_display": "minghauLoh",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/range-rover-evoque-e0bb09118ab84fe0a0530bd0df2fd74a",
+    "sketchfab_uid": "e0bb09118ab84fe0a0530bd0df2fd74a",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-080/e0bb09118ab84fe0a0530bd0df2fd74a.glb"
+   },
+   "sim_check": {
+    "measured_s": 8.1,
+    "target_s": 8.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 211.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 8.1,
+    "kit_vmax_kmh": 211.0,
+    "brake_from_kmh": 196.2,
+    "brake_m": 165.3,
+    "decel_g": 0.92,
+    "decel_target_g": 0.9,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1650,
+    8.0,
+    null,
+    213,
+    0.0589
+   ]
+  },
+  "moto_cb750": {
+   "name": "Ghazal 750 Classic (motorbike)",
+   "tier": "civ_normal",
+   "glb": "moto_cb750.glb",
+   "mass_kg": 220,
+   "top_speed_kmh": 200,
+   "accel_0_100_s": 5.5,
+   "accel_0_60_s": 2.6,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 18,
+   "sound_profile": "moto_i4_classic",
+   "extra": {
+    "needs": "two-wheeler balance helper"
+   },
+   "godot": {
+    "mass": 220,
+    "engine_force": 1843,
+    "traction_wheels": 1,
+    "linear_damp": 0.0929,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1143,
+    "brake": 9.9,
+    "engine_brake": 1.1,
+    "steer_max_rad": 0.539,
+    "steer_min_rad": 0.08,
+    "steer_speed_ref_ms": 25,
+    "turn_radius_m": 2.8,
+    "center_of_mass": [
+     0.0,
+     0.477,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      0.76,
+      0.91,
+      2.1
+     ],
+     "centre": [
+      0.0,
+      0.63,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.1,
+     "suspension_travel": 0.12,
+     "suspension_stiffness": 50,
+     "suspension_max_force": 3600,
+     "damping_compression": 2.6,
+     "damping_relaxation": 3.2,
+     "friction_slip": 2.5,
+     "roll_influence": 0.0
+    },
+    "wheels": [
+     {
+      "node": "Wheel_F",
+      "pos": [
+       -0.021,
+       0.348,
+       0.762
+      ],
+      "radius": 0.332,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_R",
+      "pos": [
+       -0.019,
+       0.352,
+       -0.676
+      ],
+      "radius": 0.342,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "bike",
+     "seat": [
+      0.0,
+      0.144,
+      -0.357
+     ],
+     "door": [
+      0.62,
+      0.0,
+      -0.357
+     ],
+     "pedal": [
+      0.0,
+      0.28,
+      0.35
+     ],
+     "wheel_centre": null,
+     "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip",
+     "source": "saddle ray column"
+    },
+    "balance": {
+     "kp": 40.0,
+     "kd": 8.0,
+     "max_lean_deg": 42,
+     "hold_speed_ms": 1.6,
+     "hold_gain": 2.0
+    }
+   },
+   "dims_m": {
+    "width_x": 0.865,
+    "length": 2.16,
+    "height": 1.445
+   },
+   "wheelbase_m": 1.438,
+   "markers": {},
+   "source": {
+    "title": "Honda CB 750 F Super Sport 1970💛",
+    "author": "Alex.Ka.",
+    "author_display": "ᗩᒪE᙭. Kᗩ.🚗",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/honda-cb-750-f-super-sport-1970-f121301624174b179ca4d50158797b03",
+    "sketchfab_uid": "f121301624174b179ca4d50158797b03",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-112/f121301624174b179ca4d50158797b03.glb"
+   },
+   "sim_check": {
+    "measured_s": 5.3,
+    "target_s": 5.5,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 198,
+    "upright": true,
+    "wheels_found": 2,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 5.3,
+    "kit_vmax_kmh": 198,
+    "brake_from_kmh": 87.2,
+    "brake_m": 35.5,
+    "decel_g": 0.85,
+    "decel_target_g": 0.85,
+    "reverse_kmh": -24.0,
+    "min_up": 0.982,
+    "upright_end": true,
+    "bike_max_lean_deg": 10.7,
+    "bike_lean_err_deg": 13.4,
+    "note": "verified with vehicle_kit.gd balance_step (roll PD + lean-limited steering)"
+   },
+   "calibration_key": [
+    220,
+    5.5,
+    2.6,
+    200,
+    0.0929
+   ]
+  },
+  "civ_coupe": {
+   "name": "Najm Coupe 2.0",
+   "tier": "civ_fast",
+   "glb": "civ_coupe.glb",
+   "mass_kg": 1300,
+   "top_speed_kmh": 230,
+   "accel_0_100_s": 6.8,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 4,
+   "fuel_tank_l": 60,
+   "sound_profile": "petrol_4cyl_2l_turbo",
+   "godot": {
+    "mass": 1300,
+    "engine_force": 3263,
+    "traction_wheels": 2,
+    "linear_damp": 0.0629,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2023,
+    "brake": 41.3,
+    "engine_brake": 4.5,
+    "steer_max_rad": 0.463,
+    "steer_min_rad": 0.14,
+    "steer_speed_ref_ms": 35,
+    "turn_radius_m": 5.4,
+    "center_of_mass": [
+     0.0,
+     0.242,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.66,
+      0.81,
+      4.11
+     ],
+     "centre": [
+      0.0,
+      0.56,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.1,
+     "suspension_travel": 0.13,
+     "suspension_stiffness": 62,
+     "suspension_max_force": 10636,
+     "damping_compression": 3.0,
+     "damping_relaxation": 3.6,
+     "friction_slip": 2.7,
+     "roll_influence": 0.05
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.663,
+       0.3,
+       1.19
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.663,
+       0.3,
+       1.19
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.663,
+       0.3,
+       -1.222
+      ],
+      "radius": 0.3,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.663,
+       0.3,
+       -1.222
+      ],
+      "radius": 0.3,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.366,
+      -0.223,
+      -0.15
+     ],
+     "door": [
+      1.079,
+      0.0,
+      -0.15
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.366,
+      0.787,
+      0.3
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.884,
+    "length": 4.239,
+    "height": 1.278
+   },
+   "wheelbase_m": 2.412,
+   "markers": {
+    "Seat_Driver": [
+     0.396,
+     0.5,
+     0.14
+    ],
+    "DoorHinge_FL": [
+     0.942,
+     0.8,
+     0.69
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 6.8,
+    "target_s": 6.8,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 227.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 6.8,
+    "kit_vmax_kmh": 227.0,
+    "brake_from_kmh": 211.1,
+    "brake_m": 172.6,
+    "decel_g": 1.02,
+    "decel_target_g": 1.0,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1300,
+    6.8,
+    null,
+    230,
+    0.0629
+   ]
+  },
+  "civ_930": {
+   "name": "Qamar Turbo (classic sports)",
+   "tier": "civ_fast",
+   "glb": "civ_930.glb",
+   "mass_kg": 1335,
+   "top_speed_kmh": 260,
+   "accel_0_100_s": 5.2,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 4,
+   "fuel_tank_l": 80,
+   "sound_profile": "petrol_flat6_turbo",
+   "godot": {
+    "mass": 1335,
+    "engine_force": 4262,
+    "traction_wheels": 2,
+    "linear_damp": 0.0707,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 2642,
+    "brake": 40.5,
+    "engine_brake": 4.5,
+    "steer_max_rad": 0.444,
+    "steer_min_rad": 0.14,
+    "steer_speed_ref_ms": 35,
+    "turn_radius_m": 5.3,
+    "center_of_mass": [
+     0.0,
+     0.243,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.55,
+      0.81,
+      4.16
+     ],
+     "centre": [
+      0.0,
+      0.56,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.1,
+     "suspension_travel": 0.13,
+     "suspension_stiffness": 62,
+     "suspension_max_force": 10923,
+     "damping_compression": 3.0,
+     "damping_relaxation": 3.6,
+     "friction_slip": 2.7,
+     "roll_influence": 0.05
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.715,
+       0.323,
+       1.223
+      ],
+      "radius": 0.318,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.714,
+       0.323,
+       1.225
+      ],
+      "radius": 0.318,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.732,
+       0.321,
+       -1.054
+      ],
+      "radius": 0.318,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.726,
+       0.322,
+       -1.052
+      ],
+      "radius": 0.318,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.365,
+      -0.203,
+      -0.066
+     ],
+     "door": [
+      1.069,
+      0.0,
+      -0.066
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.365,
+      0.807,
+      0.384
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.764,
+    "length": 4.289,
+    "height": 1.286
+   },
+   "wheelbase_m": 2.279,
+   "markers": {
+    "Seat_Driver": [
+     0.37,
+     0.42,
+     0.174
+    ],
+    "DoorHinge_FL": [
+     0.882,
+     0.72,
+     0.724
+    ]
+   },
+   "source": {
+    "title": "Porsche 911 (930) Turbo 1975",
+    "author": "Lexyc16",
+    "author_display": "Lexyc16",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/porsche-911-930-turbo-1975-de1ffd344c41481892511f7fd332c136",
+    "sketchfab_uid": "de1ffd344c41481892511f7fd332c136",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-152/de1ffd344c41481892511f7fd332c136.glb"
+   },
+   "sim_check": {
+    "measured_s": 5.2,
+    "target_s": 5.2,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 257.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 5.2,
+    "kit_vmax_kmh": 257.0,
+    "brake_from_kmh": 237.3,
+    "brake_m": 212.4,
+    "decel_g": 1.04,
+    "decel_target_g": 1.0,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1335,
+    5.2,
+    null,
+    260,
+    0.0707
+   ]
+  },
+  "civ_r34": {
+   "name": "Raad GT (AWD coupe)",
+   "tier": "civ_fast",
+   "glb": "civ_r34.glb",
+   "mass_kg": 1560,
+   "top_speed_kmh": 250,
+   "accel_0_100_s": 4.9,
+   "accel_0_60_s": null,
+   "drive": "AWD",
+   "seats": 4,
+   "fuel_tank_l": 65,
+   "sound_profile": "petrol_i6_twinturbo",
+   "godot": {
+    "mass": 1560,
+    "engine_force": 2665,
+    "traction_wheels": 4,
+    "linear_damp": 0.0787,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1652,
+    "brake": 44.2,
+    "engine_brake": 4.9,
+    "steer_max_rad": 0.495,
+    "steer_min_rad": 0.14,
+    "steer_speed_ref_ms": 35,
+    "turn_radius_m": 5.6,
+    "center_of_mass": [
+     0.0,
+     0.251,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.66,
+      0.84,
+      4.46
+     ],
+     "centre": [
+      0.0,
+      0.58,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.1,
+     "suspension_travel": 0.13,
+     "suspension_stiffness": 62,
+     "suspension_max_force": 12764,
+     "damping_compression": 3.0,
+     "damping_relaxation": 3.6,
+     "friction_slip": 2.7,
+     "roll_influence": 0.05
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.702,
+       0.324,
+       1.376
+      ],
+      "radius": 0.324,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.716,
+       0.324,
+       1.376
+      ],
+      "radius": 0.324,
+      "steering": true,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.702,
+       0.324,
+       -1.284
+      ],
+      "radius": 0.324,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.716,
+       0.324,
+       -1.284
+      ],
+      "radius": 0.324,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.387,
+      -0.144,
+      -0.102
+     ],
+     "door": [
+      1.117,
+      0.0,
+      -0.102
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.387,
+      0.866,
+      0.348
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.883,
+    "length": 4.601,
+    "height": 1.341
+   },
+   "wheelbase_m": 2.66,
+   "markers": {
+    "Seat_Driver": [
+     0.395,
+     0.45,
+     0.326
+    ],
+    "DoorHinge_FL": [
+     0.941,
+     0.75,
+     0.876
+    ]
+   },
+   "source": {
+    "title": "Nissan Skyline R34 GT-R",
+    "author": "Lexyc16",
+    "author_display": "Lexyc16",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c",
+    "sketchfab_uid": "ff8fb2251dfa4bb9979e7022c5a6666c",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-126/ff8fb2251dfa4bb9979e7022c5a6666c.glb"
+   },
+   "sim_check": {
+    "measured_s": 4.9,
+    "target_s": 4.9,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 247.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 4.9,
+    "kit_vmax_kmh": 247.0,
+    "brake_from_kmh": 226.5,
+    "brake_m": 199.4,
+    "decel_g": 1.01,
+    "decel_target_g": 1.0,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1560,
+    4.9,
+    null,
+    250,
+    0.0787
+   ]
+  },
+  "civ_sport": {
+   "name": "Falak S (supercar)",
+   "tier": "civ_fast",
+   "glb": "civ_sport.glb",
+   "mass_kg": 1350,
+   "top_speed_kmh": 300,
+   "accel_0_100_s": 3.6,
+   "accel_0_60_s": null,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 70,
+   "sound_profile": "petrol_v8_super",
+   "godot": {
+    "mass": 1350,
+    "engine_force": 6058,
+    "traction_wheels": 2,
+    "linear_damp": 0.0862,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 3756,
+    "brake": 33.7,
+    "engine_brake": 3.7,
+    "steer_max_rad": 0.437,
+    "steer_min_rad": 0.12,
+    "steer_speed_ref_ms": 40,
+    "turn_radius_m": 5.8,
+    "center_of_mass": [
+     0.0,
+     0.185,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      1.56,
+      0.66,
+      3.79
+     ],
+     "centre": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.09,
+     "suspension_travel": 0.11,
+     "suspension_stiffness": 75,
+     "suspension_max_force": 11045,
+     "damping_compression": 3.3,
+     "damping_relaxation": 3.9,
+     "friction_slip": 3.0,
+     "roll_influence": 0.06
+    },
+    "wheels": [
+     {
+      "node": "Wheel_FL",
+      "pos": [
+       0.692,
+       0.3,
+       1.105
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_FR",
+      "pos": [
+       -0.696,
+       0.3,
+       1.101
+      ],
+      "radius": 0.3,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_RL",
+      "pos": [
+       0.681,
+       0.319,
+       -1.347
+      ],
+      "radius": 0.317,
+      "steering": false,
+      "traction": true
+     },
+     {
+      "node": "Wheel_RR",
+      "pos": [
+       -0.673,
+       0.319,
+       -1.35
+      ],
+      "radius": 0.317,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "car",
+     "seat": [
+      0.392,
+      -0.483,
+      -0.261
+     ],
+     "door": [
+      1.127,
+      0.0,
+      -0.261
+     ],
+     "pedal": [
+      0.0,
+      0.4,
+      0.62
+     ],
+     "wheel_centre": [
+      0.392,
+      0.527,
+      0.189
+     ],
+     "wheel_tilt_deg": 24.0,
+     "wheel_radius": 0.185,
+     "source": "inner roof - Logan headroom (max 0.95)"
+    }
+   },
+   "dims_m": {
+    "width_x": 1.768,
+    "length": 3.912,
+    "height": 1.04
+   },
+   "wheelbase_m": 2.455,
+   "markers": {
+    "Seat_Driver": [
+     0.371,
+     0.5,
+     0.053
+    ],
+    "DoorHinge_FL": [
+     0.884,
+     0.8,
+     0.603
+    ]
+   },
+   "source": {
+    "title": "Generic passenger car pack",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+    "sketchfab_uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-102/20f9af9b8a404d5cb022ac6fe87f21f5.glb"
+   },
+   "sim_check": {
+    "measured_s": 3.6,
+    "target_s": 3.6,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 296.0,
+    "upright": true,
+    "wheels_found": 4,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 3.6,
+    "kit_vmax_kmh": 296.0,
+    "brake_from_kmh": 270.6,
+    "brake_m": 281.4,
+    "decel_g": 1.02,
+    "decel_target_g": 1.0,
+    "reverse_kmh": -24.0,
+    "min_up": 1.0,
+    "upright_end": true
+   },
+   "calibration_key": [
+    1350,
+    3.6,
+    null,
+    300,
+    0.0862
+   ]
+  },
+  "moto_z1000": {
+   "name": "Assifa 1000 (naked bike)",
+   "tier": "civ_fast",
+   "glb": "moto_z1000.glb",
+   "mass_kg": 220,
+   "top_speed_kmh": 245,
+   "accel_0_100_s": 3.0,
+   "accel_0_60_s": 1.5,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 17,
+   "sound_profile": "moto_i4_1000",
+   "extra": {
+    "needs": "two-wheeler balance helper"
+   },
+   "godot": {
+    "mass": 220,
+    "engine_force": 3140,
+    "traction_wheels": 1,
+    "linear_damp": 0.1318,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1947,
+    "brake": 8.2,
+    "engine_brake": 0.9,
+    "steer_max_rad": 0.515,
+    "steer_min_rad": 0.06,
+    "steer_speed_ref_ms": 35,
+    "turn_radius_m": 2.9,
+    "center_of_mass": [
+     0.0,
+     0.366,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      0.64,
+      0.7,
+      2.01
+     ],
+     "centre": [
+      0.0,
+      0.48,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.09,
+     "suspension_travel": 0.11,
+     "suspension_stiffness": 60,
+     "suspension_max_force": 3600,
+     "damping_compression": 3.0,
+     "damping_relaxation": 3.6,
+     "friction_slip": 2.8,
+     "roll_influence": 0.0
+    },
+    "wheels": [
+     {
+      "node": "Wheel_F",
+      "pos": [
+       -0.028,
+       0.345,
+       0.738
+      ],
+      "radius": 0.297,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_R",
+      "pos": [
+       -0.028,
+       0.342,
+       -0.691
+      ],
+      "radius": 0.318,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "bike",
+     "seat": [
+      0.0,
+      0.039,
+      -0.137
+     ],
+     "door": [
+      0.62,
+      0.0,
+      -0.137
+     ],
+     "pedal": [
+      0.0,
+      0.28,
+      0.35
+     ],
+     "wheel_centre": null,
+     "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip",
+     "source": "saddle ray column"
+    },
+    "balance": {
+     "kp": 40.0,
+     "kd": 8.0,
+     "max_lean_deg": 50,
+     "hold_speed_ms": 1.6,
+     "hold_gain": 2.0
+    }
+   },
+   "dims_m": {
+    "width_x": 0.731,
+    "length": 2.068,
+    "height": 1.11
+   },
+   "wheelbase_m": 1.429,
+   "markers": {},
+   "source": {
+    "title": "Z1000 2014",
+    "author": "EmanuelRestrepoVelez",
+    "author_display": "e-restrepo1114",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9",
+    "sketchfab_uid": "70cecfa5568347428c5ad72e9a156be9",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-008/70cecfa5568347428c5ad72e9a156be9.glb"
+   },
+   "sim_check": {
+    "measured_s": 3.0,
+    "target_s": 3.0,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 242,
+    "upright": true,
+    "wheels_found": 2,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 3.0,
+    "kit_vmax_kmh": 242,
+    "brake_from_kmh": 80.1,
+    "brake_m": 25.9,
+    "decel_g": 0.97,
+    "decel_target_g": 0.95,
+    "reverse_kmh": -23.0,
+    "min_up": 0.942,
+    "upright_end": true,
+    "bike_max_lean_deg": 19.6,
+    "bike_lean_err_deg": 17.6,
+    "note": "verified with vehicle_kit.gd balance_step (roll PD + lean-limited steering)"
+   },
+   "calibration_key": [
+    220,
+    3.0,
+    1.5,
+    245,
+    0.1318
+   ]
+  },
+  "moto_nr750": {
+   "name": "Barq 750R (sport bike)",
+   "tier": "civ_fast",
+   "glb": "moto_nr750.glb",
+   "mass_kg": 223,
+   "top_speed_kmh": 260,
+   "accel_0_100_s": 3.2,
+   "accel_0_60_s": 1.6,
+   "drive": "RWD",
+   "seats": 2,
+   "fuel_tank_l": 18,
+   "sound_profile": "moto_v4_750",
+   "extra": {
+    "needs": "two-wheeler balance helper"
+   },
+   "godot": {
+    "mass": 223,
+    "engine_force": 2779,
+    "traction_wheels": 1,
+    "linear_damp": 0.1149,
+    "linear_damp_mode": "REPLACE",
+    "reverse_force": 1723,
+    "brake": 12.8,
+    "engine_brake": 1.4,
+    "steer_max_rad": 0.486,
+    "steer_min_rad": 0.06,
+    "steer_speed_ref_ms": 35,
+    "turn_radius_m": 3.0,
+    "center_of_mass": [
+     0.0,
+     0.363,
+     0.0
+    ],
+    "collision_box": {
+     "size": [
+      0.75,
+      0.69,
+      1.99
+     ],
+     "centre": [
+      0.0,
+      0.48,
+      0.0
+     ]
+    },
+    "wheel": {
+     "rest_length": 0.09,
+     "suspension_travel": 0.11,
+     "suspension_stiffness": 60,
+     "suspension_max_force": 3649,
+     "damping_compression": 3.0,
+     "damping_relaxation": 3.6,
+     "friction_slip": 2.8,
+     "roll_influence": 0.0
+    },
+    "wheels": [
+     {
+      "node": "Wheel_F",
+      "pos": [
+       -0.078,
+       0.289,
+       0.736
+      ],
+      "radius": 0.283,
+      "steering": true,
+      "traction": false
+     },
+     {
+      "node": "Wheel_R",
+      "pos": [
+       -0.08,
+       0.319,
+       -0.666
+      ],
+      "radius": 0.312,
+      "steering": false,
+      "traction": true
+     }
+    ],
+    "seat": {
+     "class": "bike",
+     "seat": [
+      0.0,
+      0.035,
+      -0.285
+     ],
+     "door": [
+      0.62,
+      0.0,
+      -0.285
+     ],
+     "pedal": [
+      0.0,
+      0.28,
+      0.35
+     ],
+     "wheel_centre": null,
+     "note": "straddle seat; main.gd sit_in/out + door sequence does not fit a bike: needs a mount/dismount clip",
+     "source": "saddle ray column"
+    },
+    "balance": {
+     "kp": 40.0,
+     "kd": 8.0,
+     "max_lean_deg": 52,
+     "hold_speed_ms": 1.6,
+     "hold_gain": 2.0
+    }
+   },
+   "dims_m": {
+    "width_x": 0.848,
+    "length": 2.052,
+    "height": 1.099
+   },
+   "wheelbase_m": 1.402,
+   "markers": {},
+   "source": {
+    "title": "Honda NR750 1994",
+    "author": "comrade1280",
+    "author_display": "Comrade1280",
+    "licence": "CC BY 4.0",
+    "url": "https://sketchfab.com/3d-models/honda-nr750-1994-89a79e0a3c334b23830561961f9644c8",
+    "sketchfab_uid": "89a79e0a3c334b23830561961f9644c8",
+    "obtained_from": "Objaverse mirror (huggingface.co/datasets/allenai/objaverse) glbs/000-133/89a79e0a3c334b23830561961f9644c8.glb"
+   },
+   "sim_check": {
+    "measured_s": 3.2,
+    "target_s": 3.2,
+    "ref_kmh": 100.0,
+    "vmax_kmh": 257,
+    "upright": true,
+    "wheels_found": 2,
+    "front_is_plus_z": true,
+    "kit_0_ref_s": 3.2,
+    "kit_vmax_kmh": 257,
+    "brake_from_kmh": 80.2,
+    "brake_m": 25.7,
+    "decel_g": 0.98,
+    "decel_target_g": 0.95,
+    "reverse_kmh": -24.0,
+    "min_up": 0.959,
+    "upright_end": true,
+    "bike_max_lean_deg": 16.5,
+    "bike_lean_err_deg": 39.5,
+    "note": "verified with vehicle_kit.gd balance_step (roll PD + lean-limited steering)"
+   },
+   "calibration_key": [
+    223,
+    3.2,
+    1.6,
+    260,
+    0.1149
+   ]
+  }
+ }
+}
